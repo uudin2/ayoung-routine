@@ -4,8 +4,8 @@
 
   const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
   const IMG_BASE = 'assets/';
-  const IMG_VER = '?v=20261221b';
-  const ALLOWED_IMGS = ['lotion.png', 'hanja.png', 'homework.png', 'reading.png', 'desk.png', 'history.png'];
+  const IMG_VER = '?v=20261221c';
+  const ALLOWED_IMGS = ['lotion.png', 'hanja.png', 'homework.png', 'reading.png', 'desk.png', 'history.png', 'medicine.png', 'floss.png'];
   const KST_OFFSET_MIN = 9 * 60;
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
