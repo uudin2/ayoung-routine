@@ -4,6 +4,7 @@
 
   const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
   const IMG_BASE = 'assets/';
+  const IMG_VER = '?v=20261221b';
   const ALLOWED_IMGS = ['lotion.png', 'hanja.png', 'homework.png', 'reading.png', 'desk.png', 'history.png'];
   const KST_OFFSET_MIN = 9 * 60;
 
@@ -455,7 +456,7 @@
     if (row) {
       row.innerHTML = all.map((m, i) => {
         const s = sts[i];
-        if (s.state === 'approved') return `<span class="stamp-dot ok" title="${esc(m.title)} 승인 완료"><img src="${IMG_BASE}${m.img}" alt=""></span>`;
+        if (s.state === 'approved') return `<span class="stamp-dot ok" title="${esc(m.title)} 승인 완료"><img src="${IMG_BASE}${m.img}${IMG_VER}" alt=""></span>`;
         if (s.state === 'pending') return `<span class="stamp-dot wait" title="${esc(m.title)} 확인 중">⏳</span>`;
         return `<span class="stamp-dot" title="${esc(m.title)} 대기 중">${i + 1}</span>`;
       }).join('');
@@ -511,7 +512,7 @@
       const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
       return `<button type="button" class="mission-card state-${st.state}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
         ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}
-        <img class="mission-img" src="${IMG_BASE}${m.img}" alt="" loading="lazy">
+        <img class="mission-img" src="${IMG_BASE}${m.img}${IMG_VER}" alt="" loading="lazy">
         <span class="mission-title">${esc(m.title)}</span>
         <span class="status-pill">${label}</span>
       </button>`;
@@ -603,7 +604,7 @@
     const tag = document.getElementById('sheetStateTag');
     const body = document.getElementById('sheetBody');
     if (!body) return;
-    if (img) img.src = IMG_BASE + m.img;
+    if (img) img.src = IMG_BASE + m.img + IMG_VER;
     if (title) title.textContent = m.title;
     if (tag) {
       tag.textContent = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '아직 안 했어요';
