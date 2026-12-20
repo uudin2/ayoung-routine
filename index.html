@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아영이 루틴">
+<title>아영이 하루 루틴 🎀</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎀</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="clock-row">
+      <div class="clock"><span class="ampm" id="clockAmPm">오전</span> <span id="clockTime">0:00</span><span class="sec" id="clockSec">00</span></div>
+      <div id="connBadge" class="conn conn-wait" role="status" aria-live="polite"><i class="dot"></i><span id="connText">연결 중…</span></div>
+    </div>
+    <nav class="tabs" aria-label="화면 전환">
+      <button type="button" class="tab active" id="tabTasks" aria-pressed="true">📋 할 일</button>
+      <button type="button" class="tab" id="tabChat" aria-pressed="false">💬 채팅</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 할 일 탭 -->
+    <section id="panelTasks" class="panel">
+      <div class="chips" role="group" aria-label="아침 저녁 전환">
+        <button type="button" class="chip" id="chipMorning" data-sec="morning">🌅 아침</button>
+        <button type="button" class="chip" id="chipEvening" data-sec="evening">🌙 저녁</button>
+      </div>
+
+      <section class="card countdown" aria-label="남은 시간">
+        <div class="cd-line"><span class="cd-emoji" id="cdEmoji" aria-hidden="true">🌙</span><span class="cd-text" id="cdText">불러오는 중…</span></div>
+        <div class="blocks" id="cdBlocks" aria-hidden="true"></div>
+        <div class="cd-labels"><span id="cdStart">12:00</span><span id="cdEnd">21:00</span></div>
+      </section>
+
+      <section class="card stamp-card" aria-label="오늘의 칭찬 스탬프">
+        <div class="stamp-head">
+          <img class="stamp-icon" src="assets/lotion.png" alt="">
+          <h2>오늘의 칭찬 스탬프</h2>
+        </div>
+        <p class="stamp-sub" id="stampSub">불러오는 중…</p>
+        <div class="stamp-row" id="stampRow"></div>
+        <div class="reward">
+          <div class="reward-top">
+            <span class="reward-name" id="rewardName">🎁 원하는 소원 or 선물</span>
+            <span class="reward-pill" id="rewardPill">0 / 100</span>
+          </div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rewardBar"><div class="bar-fill" id="rewardFill"></div></div>
+          <div class="reward-sub" id="rewardSub"></div>
+        </div>
+      </section>
+
+      <div id="weekendNote" class="weekend-note" hidden>✨ 오늘은 금·토·일! <b>한국사 2강 보기</b> 미션이 추가됐어요</div>
+
+      <section class="grid" id="missionGrid" aria-label="오늘의 미션"></section>
+    </section>
+
+    <!-- 채팅 탭 -->
+    <section id="panelChat" class="panel" hidden>
+      <section class="card chat-card">
+        <div class="chat-head">
+          <span class="chat-bubble-ico" aria-hidden="true">💬</span>
+          <h2>엄마 · 아영 한마디</h2>
+        </div>
+        <div class="chat-list" id="chatList" aria-live="polite"></div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <input id="chatInput" type="text" maxlength="300" placeholder="엄마에게 한마디 남기기…" aria-label="엄마에게 한마디" enterkeyhint="send">
+          <button type="submit" class="send-btn" id="chatSend">보내기</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">매일 조금씩, 아영이의 반짝반짝 루틴 ✨</footer>
+</div>
+
+<!-- 미션 모달 (바텀 시트) -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <img class="sheet-img" id="sheetImg" src="assets/lotion.png" alt="">
+    <div class="sheet-head-text">
+      <span class="sheet-eyebrow" id="sheetStateTag">대기 중</span>
+      <h3 id="sheetTitle">미션</h3>
+    </div>
+    <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- 사진 고르기 (숨김 입력) -->
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="galInput" accept="image/*" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
