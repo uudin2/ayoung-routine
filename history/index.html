@@ -1,0 +1,2496 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>아영이 스토리 한국사 1</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #1F7A4C;
+    --amber: #9A5B00;
+    --red: #C02A2A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4CC38A;
+      --amber: #F0B040;
+      --red: #F27B7B;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 760px) {
+    .wrap { max-width: 980px; padding: 28px 24px calc(44px + env(safe-area-inset-bottom)); }
+  }
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; }
+  button { font: inherit; }
+  button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  /* ---------- home ---------- */
+  .head { margin: 2px 2px 14px; }
+  .head h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 27px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  .head-sub { margin: 5px 0 0; font-size: 13px; color: var(--quiet); }
+
+  .hero {
+    border-radius: 20px;
+    padding: 18px 18px 18px;
+    color: #FFFFFF;
+    background: radial-gradient(120% 140% at 85% 0%, #f2c078 0%, rgba(242,192,120,0) 55%), linear-gradient(135deg, #4a2f17 0%, #7a4d22 55%, #a86a2f 100%);
+    overflow: hidden;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .hero-kicker { font-size: 14px; font-weight: 600; }
+  .hero-total { font-size: 12.5px; color: rgb(255 255 255 / .72); white-space: nowrap; }
+  .hero-nums { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+  .hero-done {
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .hero-of { font-size: 20px; font-weight: 600; color: rgb(255 255 255 / .72); }
+  .hero-unit { font-size: 14px; color: rgb(255 255 255 / .72); margin-left: 2px; }
+  .bar {
+    margin-top: 14px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transform-origin: left center;
+    transition: transform 180ms ease-out;
+  }
+  .hero-sub { margin: 10px 0 0; font-size: 13px; color: rgb(255 255 255 / .72); }
+  .hero-sub strong { color: #FFFFFF; font-weight: 700; }
+  .hero-btn {
+    margin-top: 14px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #111214;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .hero-btn-count { margin-left: auto; font-size: 13px; font-weight: 600; color: #4B5058; white-space: nowrap; }
+  .hero-btn:active:not(:disabled) { transform: scale(.97); }
+  .hero-btn:disabled { background: rgb(255 255 255 / .12); color: rgb(255 255 255 / .72); cursor: default; }
+  .hero-btn:disabled .hero-btn-count { color: rgb(255 255 255 / .72); }
+  .hero-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+
+  .group { margin-top: 24px; }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 2px 10px;
+  }
+  .group-title {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .group-count { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  .units { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) { .units { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .units { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    min-height: 88px;
+    padding: 13px 14px 14px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .unit:active { transform: scale(.97); }
+  .unit-top { display: flex; justify-content: space-between; align-items: center; }
+  .unit-no { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+  .unit-chev { width: 18px; height: 18px; color: var(--quiet); }
+  .unit-name { font-size: 15.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+  .unit-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .unit-done { display: inline-flex; align-items: center; gap: 3px; color: var(--green); font-weight: 700; }
+  .unit-done .glyph { width: 16px; height: 16px; }
+  .tag-red { display: inline-flex; align-items: center; gap: 3px; color: var(--red); font-weight: 700; }
+  .tag-red .glyph { width: 14px; height: 14px; }
+
+  /* ---------- unit view ---------- */
+  .unit-view { max-width: 680px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; margin: 0 0 10px; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 0 14px 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .back:active { transform: scale(.97); }
+  .unit-meta { margin: 4px 2px 0; font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .unit-done-line { display: flex; align-items: center; gap: 8px; margin: 6px 2px 0; font-size: 13px; color: var(--quiet); }
+  .unit-title {
+    margin: 4px 2px 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  .card { background: var(--card); border-radius: 20px; padding: 16px 18px; margin-top: 14px; }
+  .story-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .story-head .glyph { color: var(--quiet); }
+  .story p { margin: 0 0 8px; font-size: 15px; line-height: 1.65; }
+  .story p:last-child { margin-bottom: 0; }
+  .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .kw {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .start-head { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 700; }
+  .start-head .glyph { color: var(--quiet); }
+  .start-count { margin-left: 2px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .start-sub { margin: 6px 0 12px; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+  .btn-stack { display: flex; flex-direction: column; gap: 8px; }
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cta:active { transform: scale(.97); }
+  .btn-second {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-second:active { transform: scale(.97); }
+
+  /* ---------- quiz ---------- */
+  .qmeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin: 2px 2px 0;
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .qmeta-left { min-width: 0; }
+  .qmeta-right { white-space: nowrap; }
+  .qcard { padding: 16px 18px 18px; margin-top: 10px; }
+  .qbar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .qbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--key);
+    transform-origin: left center;
+    transition: transform 180ms ease-out;
+  }
+  .qtype { margin: 12px 0 0; font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .qtext {
+    margin: 6px 0 14px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .opt:active:not(:disabled) { transform: scale(.97); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { box-shadow: inset 0 0 0 2px var(--green); }
+  .opt.wrong { box-shadow: inset 0 0 0 2px var(--red); }
+  .opt.dim { opacity: .45; }
+  .opt-main { flex: 1 1 auto; min-width: 0; }
+  .opt-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .opt-tag .glyph { width: 16px; height: 16px; }
+  .t-green { color: var(--green); }
+  .t-red { color: var(--red); }
+  .opts.ox { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt.ox-opt {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    min-height: 104px;
+    gap: 2px;
+    padding: 12px 8px;
+  }
+  .ox-big { font-family: Jua, Pretendard, system-ui, sans-serif; font-size: 42px; line-height: 1.05; }
+  .ox-sub { font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .fb {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .fb-body { flex: 1 1 auto; min-width: 0; }
+  .fb-ico { flex: none; margin-top: 1px; }
+  .fb-ico .glyph { width: 20px; height: 20px; }
+  .fb.correct .fb-ico { color: var(--green); }
+  .fb.wrong .fb-ico { color: var(--red); }
+  .fb-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .fb.correct .fb-title { color: var(--green); }
+  .fb.wrong .fb-title { color: var(--red); }
+  .fb-text { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+  .next-btn { margin-top: 14px; }
+
+  /* ---------- result ---------- */
+  .result-card { text-align: center; padding: 24px 18px 20px; margin-top: 6px; }
+  .result-kicker { margin: 0; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .result-score {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .result-score .of { font-size: 28px; color: var(--quiet); }
+  .result-title {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .result-sub {
+    margin: 8px auto 0;
+    max-width: 400px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .result-wrong {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 14px auto 0;
+    max-width: 380px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .result-wrong .tag-red { font-size: 13.5px; }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ---- 웹(GitHub Pages)용 추가: 루틴으로 돌아가기 · 이모지 · 아이콘 ---- */
+  .back-home {
+    display: flex; align-items: center; gap: 6px;
+    max-width: 560px; width: 100%; margin: 0 auto; padding: 12px 16px 0;
+    min-height: 44px; box-sizing: border-box;
+    font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+    text-decoration: none;
+  }
+  .back-home:active { opacity: .65; }
+  @media (min-width: 760px) {
+    .back-home { max-width: 820px; padding: 18px 24px 0; }
+  }
+  .cat-emoji { width: 34px; height: 34px; flex: none; display: grid; place-items: center; font-size: 24px; line-height: 1; }
+</style>
+</head>
+<body>
+<a class="back-home" href="../"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="glyph-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="glyph-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1Z"/></symbol>
+<symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></symbol>
+<symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></symbol>
+<symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="glyph-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+</defs></svg>
+<main class="wrap" id="app"></main>
+
+<script type="application/json" id="dataset">
+
+{
+  "eras": [
+    {
+      "title": "Ⅰ. 선사 시대와 고대",
+      "units": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "title": "Ⅱ. 고려 시대",
+      "units": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "title": "Ⅲ. 조선 전기",
+      "units": [
+        10,
+        11,
+        12
+      ]
+    }
+  ],
+  "units": [
+    {
+      "n": 1,
+      "era": "Ⅰ. 선사 시대와 고대",
+      "title": "선사 시대의 생활 모습",
+      "story": [
+        "아영아, 아주 먼 옛날 사람들은 돌을 깨서 만든 뗀석기를 들고 사냥을 하며 이리저리 옮겨 다니며 살았어.",
+        "그러다 약 1만 년 전부터는 돌을 갈아 만든 간석기로 농사를 짓고, 빗살무늬 토기에 음식을 담아 한곳에 정착했지.",
+        "그다음 청동기 시대에는 비파형 동검을 들고, 힘센 지도자가 잠든 커다란 돌무덤 고인돌을 세웠단다."
+      ],
+      "keywords": [
+        "구석기 · 뗀석기와 이동 생활",
+        "신석기 · 간석기와 농사",
+        "청동기 · 비파형 동검과 고인돌"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "구석기 시대 사람들이 사냥하고 도구를 만들 때 사용한 돌은 무엇일까요?",
+          "options": [
+            "뗀석기",
+            "간석기",
+            "청동검",
+            "쇠도끼"
+          ],
+          "answer": 0,
+          "explain": "구석기 사람들은 돌을 깨뜨려 만든 뗀석기로 사냥을 하고, 먹을 것을 찾아 이동하며 살았어요."
+        },
+        {
+          "type": "mc",
+          "q": "다음 중 신석기 시대의 생활 모습으로 맞는 것은 무엇일까요?",
+          "options": [
+            "고인돌을 만들었다",
+            "빗살무늬 토기를 사용했다",
+            "비파형 동검을 사용했다",
+            "금속 화폐로 물건을 샀다"
+          ],
+          "answer": 1,
+          "explain": "신석기 사람들은 간석기로 땅을 일구어 농사를 짓고, 빗살무늬 토기에 곡식을 담았어요. 고인돌과 비파형 동검은 청동기 시대의 것이에요."
+        },
+        {
+          "type": "ox",
+          "q": "청동기 시대 사람들은 고인돌을 만들지 않고, 뗀석기만 사용했어요.",
+          "answer": false,
+          "explain": "청동기 시대에는 비파형 동검 같은 청동 도구를 사용했고, 힘 있는 지도자가 죽으면 큰 돌로 고인돌을 만들었어요."
+        },
+        {
+          "type": "mc",
+          "q": "구석기 시대와 신석기 시대의 차이로 알맞은 것은 무엇일까요?",
+          "options": [
+            "구석기 사람들은 농사를 지었어요",
+            "신석기 사람들은 뗀석기만 사용했어요",
+            "구석기는 이동 생활, 신석기는 정착 생활을 했어요",
+            "신석기 사람들은 철기를 사용했어요"
+          ],
+          "answer": 2,
+          "explain": "구석기 사람들은 먹을 것을 찾아 옮겨 다녔고, 신석기 사람들은 농사를 지으며 한곳에 정착해 살았어요."
+        },
+        {
+          "type": "mc",
+          "q": "약 1만 년 전부터 사람들은 돌을 갈아 만든 간석기로 농사를 짓고 한곳에 정착해 살았어요. 이 시대는 언제일까요?",
+          "options": [
+            "구석기 시대",
+            "신석기 시대",
+            "청동기 시대",
+            "철기 시대"
+          ],
+          "answer": 1,
+          "explain": "약 1만 년 전부터 시작된 신석기 시대에 사람들은 간석기로 농사를 짓고 한곳에 정착해 살았어요."
+        },
+        {
+          "type": "mc",
+          "q": "청동기 시대에 배처럼 생긴 청동 검은 무엇일까요?",
+          "options": [
+            "뗀석기",
+            "간석기",
+            "비파형 동검",
+            "쇠도끼"
+          ],
+          "answer": 2,
+          "explain": "비파형 동검은 청동기 시대를 대표하는 검으로, 배처럼 생겼다고 해서 비파형이라고 불러요."
+        },
+        {
+          "type": "mc",
+          "q": "청동기 시대 사람들이 처음 만들어 사용한 금속은 무엇일까요?",
+          "options": [
+            "철",
+            "은",
+            "금",
+            "청동"
+          ],
+          "answer": 3,
+          "explain": "청동기 시대에는 구리에 주석을 섞어 만든 청동으로 검과 거울 같은 도구를 만들었어요. 철은 그보다 뒤에 사용했어요."
+        },
+        {
+          "type": "mc",
+          "q": "구석기 시대 사람들이 먹을 것을 구하던 방법으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "사냥과 채집",
+            "농사와 목축",
+            "바다 건너 무역",
+            "철을 캐서 파는 일"
+          ],
+          "answer": 0,
+          "explain": "구석기 사람들은 사냥하고 열매를 따 모으며 하루하루 먹을 것을 구했어요. 농사는 신석기 시대부터 시작되었어요."
+        },
+        {
+          "type": "mc",
+          "q": "다음 중 신석기 시대 사람들이 사용한 도구는 무엇일까요?",
+          "options": [
+            "뗀석기",
+            "비파형 동검",
+            "철제 농기구",
+            "간석기"
+          ],
+          "answer": 3,
+          "explain": "신석기 사람들은 돌을 갈아 만든 간석기로 땅을 일구고 곡식을 거두었어요. 뗀석기는 구석기 시대의 도구예요."
+        },
+        {
+          "type": "ox",
+          "q": "청동기 시대에는 힘이 센 지도자가 커다란 돌무덤인 고인돌을 세웠어요.",
+          "answer": true,
+          "explain": "맞아요! 청동기 시대에는 사람들을 다스리는 힘 있는 지도자가 생겼고, 이런 지도자가 죽으면 큰 돌로 고인돌을 세웠어요."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "era": "Ⅰ. 선사 시대와 고대",
+      "title": "우리 역사 최초의 나라 고조선과 여러 나라",
+      "story": [
+        "아영아, 우리 역사에 처음으로 나라가 생겼어! 바로 고조선이야.",
+        "하늘에서 내려온 환웅과 곰이 사람이 된 웅녀 사이에서 태어난 단군왕검이 고조선을 세웠다고 전해져.",
+        "‘사람을 널리 이롭게 하라’는 홍익인간의 뜻을 담았고, 여덟 가지 법 8조법으로 백성을 다스렸단다.",
+        "그 뒤 고조선이 흔들리자 부여, 고구려, 옥저, 동예, 삼한 같은 여러 나라가 우리 땅 곳곳에서 자리 잡았어."
+      ],
+      "keywords": [
+        "단군왕검 · 고조선",
+        "홍익인간과 8조법",
+        "부여 · 고구려 · 옥저 · 동예 · 삼한"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "우리 역사에 처음으로 세워진 나라는 무엇일까요?",
+          "options": [
+            "고구려",
+            "고조선",
+            "백제",
+            "신라"
+          ],
+          "answer": 1,
+          "explain": "고조선은 우리 역사에 처음으로 세워진 나라예요. 단군왕검이 세웠다고 전해져요."
+        },
+        {
+          "type": "mc",
+          "q": "고조선을 세웠다고 전해지는 인물은 누구일까요?",
+          "options": [
+            "이성계",
+            "왕건",
+            "단군왕검",
+            "대조영"
+          ],
+          "answer": 2,
+          "explain": "단군왕검은 하늘의 아들 환웅과 곰이 사람이 된 웅녀 사이에서 태어나 고조선을 세웠다고 전해져요."
+        },
+        {
+          "type": "ox",
+          "q": "고조선에는 ‘사람을 널리 이롭게 한다’는 홍익인간의 뜻이 담겨 있어요.",
+          "answer": true,
+          "explain": "맞아요! 고조선은 홍익인간, 즉 사람들을 널리 이롭게 하는 마음을 바탕으로 세워진 나라예요."
+        },
+        {
+          "type": "mc",
+          "q": "고조선의 8조법과 여러 나라에 대한 설명으로 맞는 것은 무엇일까요?",
+          "options": [
+            "고조선에는 8조법이 있었고, 그 뒤 부여·고구려·옥저·동예·삼한 같은 여러 나라가 있었어요",
+            "고조선에는 법이 없었고, 뒤에 발해만 남았어요",
+            "고조선의 법은 경국대전이었어요",
+            "부여와 삼한은 고려 시대에 생긴 나라예요"
+          ],
+          "answer": 0,
+          "explain": "고조선은 8조법으로 백성을 다스렸고, 고조선이 흔들린 뒤에는 부여, 고구려, 옥저, 동예, 삼한 같은 여러 나라가 자리 잡았어요."
+        },
+        {
+          "type": "mc",
+          "q": "단군 이야기에서 곰은 무엇을 먹고 사람이 되었을까요?",
+          "options": [
+            "쌀과 보리",
+            "사과와 감",
+            "생선과 나물",
+            "쑥과 마늘"
+          ],
+          "answer": 3,
+          "explain": "곰은 동굴에서 쑥과 마늘만 먹고 21일을 버텨 사람이 되었고, 그 사람이 바로 웅녀예요."
+        },
+        {
+          "type": "mc",
+          "q": "고조선의 8조법에 담긴 내용으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "거짓말을 한 사람은 노비로 삼는다",
+            "바다를 건너간 사람은 잡아들인다",
+            "사람을 죽인 사람은 사형에 처한다",
+            "곡식을 많이 낸 사람에게 벌을 준다"
+          ],
+          "answer": 2,
+          "explain": "8조법에는 사람을 죽인 사람은 사형에 처하고, 남에게 상처를 입힌 사람은 곡식으로 갚게 하며, 도둑질한 사람은 노비로 삼는다는 내용이 전해져요."
+        },
+        {
+          "type": "mc",
+          "q": "다음 중 고조선이 흔들린 뒤 우리 땅 곳곳에 세워진 나라가 아닌 것은 무엇일까요?",
+          "options": [
+            "부여",
+            "옥저",
+            "동예",
+            "발해"
+          ],
+          "answer": 3,
+          "explain": "부여, 고구려, 옥저, 동예, 삼한은 고조선이 흔들린 뒤 생긴 여러 나라예요. 발해는 고구려가 무너진 뒤 대조영이 세운 나라예요."
+        },
+        {
+          "type": "mc",
+          "q": "고조선은 어느 지역을 중심으로 세워졌을까요?",
+          "options": [
+            "한반도 남쪽 바다 건너",
+            "만주와 한반도 북쪽",
+            "일본 열도",
+            "중국 남쪽"
+          ],
+          "answer": 1,
+          "explain": "고조선은 만주와 한반도 북쪽 지역을 중심으로 세워진 우리 역사 최초의 나라예요."
+        },
+        {
+          "type": "ox",
+          "q": "환웅은 곰이 변한 사람이에요.",
+          "answer": false,
+          "explain": "아니에요! 곰이 변한 사람은 웅녀예요. 환웅은 하늘에서 내려온 사람이고, 환웅과 웅녀 사이에서 단군왕검이 태어났어요."
+        },
+        {
+          "type": "ox",
+          "q": "고조선은 부여와 고구려보다 먼저 세워진 우리 역사 최초의 나라예요.",
+          "answer": true,
+          "explain": "맞아요! 고조선이 우리 역사에 처음 세워진 나라이고, 그 뒤에 부여, 고구려, 옥저, 동예, 삼한 같은 여러 나라가 생겼어요."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "era": "Ⅰ. 선사 시대와 고대",
+      "title": "삼국과 가야의 발전",
+      "story": [
+        "아영아, 고구려, 백제, 신라 세 나라가 힘을 키우며 서로 경쟁했어.",
+        "고구려는 광개토대왕이 넓은 땅을 차지해 전성기를 열었고, 장수왕은 수도를 평양으로 옮겼단다.",
+        "백제의 근초고왕은 바다 건너 일본까지 손을 뻗었고, 신라의 진흥왕은 한강 유역을 차지했지.",
+        "남쪽에는 철기가 넘쳐났던 가야 연맹이 있었어. 그중 금관가야가 가장 먼저 크게 일어났단다."
+      ],
+      "keywords": [
+        "고구려 · 광개토대왕과 장수왕",
+        "백제 근초고왕 · 신라 진흥왕",
+        "가야 · 철기와 금관가야"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "고구려의 영토를 크게 넓혀 전성기를 이끈 왕은 누구일까요?",
+          "options": [
+            "광개토대왕",
+            "문무왕",
+            "진흥왕",
+            "근초고왕"
+          ],
+          "answer": 0,
+          "explain": "광개토대왕은 고구려의 영토를 크게 넓혔어요. 그 뒤 장수왕은 수도를 평양으로 옮겨 남쪽으로 세력을 뻗쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "백제의 근초고왕이 한 일로 맞는 것은 무엇일까요?",
+          "options": [
+            "수도를 평양으로 옮겼어요",
+            "바다 건너 일본까지 진출했어요",
+            "한강 유역을 차지했어요",
+            "발해를 세웠어요"
+          ],
+          "answer": 1,
+          "explain": "근초고왕은 고구려의 평양성을 공격하고, 바다를 건너 일본에까지 세력을 넓혔어요."
+        },
+        {
+          "type": "mc",
+          "q": "다음 왕과 나라가 바르게 짝지어진 것은 무엇일까요?",
+          "options": [
+            "백제 – 진흥왕",
+            "신라 – 근초고왕",
+            "고구려 – 문무왕",
+            "신라 – 진흥왕"
+          ],
+          "answer": 3,
+          "explain": "진흥왕은 신라의 왕이에요. 진흥왕은 한강 유역을 차지해 나라의 힘을 키웠어요. 근초고왕은 백제의 왕이에요."
+        },
+        {
+          "type": "ox",
+          "q": "가야는 철기가 풍부해서 철을 만들고 둑을 쌓는 기술이 뛰어났어요.",
+          "answer": true,
+          "explain": "맞아요! 가야 지역에는 철이 많이 나서 철기 문화가 발달했어요. 금관가야는 그런 철의 힘으로 가장 먼저 성장했어요."
+        },
+        {
+          "type": "mc",
+          "q": "고구려의 장수왕이 한 일로 알맞은 것은 무엇일까요?",
+          "options": [
+            "바다 건너 일본까지 진출했어요",
+            "한강 유역을 차지했어요",
+            "수도를 평양으로 옮겼어요",
+            "금관가야를 세웠어요"
+          ],
+          "answer": 2,
+          "explain": "장수왕은 수도를 평양으로 옮기고 남쪽으로 세력을 넓혔어요. 일본까지 진출한 것은 백제의 근초고왕, 한강 유역을 차지한 것은 신라의 진흥왕이에요."
+        },
+        {
+          "type": "mc",
+          "q": "신라의 진흥왕이 차지하며 나라의 힘을 키운 곳은 어디일까요?",
+          "options": [
+            "평양",
+            "한강 유역",
+            "요동",
+            "금관가야"
+          ],
+          "answer": 1,
+          "explain": "진흥왕은 한강 유역을 차지해 나라의 힘을 키웠어요. 이후 신라는 중국과 직접 바다를 오갈 수 있게 되었지요."
+        },
+        {
+          "type": "mc",
+          "q": "가야 연맹 중에서 철의 힘을 바탕으로 가장 먼저 크게 일어난 나라는 어디일까요?",
+          "options": [
+            "백제",
+            "고구려",
+            "금관가야",
+            "동예"
+          ],
+          "answer": 2,
+          "explain": "가야 연맹 가운데 금관가야가 가장 먼저 크게 성장했어요. 가야 지역에는 철이 많이 나서 철기 문화가 발달했어요."
+        },
+        {
+          "type": "mc",
+          "q": "가야 사람들이 철로 만든 물건으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "비파형 동검",
+            "갑옷과 투구",
+            "빗살무늬 토기",
+            "고려청자"
+          ],
+          "answer": 1,
+          "explain": "가야 사람들은 철로 갑옷, 투구, 말갖춤, 농기구를 만들어 이웃 나라에 팔았어요. 비파형 동검은 청동기 시대의 도구예요."
+        },
+        {
+          "type": "mc",
+          "q": "가야 연맹은 어느 지역에서 작은 나라들이 모여 이룬 연맹이었을까요?",
+          "options": [
+            "압록강 유역",
+            "한강 유역",
+            "대동강 유역",
+            "낙동강 유역"
+          ],
+          "answer": 3,
+          "explain": "가야는 낙동강 유역에서 작은 나라들이 모여 이룬 연맹이에요. 철이 많이 나서 철기 문화가 발달했어요."
+        },
+        {
+          "type": "ox",
+          "q": "고구려의 장수왕은 수도를 한양으로 옮겼어요.",
+          "answer": false,
+          "explain": "아니에요! 장수왕은 수도를 평양으로 옮겼어요. 한양은 뒤에 조선이 수도를 옮긴 곳이에요."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "era": "Ⅰ. 선사 시대와 고대",
+      "title": "삼국 통일과 발해",
+      "story": [
+        "아영아, 신라는 백제를 치려고 당나라와 손을 잡았어. 이걸 나당연합이라고 해.",
+        "계백의 결사대와 맞선 황산벌 싸움에서 이기고, 김유신과 문무왕의 지휘로 드디어 삼국을 하나로 통일했단다.",
+        "그리고 고구려가 무너진 옛 땅 위에서 대조영이 나라를 다시 세웠어. 바로 발해야!",
+        "발해는 ‘바다 동쪽의 으뜸 나라’라는 뜻으로 해동성국이라 불리며 크게 번영했지."
+      ],
+      "keywords": [
+        "나당연합 · 황산벌",
+        "문무왕 · 삼국 통일",
+        "대조영 · 발해와 해동성국"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "신라가 백제와 고구려를 물리치려고 함께 손을 잡은 나라는 어디일까요?",
+          "options": [
+            "당",
+            "송",
+            "거란",
+            "원"
+          ],
+          "answer": 0,
+          "explain": "신라는 당나라와 힘을 합쳤어요. 이것을 나당연합이라고 해요."
+        },
+        {
+          "type": "mc",
+          "q": "백제의 계백이 이끄는 결사대와 신라군이 맞서 싸운 곳은 어디일까요?",
+          "options": [
+            "한산도",
+            "황산벌",
+            "귀주",
+            "남한산성"
+          ],
+          "answer": 1,
+          "explain": "황산벌에서 신라군은 계백의 결사대와 치열하게 싸워 이겼어요. 그 뒤 백제는 수도가 함락되었지요."
+        },
+        {
+          "type": "mc",
+          "q": "삼국 통일을 이룬 신라의 왕은 누구일까요?",
+          "options": [
+            "진흥왕",
+            "장수왕",
+            "문무왕",
+            "광개토대왕"
+          ],
+          "answer": 2,
+          "explain": "문무왕은 김유신과 함께 백제와 고구려를 물리치고, 당나라를 몰아내며 삼국 통일을 이루었어요."
+        },
+        {
+          "type": "ox",
+          "q": "발해를 세운 사람은 왕건이에요.",
+          "answer": false,
+          "explain": "발해를 세운 사람은 고구려 사람 대조영이에요. 발해는 해동성국이라 불리며 크게 번영했어요."
+        },
+        {
+          "type": "mc",
+          "q": "문무왕과 함께 삼국 통일을 이끈 신라의 장군은 누구일까요?",
+          "options": [
+            "계백",
+            "강감찬",
+            "김유신",
+            "을지문덕"
+          ],
+          "answer": 2,
+          "explain": "김유신은 문무왕과 함께 백제와 고구려를 물리치고 삼국 통일을 이끌었어요. 계백은 백제의 장군이에요."
+        },
+        {
+          "type": "mc",
+          "q": "발해가 크게 번영했을 때 외국 사람들이 부르던 이름은 무엇일까요?",
+          "options": [
+            "코리아",
+            "금관가야",
+            "해동성국",
+            "삼한"
+          ],
+          "answer": 2,
+          "explain": "발해는 ‘바다 동쪽의 으뜸 나라’라는 뜻인 해동성국이라고 불릴 만큼 크게 번영했어요."
+        },
+        {
+          "type": "mc",
+          "q": "신라가 당나라와 힘을 합쳐 먼저 물리친 나라는 어디일까요?",
+          "options": [
+            "고구려",
+            "발해",
+            "백제",
+            "가야"
+          ],
+          "answer": 2,
+          "explain": "신라는 당나라와 손을 잡고 먼저 백제를 물리쳤어요. 그 뒤 고구려도 물리치고, 마지막에는 당나라 세력까지 몰아냈어요."
+        },
+        {
+          "type": "mc",
+          "q": "발해는 어느 나라가 무너진 옛 땅 위에 세워졌을까요?",
+          "options": [
+            "백제",
+            "신라",
+            "가야",
+            "고구려"
+          ],
+          "answer": 3,
+          "explain": "대조영은 고구려가 무너진 옛 땅 위에서 발해를 세웠어요. 그래서 발해는 고구려를 이어받은 나라라고 해요."
+        },
+        {
+          "type": "ox",
+          "q": "신라는 당나라와 손을 잡고 백제와 고구려를 물리친 뒤, 당나라 군대도 몰아냈어요.",
+          "answer": true,
+          "explain": "맞아요! 신라는 백제와 고구려를 물리친 뒤, 한반도를 차지하려는 당나라 군대도 몰아내고 삼국을 하나로 통일했어요."
+        },
+        {
+          "type": "ox",
+          "q": "문무왕은 백제의 왕으로, 황산벌에서 계백과 싸웠어요.",
+          "answer": false,
+          "explain": "아니에요! 문무왕은 신라의 왕이에요. 황산벌에서 계백의 결사대와 맞서 싸운 것은 신라군이었지요."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "era": "Ⅱ. 고려 시대",
+      "title": "후삼국을 통일한 고려",
+      "story": [
+        "아영아, 신라가 약해지자 나라가 다시 셋으로 갈라졌어.",
+        "견훤은 후백제를, 궁예는 후고구려를 세웠지.",
+        "궁예의 부하였던 왕건은 사람들에게 넓은 땅을 나누어 주며 마음을 얻었어.",
+        "왕건은 고려를 세우고 견훤과 남은 세력까지 아우르며 후삼국을 하나로 통일했단다."
+      ],
+      "keywords": [
+        "견훤 · 후백제",
+        "궁예 · 후고구려",
+        "왕건 · 고려 건국과 통일"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "견훤이 세운 나라는 무엇일까요?",
+          "options": [
+            "후백제",
+            "후고구려",
+            "고려",
+            "발해"
+          ],
+          "answer": 0,
+          "explain": "견훤은 후백제를 세우고, 궁예는 후고구려를 세웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "왕건이 후삼국을 통일할 수 있었던 까닭으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "바다 건너 일본을 정복했어요",
+            "사람들에게 땅을 주며 마음을 얻었어요",
+            "몽골과 싸워 이겼어요",
+            "훈민정음을 만들었어요"
+          ],
+          "answer": 1,
+          "explain": "왕건은 사람들에게 땅을 주며 마음을 얻었고, 다른 나라 사람들도 따뜻하게 품어 주어 후삼국을 통일할 수 있었어요."
+        },
+        {
+          "type": "ox",
+          "q": "견훤은 후고구려를, 궁예는 후백제를 세웠어요.",
+          "answer": false,
+          "explain": "바뀌었어요! 견훤은 후백제를, 궁예는 후고구려를 세웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "왕건이 세운 나라는 어느 것일까요?",
+          "options": [
+            "후백제",
+            "고려",
+            "조선",
+            "발해"
+          ],
+          "answer": 1,
+          "explain": "왕건은 918년에 고려를 세우고, 후삼국을 통일했어요."
+        },
+        {
+          "type": "mc",
+          "q": "신라가 약해진 뒤 다시 나뉜 후삼국에 속하지 않는 나라는 무엇일까요?",
+          "options": [
+            "후백제",
+            "후고구려",
+            "신라",
+            "고려"
+          ],
+          "answer": 3,
+          "explain": "후삼국은 신라, 견훤이 세운 후백제, 궁예가 세운 후고구려를 말해요. 고려는 왕건이 이들을 통일하며 세운 나라예요."
+        },
+        {
+          "type": "mc",
+          "q": "후고구려를 세운 사람은 누구일까요?",
+          "options": [
+            "궁예",
+            "견훤",
+            "왕건",
+            "대조영"
+          ],
+          "answer": 0,
+          "explain": "궁예는 후고구려를, 견훤은 후백제를 세웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "왕건은 처음에 누구의 부하로 지냈을까요?",
+          "options": [
+            "견훤",
+            "문무왕",
+            "궁예",
+            "이성계"
+          ],
+          "answer": 2,
+          "explain": "왕건은 궁예의 부하였어요. 궁예가 백성들의 마음을 잃자, 왕건은 사람들에게 땅을 나누어 주며 마음을 얻어 고려를 세웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "왕건이 고려를 세운 해는 언제일까요?",
+          "options": [
+            "918년",
+            "1392년",
+            "676년",
+            "1592년"
+          ],
+          "answer": 0,
+          "explain": "왕건은 918년에 고려를 세우고, 936년에 후삼국을 하나로 통일했어요."
+        },
+        {
+          "type": "ox",
+          "q": "왕건은 후삼국의 남은 세력까지 따뜻하게 품어 하나로 통일했어요.",
+          "answer": true,
+          "explain": "맞아요! 왕건은 견훤과 남은 세력까지 아우르며 후삼국을 하나로 통일했어요."
+        },
+        {
+          "type": "ox",
+          "q": "후백제를 세운 사람은 왕건이에요.",
+          "answer": false,
+          "explain": "아니에요! 후백제를 세운 사람은 견훤이에요. 왕건은 고려를 세운 사람이지요."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "era": "Ⅱ. 고려 시대",
+      "title": "여러 나라와 교류한 고려",
+      "story": [
+        "아영아, 고려는 사방의 여러 나라와 활발하게 교류했어.",
+        "북쪽 거란이 쳐들어오자 서희는 지혜로운 담판으로 강동 6주를 얻어 냈고, 강감찬은 귀주에서 큰 승리를 거두었어.",
+        "예성강 하구의 항구 벽란도에는 송나라를 비롯한 여러 나라 상인들이 모여들었지.",
+        "외국 사람들이 고려를 부르던 이름이 오늘날 ‘코리아’의 시작이 되었단다."
+      ],
+      "keywords": [
+        "서희 · 강동 6주",
+        "강감찬 · 귀주 대첩",
+        "벽란도와 코리아"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "거란과의 담판으로 강동 6주를 얻어 낸 사람은 누구일까요?",
+          "options": [
+            "서희",
+            "강감찬",
+            "이자겸",
+            "최무선"
+          ],
+          "answer": 0,
+          "explain": "서희는 거란의 장수 소손녕과 당당하게 담판을 지어 강동 6주를 얻어 냈어요."
+        },
+        {
+          "type": "mc",
+          "q": "귀주에서 거란군을 크게 물리친 사람은 누구일까요?",
+          "options": [
+            "서희",
+            "왕건",
+            "강감찬",
+            "정도전"
+          ],
+          "answer": 2,
+          "explain": "강감찬은 귀주에서 거란군을 크게 물리쳤어요. 이 싸움을 귀주 대첩이라고 해요."
+        },
+        {
+          "type": "ox",
+          "q": "벽란도는 고려의 수도인 개경의 항구였어요.",
+          "answer": false,
+          "explain": "벽란도는 개경이 아니라 예성강 하구에 있던 항구예요. 송나라 상인들이 이곳에 많이 드나들었어요."
+        },
+        {
+          "type": "mc",
+          "q": "‘코리아’라는 이름은 어느 나라의 이름에서 시작되었을까요?",
+          "options": [
+            "고구려",
+            "고려",
+            "조선",
+            "가야"
+          ],
+          "answer": 1,
+          "explain": "고려를 부르던 이름 ‘코리아’가 오늘날 우리나라 영어 이름 Korea가 되었어요."
+        },
+        {
+          "type": "mc",
+          "q": "벽란도에 대한 설명으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "고려 사람만 드나들던 시장이었어요",
+            "거란 사람만 이용하던 항구였어요",
+            "송나라를 비롯한 여러 나라 상인들이 모여든 국제 항구였어요",
+            "일본의 수도에 있던 시장이었어요"
+          ],
+          "answer": 2,
+          "explain": "벽란도는 예성강 하구에 있던 항구로, 송나라를 비롯한 여러 나라 상인들이 모여들어 활발하게 무역했어요."
+        },
+        {
+          "type": "mc",
+          "q": "강감찬이 귀주에서 크게 물리친 군대는 어느 나라일까요?",
+          "options": [
+            "몽골",
+            "일본",
+            "당",
+            "거란"
+          ],
+          "answer": 3,
+          "explain": "강감찬은 귀주에서 거란군을 크게 물리쳤어요. 이 싸움을 귀주 대첩이라고 해요."
+        },
+        {
+          "type": "mc",
+          "q": "고려가 여러 나라와 교류한 모습으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "다른 나라와 전혀 오가지 않았어요",
+            "바다를 막아 외국 배가 오지 못하게 했어요",
+            "외국 상인은 모두 돌려보냈어요",
+            "벽란도를 통해 송나라 등 여러 나라와 물건을 주고받았어요"
+          ],
+          "answer": 3,
+          "explain": "고려는 벽란도 같은 항구를 통해 송나라 등 여러 나라와 물건을 사고팔며 활발하게 교류했어요."
+        },
+        {
+          "type": "mc",
+          "q": "고려 시대에 일어난 일을 일어난 순서대로 바르게 나타낸 것은 무엇일까요?",
+          "options": [
+            "서희의 담판 → 강감찬의 귀주 대첩 → 몽골의 침입",
+            "강감찬의 귀주 대첩 → 서희의 담판 → 몽골의 침입",
+            "몽골의 침입 → 서희의 담판 → 강감찬의 귀주 대첩",
+            "서희의 담판 → 몽골의 침입 → 강감찬의 귀주 대첩"
+          ],
+          "answer": 0,
+          "explain": "서희의 담판이 먼저 있고, 그 뒤에 강감찬의 귀주 대첩이 있었어요. 몽골의 침입은 고려 후기에 일어났어요."
+        },
+        {
+          "type": "mc",
+          "q": "서희와 강감찬의 공통점으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "신라를 세웠어요",
+            "거란의 침입에 맞서 고려를 지켰어요",
+            "발해를 세웠어요",
+            "화약을 만들었어요"
+          ],
+          "answer": 1,
+          "explain": "서희는 담판으로 강동 6주를 얻었고, 강감찬은 귀주에서 거란군을 물리쳤어요. 두 사람 모두 거란의 침입에 맞서 고려를 지킨 인물이에요."
+        },
+        {
+          "type": "ox",
+          "q": "고려는 거란의 침입을 여러 차례 받았지만, 서희와 강감찬의 활약으로 막아 냈어요.",
+          "answer": true,
+          "explain": "맞아요! 서희는 담판으로 강동 6주를 얻었고, 강감찬은 귀주에서 거란군을 크게 물리쳤어요."
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "era": "Ⅱ. 고려 시대",
+      "title": "흔들리는 고려",
+      "story": [
+        "아영아, 고려 중기에는 나라가 많이 흔들렸어.",
+        "왕의 외척 이자겸이 권력을 잡고 나라를 어지럽혔고, 묘청은 수도를 서경으로 옮기자고 주장했어.",
+        "그러다 무신들이 정변을 일으켜 큰 권력을 잡았지.",
+        "힘든 삶에 지친 노비들은 만적을 앞세워 난을 일으켰단다."
+      ],
+      "keywords": [
+        "이자겸의 난",
+        "묘청 · 서경 천도 운동",
+        "무신 정변과 만적의 난"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "묘청이 주장한 것은 무엇일까요?",
+          "options": [
+            "수도를 서경으로 옮기자",
+            "수도를 강화도로 옮기자",
+            "발해를 세우자",
+            "훈민정음을 만들자"
+          ],
+          "answer": 0,
+          "explain": "묘청은 수도를 서경으로 옮기고 나라의 힘을 새롭게 하자고 주장했어요. 이를 서경 천도 운동이라고 해요."
+        },
+        {
+          "type": "mc",
+          "q": "무신들이 일으켜 정권을 잡은 사건은 무엇일까요?",
+          "options": [
+            "묘청의 난",
+            "만적의 난",
+            "무신 정변",
+            "임진왜란"
+          ],
+          "answer": 2,
+          "explain": "1170년 무신들이 정변을 일으켜 큰 권력을 잡았어요. 이후 오랜 세월 무신들이 나라를 이끌었어요."
+        },
+        {
+          "type": "ox",
+          "q": "만적의 난은 양반들이 일으킨 반란이에요.",
+          "answer": false,
+          "explain": "만적의 난은 최충헌의 집에서 일하던 노비 만적이, 노비인 사람들을 모아 일으킨 난이에요."
+        },
+        {
+          "type": "mc",
+          "q": "이자겸에 대한 설명으로 맞는 것은 무엇일까요?",
+          "options": [
+            "거란을 물리친 장군이에요",
+            "왕의 외척으로 권력을 잡고 나라를 어지럽혔어요",
+            "발해를 세웠어요",
+            "훈민정음을 만들었어요"
+          ],
+          "answer": 1,
+          "explain": "이자겸은 왕의 외척으로 큰 권력을 잡고 자기 마음대로 나라를 움직여 사람들의 원망을 샀어요."
+        },
+        {
+          "type": "mc",
+          "q": "묘청이 수도를 옮자고 한 서경은 오늘날 어느 곳일까요?",
+          "options": [
+            "서울",
+            "평양",
+            "경주",
+            "전주"
+          ],
+          "answer": 1,
+          "explain": "서경은 오늘날 평양이에요. 묘청은 서경으로 수도를 옮겨 고려의 힘을 새롭게 하자고 주장했어요."
+        },
+        {
+          "type": "mc",
+          "q": "만적의 난을 일으킨 만적은 어떤 사람이었을까요?",
+          "options": [
+            "신라의 왕",
+            "거란의 장수",
+            "최충헌의 집에서 일하던 노비",
+            "고려의 무신 지도자"
+          ],
+          "answer": 2,
+          "explain": "만적은 최충헌의 집에서 일하던 노비였어요. 힘든 삶에 지친 노비들을 모아 사람답게 살고 싶다며 난을 일으켰지요."
+        },
+        {
+          "type": "mc",
+          "q": "노비들은 왜 만적을 앞세워 난을 일으켰을까요?",
+          "options": [
+            "임금이 되고 싶어서",
+            "거란과 싸우고 싶어서",
+            "힘든 삶에서 벗어나 자유롭게 살고 싶어서",
+            "원나라로 가고 싶어서"
+          ],
+          "answer": 2,
+          "explain": "고려의 노비들은 하루 종일 힘든 일을 하면서도 자유가 없었어요. 만적과 노비들은 사람답게 살고 싶어 난을 일으켰어요."
+        },
+        {
+          "type": "mc",
+          "q": "고려 중기에 일어난 일을 인물과 바르게 짝지은 것은 무엇일까요?",
+          "options": [
+            "이자겸 – 서경 천도를 주장함",
+            "묘청 – 무신 정변을 일으킴",
+            "만적 – 거란을 물리침",
+            "이자겸 – 왕의 외척으로 권력을 잡음"
+          ],
+          "answer": 3,
+          "explain": "이자겸은 왕의 외척으로 권력을 잡았고, 묘청은 서경 천도를 주장했어요. 무신 정변은 무신들이 일으켰고, 만적은 노비들을 모아 난을 일으켰어요."
+        },
+        {
+          "type": "ox",
+          "q": "고려 중기에는 왕의 외척이 권력을 잡거나 무신들이 정변을 일으키며 사회가 흔들렸어요.",
+          "answer": true,
+          "explain": "맞아요! 이자겸과 같은 외척이 권력을 잡고, 무신들이 정변으로 정권을 잡으면서 고려 사회가 어지러워졌어요."
+        },
+        {
+          "type": "ox",
+          "q": "무신 정변 뒤에는 무신들이 권력을 잃고 점점 약해졌어요.",
+          "answer": false,
+          "explain": "아니에요! 1170년 무신 정변으로 무신들이 큰 권력을 잡고 오랜 동안 나라를 이끌었어요."
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "era": "Ⅱ. 고려 시대",
+      "title": "원 간섭기와 공민왕의 개혁",
+      "story": [
+        "아영아, 몽골(원)이 쳐들어오자 고려는 수도를 강화도로 옮기고 30년 가까이 맞서 싸웠어.",
+        "정부가 항복한 뒤에도 삼별초는 진도와 제주도로 옮겨 가며 끝까지 항전했단다.",
+        "그 뒤 고려는 원의 간섭을 받았지만, 공민왕은 원의 옷과 머리 모양을 되돌리고 나라의 힘을 되찾으려 했어.",
+        "공민왕은 원이 빼앗았던 쌍성총관부의 땅도 되찾았지."
+      ],
+      "keywords": [
+        "몽골 항쟁 · 강화도",
+        "삼별초의 항전",
+        "공민왕 · 반원 개혁과 쌍성총관부"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "몽골의 침입에 맞서 고려가 수도를 옮긴 곳은 어디일까요?",
+          "options": [
+            "한양",
+            "강화도",
+            "평양",
+            "서경"
+          ],
+          "answer": 1,
+          "explain": "고려는 몽골에 맞서 수도를 강화도로 옮기고 30년 가까이 항전했어요."
+        },
+        {
+          "type": "ox",
+          "q": "삼별초는 정부가 몽골에 항복한 뒤에도 진도와 제주도로 옮겨 가 싸웠어요.",
+          "answer": true,
+          "explain": "맞아요! 삼별초는 정부가 개경으로 돌아간 뒤에도 강화도에서, 진도와 제주도로 옮겨 가며 끝까지 몽골에 맞서 싸웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "원의 간섭에서 벗어나 나라의 힘을 되찾으려고 개혁한 고려의 왕은 누구일까요?",
+          "options": [
+            "문무왕",
+            "광개토대왕",
+            "공민왕",
+            "세종"
+          ],
+          "answer": 2,
+          "explain": "공민왕은 원의 옷과 머리 모양을 되돌리고, 친원 세력을 내쫓으며 반원 자주 개혁을 펼쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "공민왕이 원에게 빼앗았다가 되찾은 곳은 어디일까요?",
+          "options": [
+            "강동 6주",
+            "쌍성총관부",
+            "황산벌",
+            "한산도"
+          ],
+          "answer": 1,
+          "explain": "공민왕은 원이 두었던 쌍성총관부를 공격해 땅을 되찾았어요."
+        },
+        {
+          "type": "mc",
+          "q": "공민왕이 원의 간섭에서 벗어나려고 되돌린 것은 무엇일까요?",
+          "options": [
+            "원의 옷과 머리 모양",
+            "거란의 옷과 머리 모양",
+            "신라의 옷과 머리 모양",
+            "당나라의 옷과 머리 모양"
+          ],
+          "answer": 0,
+          "explain": "공민왕은 원의 옷과 머리 모양을 따라 하던 것을 되돌리고, 고려의 모습을 되찾으려 했어요."
+        },
+        {
+          "type": "mc",
+          "q": "공민왕이 반원 개혁을 펼친 까닭은 무엇일까요?",
+          "options": [
+            "거란을 정복하려고",
+            "원의 간섭에서 벗어나 나라의 힘을 되찾으려고",
+            "발해를 다시 세우려고",
+            "일본과 무역을 하려고"
+          ],
+          "answer": 1,
+          "explain": "공민왕은 원의 간섭을 받던 고려가 스스로 힘을 되찾기를 바라며 반원 개혁을 펼쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "원이 고려를 간섭하던 시기를 무엇이라고 할까요?",
+          "options": [
+            "원 간섭기",
+            "후삼국 시대",
+            "삼국 시대",
+            "고려 건국기"
+          ],
+          "answer": 0,
+          "explain": "몽골(원)이 고려를 간섭하던 시기를 원 간섭기라고 해요. 고려는 이 시기에 원의 옷과 머리 모양을 따라 하기도 했어요."
+        },
+        {
+          "type": "mc",
+          "q": "삼별초는 어떤 군대였을까요?",
+          "options": [
+            "원이 고려에 보낸 군대",
+            "거란을 물리친 기마대",
+            "정부가 몽골에 항복한 뒤에도 끝까지 맞선 군대",
+            "일본을 정벌하러 간 군대"
+          ],
+          "answer": 2,
+          "explain": "삼별초는 정부가 몽골에 항복한 뒤에도 강화도, 진도, 제주도로 옮겨 가며 끝까지 몽골에 맞선 군대예요."
+        },
+        {
+          "type": "mc",
+          "q": "고려는 몽골의 침입에 맞서 수도를 강화도로 옮기고 얼마나 오랫동안 싸웠을까요?",
+          "options": [
+            "약 1년",
+            "약 5년",
+            "약 10년",
+            "30년 가까이"
+          ],
+          "answer": 3,
+          "explain": "고려는 몽골에 맞서 수도를 강화도로 옮기고 30년 가까이 항전했어요."
+        },
+        {
+          "type": "ox",
+          "q": "공민왕은 원의 간섭을 그대로 받아들이며 아무 개혁도 하지 않았어요.",
+          "answer": false,
+          "explain": "아니에요! 공민왕은 원의 옷과 머리 모양을 되돌리고, 쌍성총관부를 되찾는 등 나라의 힘을 되찾으려고 개혁했어요."
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "era": "Ⅱ. 고려 시대",
+      "title": "고려의 사회와 문화",
+      "story": [
+        "아영아, 고려 사람들은 정말 멋진 문화를 남겼어.",
+        "몽골의 침입에도 부처의 힘으로 이기자며 나무판 8만 장이 넘는 팔만대장경을 만들었지.",
+        "세계에서 처음으로 금속 활자로 찍은 책, 직지심체요절도 고려의 자랑이야.",
+        "푸른 빛이 곱고 상감 무늬가 우아한 고려청자, 그리고 최무선이 만든 화약도 잊지 마!"
+      ],
+      "keywords": [
+        "팔만대장경",
+        "직지심체요절 · 금속 활자",
+        "고려청자와 최무선의 화약"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "고려 시대에 나무판에 새겨 만든 대장경은 무엇일까요?",
+          "options": [
+            "팔만대장경",
+            "직지심체요절",
+            "삼국사기",
+            "훈민정음"
+          ],
+          "answer": 0,
+          "explain": "팔만대장경은 몽골의 침입을 부처의 힘으로 물리치려는 마음으로 나무판에 새겨 만든 대장경이에요."
+        },
+        {
+          "type": "ox",
+          "q": "직지심체요절은 나무판에 새겨 찍어 낸 책이에요.",
+          "answer": false,
+          "explain": "직지심체요절은 금속 활자로 찍어 낸 책이에요. 지금까지 알려진 것 중 세계에서 가장 오래된 금속 활자본이에요."
+        },
+        {
+          "type": "mc",
+          "q": "고려청자의 특징으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "빗살무늬를 새겨 만들었어요",
+            "푸른 빛깔에 상감 무늬가 아름다워요",
+            "철로 만들어 아주 무거워요",
+            "훈민정음으로 이름을 썼어요"
+          ],
+          "answer": 1,
+          "explain": "고려청자는 푸른 빛깔이 곱고, 그릇에 무늬를 새겨 넣는 상감 기법이 아름다워요."
+        },
+        {
+          "type": "mc",
+          "q": "최무선이 만들어 왜구를 물리치는 데에 쓴 것은 무엇일까요?",
+          "options": [
+            "화약과 화포",
+            "거북선",
+            "비파형 동검",
+            "측우기"
+          ],
+          "answer": 0,
+          "explain": "최무선은 고려 말에 화약을 만들어 화포로 왜구를 물리쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "고려 사람들이 팔만대장경을 만든 까닭은 무엇일까요?",
+          "options": [
+            "거란에 보내 줄 선물로 만들려고",
+            "일본과 무역을 하려고",
+            "과거 시험을 준비하려고",
+            "몽골의 침입을 부처의 힘으로 물리치려고"
+          ],
+          "answer": 3,
+          "explain": "고려 사람들은 몽골의 침입을 부처의 힘으로 물리치려는 마음으로 나무판 8만 장이 넘는 팔만대장경을 만들었어요."
+        },
+        {
+          "type": "mc",
+          "q": "다음 중 고려 시대에 만든 문화재가 아닌 것은 무엇일까요?",
+          "options": [
+            "고려청자",
+            "팔만대장경",
+            "직지심체요절",
+            "측우기"
+          ],
+          "answer": 3,
+          "explain": "측우기는 조선 세종 때 비가 내린 양을 재려고 만든 기구예요. 고려청자, 팔만대장경, 직지심체요절은 고려 시대의 자랑스러운 문화예요."
+        },
+        {
+          "type": "mc",
+          "q": "고려청자의 상감 기법은 무엇일까요?",
+          "options": [
+            "돌을 깨서 날카롭게 만드는 방법",
+            "나무판에 글자를 새겨 찍는 방법",
+            "그릇에 무늬를 새겨 거기에 다른 빛깔의 흙을 넣고 구워 무늬를 나타내는 방법",
+            "쇠를 녹여 그릇을 부어 만드는 방법"
+          ],
+          "answer": 2,
+          "explain": "상감 기법은 그릇에 무늬를 새겨 넣고 다른 빛깔의 흙을 채워 구워요. 그래서 고려청자는 상감 무늬가 곱고 아름답지요."
+        },
+        {
+          "type": "mc",
+          "q": "최무선이 만든 화약과 화포로 물리친 적은 누구일까요?",
+          "options": [
+            "거란",
+            "몽골",
+            "왜구",
+            "당나라"
+          ],
+          "answer": 2,
+          "explain": "고려 말 최무선은 화약과 화포를 만들어 바다에서 쳐들어오던 왜구를 물리쳤어요."
+        },
+        {
+          "type": "ox",
+          "q": "고려는 세계에서 처음으로 금속 활자로 책을 찍어 냈어요.",
+          "answer": true,
+          "explain": "맞아요! 고려는 금속 활자로 직지심체요절을 찍었어요. 지금까지 알려진 것 중 세계에서 가장 오래된 금속 활자본이에요."
+        },
+        {
+          "type": "ox",
+          "q": "팔만대장경은 금속 활자로 찍어 만든 책이에요.",
+          "answer": false,
+          "explain": "아니에요! 팔만대장경은 나무판에 새겨 만든 대장경이에요. 금속 활자로 찍은 책은 직지심체요절이지요."
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "era": "Ⅲ. 조선 전기",
+      "title": "새로운 왕조, 조선",
+      "story": [
+        "아영아, 고려의 장수 이성계가 새 나라 조선을 세웠어!",
+        "정도전은 새 나라의 제도와 궁궐을 설계했고, 이성계는 수도를 한양으로 옮겼단다.",
+        "태종은 왕의 힘을 단단히 다졌고, 세종대왕은 백성이 쉽게 읽고 쓸 수 있도록 훈민정음을 만들었어.",
+        "세종 때에는 장영실과 함께 측우기와 해시계도 만들었지."
+      ],
+      "keywords": [
+        "이성계와 정도전",
+        "한양 천도와 태종",
+        "세종대왕 · 훈민정음과 측우기"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "조선을 세운 사람은 누구일까요?",
+          "options": [
+            "왕건",
+            "이성계",
+            "대조영",
+            "단군왕검"
+          ],
+          "answer": 1,
+          "explain": "이성계는 고려의 장수였는데, 새 나라 조선을 세우고 왕이 되었어요."
+        },
+        {
+          "type": "ox",
+          "q": "조선은 수도를 개경에서 한양으로 옮겼어요.",
+          "answer": true,
+          "explain": "맞아요! 태조 이성계는 수도를 한양으로 옮겼어요. 한양은 오늘날 서울이에요."
+        },
+        {
+          "type": "mc",
+          "q": "세종대왕의 업적으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "훈민정음을 만들었어요",
+            "고려를 세웠어요",
+            "임진왜란에서 이겼어요",
+            "팔만대장경을 만들었어요"
+          ],
+          "answer": 0,
+          "explain": "세종대왕은 백성이 쉽게 글을 읽고 쓸 수 있도록 훈민정음을 만들었어요. 측우기와 해시계도 이때 만들어졌지요."
+        },
+        {
+          "type": "mc",
+          "q": "정도전이 한 일로 맞는 것은 무엇일까요?",
+          "options": [
+            "몽골을 물리쳤어요",
+            "새 나라 조선의 제도를 만들었어요",
+            "발해를 세웠어요",
+            "청자를 만들었어요"
+          ],
+          "answer": 1,
+          "explain": "정도전은 새 나라 조선이 잘 다스려지도록 나라의 제도와 궁궐을 설계했어요."
+        },
+        {
+          "type": "mc",
+          "q": "측우기는 무엇을 재는 기구일까요?",
+          "options": [
+            "비가 내린 양",
+            "지금 시간",
+            "먼 곳까지의 거리",
+            "물건의 무게"
+          ],
+          "answer": 0,
+          "explain": "측우기는 비가 얼마나 내렸는지 재는 기구예요. 조선 세종 때 장영실이 만들었어요."
+        },
+        {
+          "type": "mc",
+          "q": "조선을 세우기 전 이성계는 어느 나라의 장수였을까요?",
+          "options": [
+            "신라",
+            "고구려",
+            "백제",
+            "고려"
+          ],
+          "answer": 3,
+          "explain": "이성계는 고려의 장수로 이름을 떨쳤어요. 그러다 새 나라 조선을 세우고 왕이 되었지요."
+        },
+        {
+          "type": "mc",
+          "q": "태종이 한 일로 알맞은 것은 무엇일까요?",
+          "options": [
+            "훈민정음을 만들었어요",
+            "측우기와 해시계를 만들었어요",
+            "왕의 힘을 단단히 하려고 힘썼어요",
+            "팔만대장경을 만들었어요"
+          ],
+          "answer": 2,
+          "explain": "태종은 왕의 힘을 단단히 하고 나라를 안정되게 다스리려고 많은 일을 했어요. 훈민정음은 세종 때 만들어졌어요."
+        },
+        {
+          "type": "mc",
+          "q": "조선의 수도 한양은 오늘날 어느 도시일까요?",
+          "options": [
+            "평양",
+            "경주",
+            "서울",
+            "개성"
+          ],
+          "answer": 2,
+          "explain": "한양은 오늘날 서울이에요. 태조 이성계가 수도를 한양으로 옮겼어요."
+        },
+        {
+          "type": "ox",
+          "q": "조선 세종 때에는 장영실이 측우기와 해시계를 만들었어요.",
+          "answer": true,
+          "explain": "맞아요! 세종 때 장영실은 비가 내린 양을 재는 측우기와 시간을 알려 주는 해시계 등을 만들었어요."
+        },
+        {
+          "type": "ox",
+          "q": "훈민정음은 태종 때 만들어졌어요.",
+          "answer": false,
+          "explain": "아니에요! 훈민정음은 세종대왕 때 만들어졌어요. 태종은 왕의 힘을 단단히 하려고 한 임금이에요."
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "era": "Ⅲ. 조선 전기",
+      "title": "유교의 나라, 조선",
+      "story": [
+        "아영아, 조선은 유교의 가르침을 따라 나라를 다스렸어.",
+        "나라의 기본 법전인 경국대전을 만들고, 사람들을 양반, 중인, 상민, 천민 네 신분으로 나누었지.",
+        "선비들은 서원에서 공부하며 훌륭한 선배 학자를 기렸어.",
+        "시골에서는 향약으로 이웃끼리 서로 돕고 예의를 지키며 살았단다."
+      ],
+      "keywords": [
+        "경국대전",
+        "양반 · 중인 · 상민 · 천민",
+        "사림 · 서원과 향약"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "조선의 기본 법전은 무엇일까요?",
+          "options": [
+            "8조법",
+            "경국대전",
+            "훈민정음",
+            "팔만대장경"
+          ],
+          "answer": 1,
+          "explain": "경국대전은 조선의 기본 법전이에요. 나라를 다스리는 여러 제도가 담겨 있어요."
+        },
+        {
+          "type": "ox",
+          "q": "조선의 신분제에서 천민은 양반과 같은 대우를 받았어요.",
+          "answer": false,
+          "explain": "조선의 신분은 양반, 중인, 상민, 천민으로 나뉘었어요. 천민은 가장 낮은 신분으로 힘든 일을 하며 살았어요."
+        },
+        {
+          "type": "mc",
+          "q": "향약에 대한 설명으로 맞는 것은 무엇일까요?",
+          "options": [
+            "궁궐을 짓는 규칙이에요",
+            "외국과 무역하는 규칙이에요",
+            "마을 사람들이 서로 돕고 예의를 지키려고 만든 규칙이에요",
+            "세금을 거두는 장부예요"
+          ],
+          "answer": 2,
+          "explain": "향약은 마을 사람들이 서로 돕고 나쁜 일을 하지 않도록 함께 만든 규칙이에요."
+        },
+        {
+          "type": "mc",
+          "q": "선비들이 공부하며 훌륭한 유학자를 기리던 곳은 어디일까요?",
+          "options": [
+            "서원",
+            "벽란도",
+            "삼별초",
+            "향약"
+          ],
+          "answer": 0,
+          "explain": "서원은 선비들이 공부하고 훌륭한 유학자를 기리던 곳이에요. 사림이라는 선비 세력이 이곳을 중심으로 힘을 키웠어요."
+        },
+        {
+          "type": "mc",
+          "q": "조선의 신분을 높은 순서부터 바르게 나열한 것은 무엇일까요?",
+          "options": [
+            "중인, 양반, 상민, 천민",
+            "양반, 상민, 중인, 천민",
+            "천민, 상민, 중인, 양반",
+            "양반, 중인, 상민, 천민"
+          ],
+          "answer": 3,
+          "explain": "조선의 신분은 양반, 중인, 상민, 천민 순서로 나뉘었어요. 양반이 가장 높은 신분이고, 천민이 가장 낮은 신분이었어요."
+        },
+        {
+          "type": "mc",
+          "q": "조선이 나라를 다스리기 위해 따른 가르침은 무엇일까요?",
+          "options": [
+            "불교",
+            "유교",
+            "도교",
+            "천주교"
+          ],
+          "answer": 1,
+          "explain": "조선은 유교의 가르침을 따라 나라를 다스렸어요. 불교는 고려 시대에 특히 성했지요."
+        },
+        {
+          "type": "mc",
+          "q": "조선의 신분 중 중인에 대한 설명으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "가장 낮은 신분이었어요",
+            "왕만 될 수 있었어요",
+            "양반과 상민 사이에 있던 신분이었어요",
+            "농사를 지을 수 없던 신분이었어요"
+          ],
+          "answer": 2,
+          "explain": "중인은 양반과 상민 사이에 있던 신분이에요. 주로 의관이나 역관처럼 기술이 필요한 일을 했어요."
+        },
+        {
+          "type": "mc",
+          "q": "사림에 대한 설명으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "조선을 세운 장수들이에요",
+            "거란과 싸운 군사들이에요",
+            "천민들이 모여 만든 단체예요",
+            "서원을 중심으로 공부하며 힘을 키운 선비 세력이에요"
+          ],
+          "answer": 3,
+          "explain": "사림은 훌륭한 유학자를 기리는 서원에서 공부하며 힘을 키운 선비 세력이에요."
+        },
+        {
+          "type": "mc",
+          "q": "경국대전에 대한 설명으로 알맞은 것은 무엇일까요?",
+          "options": [
+            "조선의 기본 법전으로, 나라를 다스리는 제도가 담겨 있어요",
+            "고려 시대의 기본 법전이에요",
+            "마을 사람들이 만든 규칙이에요",
+            "훈민정음을 만드는 방법을 적은 책이에요"
+          ],
+          "answer": 0,
+          "explain": "경국대전은 조선의 기본 법전이에요. 나라를 다스리는 여러 제도를 빠짐없이 담았지요."
+        },
+        {
+          "type": "ox",
+          "q": "향약은 마을 사람들이 서로 돕고 예의를 지키려고 함께 만든 규칙이에요.",
+          "answer": true,
+          "explain": "맞아요! 향약은 마을 사람들이 서로 돕고 예의를 지키며 살아가도록 함께 만든 규칙이에요."
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "era": "Ⅲ. 조선 전기",
+      "title": "임진왜란과 병자호란",
+      "story": [
+        "아영아, 1592년 일본이 쳐들어오면서 임진왜란이 일어났어.",
+        "이순신은 한산도에서 학의 날개처럼 배를 펼치는 학익진으로 이겼고, 명량에서는 거센 물살을 이용해 왜선을 크게 물리쳤단다.",
+        "권율의 행주대첩과 백성들이 스스로 일어선 의병도 큰 힘이 되었어.",
+        "그 뒤 광해군은 중립 외교를 펼쳤고, 인조 때에는 남한산성에서 청나라와 싸웠지(병자호란)."
+      ],
+      "keywords": [
+        "이순신 · 한산도와 명량",
+        "권율과 의병",
+        "광해군 중립 외교 · 병자호란(남한산성)"
+      ],
+      "questions": [
+        {
+          "type": "mc",
+          "q": "임진왜란 때 이순신이 큰 승리를 거둔 곳은 어디일까요?",
+          "options": [
+            "황산벌",
+            "귀주",
+            "한산도",
+            "강동 6주"
+          ],
+          "answer": 2,
+          "explain": "이순신은 한산도 앞바다에서 학익진으로 왜군을 크게 물리쳤어요. 한산도대첩은 임진왜란의 3대 대첩 중 하나예요."
+        },
+        {
+          "type": "ox",
+          "q": "이순신은 명량에서 적은 배로 왜선을 크게 물리쳤어요.",
+          "answer": true,
+          "explain": "맞아요! 명량에서 이순신은 13척의 배로 300척이 넘는 왜선을 물리쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "광해군이 전란 뒤에 펼친 외교 정책은 무엇일까요?",
+          "options": [
+            "나당연합",
+            "중립 외교",
+            "반원 개혁",
+            "서경 천도"
+          ],
+          "answer": 1,
+          "explain": "광해군은 명나라와 후금(청) 사이에서 어느 한쪽만 편들지 않는 중립 외교를 펼쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "병자호란 때 인조가 몸을 피해 싸운 곳은 어디일까요?",
+          "options": [
+            "남한산성",
+            "한산도",
+            "강화도",
+            "서경"
+          ],
+          "answer": 0,
+          "explain": "인조는 남한산성으로 몸을 피해 청나라에 맞섰지만, 결국 항복하고 말았어요."
+        },
+        {
+          "type": "mc",
+          "q": "임진왜란이 일어난 해는 언제일까요?",
+          "options": [
+            "1392년",
+            "1876년",
+            "1910년",
+            "1592년"
+          ],
+          "answer": 3,
+          "explain": "1592년에 일본이 조선에 쳐들어오면서 임진왜란이 일어났어요."
+        },
+        {
+          "type": "mc",
+          "q": "이순신이 한산도에서 학의 날개처럼 배를 펼쳐 사용한 진법은 무엇일까요?",
+          "options": [
+            "원진",
+            "일자진",
+            "학익진",
+            "방진"
+          ],
+          "answer": 2,
+          "explain": "학익진은 학의 날개처럼 배를 펼치는 진법이에요. 이순신은 한산도에서 학익진으로 왜군을 크게 물리쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "이순신이 명량에서 적은 배로 큰 승리를 거둘 수 있었던 까닭은 무엇일까요?",
+          "options": [
+            "거센 물살을 이용했기 때문이에요",
+            "배의 수가 훨씬 많았기 때문이에요",
+            "화약을 처음 사용했기 때문이에요",
+            "당나라 군대가 도와주었기 때문이에요"
+          ],
+          "answer": 0,
+          "explain": "명량은 물살이 매우 거센 곳이었어요. 이순신은 이 물살을 이용해 13척의 배로 300척이 넘는 왜선을 물리쳤어요."
+        },
+        {
+          "type": "mc",
+          "q": "권율이 왜군을 크게 물리친 싸움을 무엇이라고 할까요?",
+          "options": [
+            "귀주 대첩",
+            "행주대첩",
+            "한산도 대첩",
+            "황산벌 싸움"
+          ],
+          "answer": 1,
+          "explain": "권율은 행주에서 왜군을 크게 물리쳤어요. 이를 행주대첩이라고 해요."
+        },
+        {
+          "type": "mc",
+          "q": "임진왜란 때 백성들이 스스로 일어나 나라를 지키려고 싸운 군대를 무엇이라고 할까요?",
+          "options": [
+            "삼별초",
+            "별무반",
+            "무신",
+            "의병"
+          ],
+          "answer": 3,
+          "explain": "백성들이 스스로 모여 나라를 지키려고 싸운 군대를 의병이라고 해요. 의병과 권율의 행주대첩은 임진왜란을 이기는 큰 힘이 되었어요."
+        },
+        {
+          "type": "ox",
+          "q": "임진왜란은 청나라가 조선에 쳐들어와 일어난 전쟁이에요.",
+          "answer": false,
+          "explain": "아니에요! 임진왜란은 1592년 일본이 쳐들어와 일어난 전쟁이에요. 청나라가 쳐들어온 전쟁은 인조 때의 병자호란이지요."
+        }
+      ]
+    }
+  ]
+}
+
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('dataset').textContent);
+  var UNITS = DATA.units;
+  var ERAS = DATA.eras;
+  var TOTAL_Q = UNITS.reduce(function (a, u) { return a + u.questions.length; }, 0);
+  var appEl = document.getElementById('app');
+
+  var screen = { name: 'home' };
+  var quiz = null;
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function glyph(name, cls) {
+    return '<svg class="glyph' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#glyph-' + name + '"></use></svg>';
+  }
+  function scrollTop() {
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ---------- storage (keys: ayoung_h1_c1..12, ayoung_h1_w1..12) ---------- */
+  function cKey(n) { return 'ayoung_h1_c' + n; }
+  function wKey(n) { return 'ayoung_h1_w' + n; }
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw == null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function removeKey(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+  function getProgress(n) {
+    var c = readJSON(cKey(n), null);
+    var best = 0, done = false;
+    if (c && typeof c === 'object') {
+      if (typeof c.best === 'number' && isFinite(c.best)) {
+        best = Math.max(0, Math.min(UNITS[n - 1].questions.length, Math.floor(c.best)));
+      }
+      done = c.done === true;
+    }
+    return { best: best, done: done };
+  }
+  function getWrong(n) {
+    var w = readJSON(wKey(n), null);
+    if (!Array.isArray(w)) return [];
+    var qn = UNITS[n - 1].questions.length;
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < w.length; i++) {
+      var v = w[i];
+      if (typeof v === 'number' && Math.floor(v) === v && v >= 0 && v < qn && !seen[v]) {
+        seen[v] = true;
+        out.push(v);
+      }
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function setWrong(n, arr) {
+    if (!arr.length) removeKey(wKey(n));
+    else writeJSON(wKey(n), arr.slice().sort(function (a, b) { return a - b; }));
+  }
+  function addWrong(n, qi) {
+    var w = getWrong(n);
+    if (w.indexOf(qi) === -1) {
+      w.push(qi);
+      setWrong(n, w);
+    }
+  }
+  function removeWrong(n, qi) {
+    var w = getWrong(n);
+    var nw = w.filter(function (i) { return i !== qi; });
+    if (nw.length !== w.length) setWrong(n, nw);
+  }
+  function summary() {
+    var done = 0, correct = 0, wrong = 0;
+    UNITS.forEach(function (u) {
+      var p = getProgress(u.n);
+      if (p.done) done++;
+      correct += p.best;
+      wrong += getWrong(u.n).length;
+    });
+    return { done: done, correct: correct, wrong: wrong, totalQ: TOTAL_Q };
+  }
+
+  /* ---------- question helpers ---------- */
+  function choicesOf(q) {
+    if (q.type === 'ox') {
+      return [
+        { key: 0, main: 'O', sub: '맞아요' },
+        { key: 1, main: 'X', sub: '아니에요' }
+      ];
+    }
+    return q.options.map(function (t, i) { return { key: i, main: t }; });
+  }
+  function answerIndex(q) {
+    if (q.type === 'ox') return q.answer ? 0 : 1;
+    return q.answer;
+  }
+  function answerText(q) {
+    if (q.type === 'ox') return q.answer ? 'O' : 'X';
+    return '‘' + q.options[q.answer] + '’';
+  }
+
+  /* ---------- navigation ---------- */
+  function goHome() {
+    quiz = null;
+    screen = { name: 'home' };
+    render();
+    scrollTop();
+  }
+  function openUnit(n) {
+    quiz = null;
+    screen = { name: 'unit', n: n };
+    render();
+    scrollTop();
+  }
+  function startUnitQuiz(n) {
+    quiz = {
+      kind: 'unit',
+      n: n,
+      items: UNITS[n - 1].questions.map(function (_, i) { return { unit: n, qi: i }; }),
+      pos: 0,
+      correct: 0,
+      answered: false,
+      chosen: null
+    };
+    screen = { name: 'quiz' };
+    render();
+    scrollTop();
+  }
+  function startRetry(n) {
+    var w = getWrong(n);
+    if (!w.length) return;
+    quiz = {
+      kind: 'retry',
+      n: n,
+      items: w.map(function (qi) { return { unit: n, qi: qi }; }),
+      pos: 0,
+      correct: 0,
+      answered: false,
+      chosen: null
+    };
+    screen = { name: 'quiz' };
+    render();
+    scrollTop();
+  }
+  function startWrongAll() {
+    var items = [];
+    UNITS.forEach(function (u) {
+      getWrong(u.n).forEach(function (qi) { items.push({ unit: u.n, qi: qi }); });
+    });
+    if (!items.length) return;
+    quiz = {
+      kind: 'wrong',
+      n: null,
+      items: items,
+      pos: 0,
+      correct: 0,
+      answered: false,
+      chosen: null
+    };
+    screen = { name: 'quiz' };
+    render();
+    scrollTop();
+  }
+
+  function render() {
+    if (screen.name === 'home') renderHome();
+    else if (screen.name === 'unit') renderUnit(screen.n);
+    else if (screen.name === 'quiz') renderQuiz();
+    else if (screen.name === 'result') renderResult();
+  }
+
+  /* ---------- home ---------- */
+  function unitCardHtml(u) {
+    var p = getProgress(u.n);
+    var w = getWrong(u.n);
+    var status;
+    if (p.done) {
+      status = '<span class="unit-done">' + glyph('check-circle') + '완료</span>' +
+        '<span class="unit-best">최고 ' + p.best + '/' + u.questions.length + '</span>';
+    } else {
+      status = '<span class="unit-todo">아직 안 풀었어요</span>';
+    }
+    var wtag = w.length ? '<span class="tag-red">' + glyph('repeat') + '복습 ' + w.length + '</span>' : '';
+    return '<button class="unit" type="button" data-unit="' + u.n + '">' +
+      '<span class="unit-top"><span class="unit-no">' + u.n + '단원</span>' + glyph('chevron-right', 'unit-chev') + '</span>' +
+      '<span class="unit-name">' + esc(u.title) + '</span>' +
+      '<span class="unit-status">' + status + wtag + '</span>' +
+      '</button>';
+  }
+
+  function renderHome() {
+    var s = summary();
+    var pct = UNITS.length ? s.done / UNITS.length : 0;
+    var html =
+      '<header class="head">' +
+        '<h1>아영이 스토리 한국사 1</h1>' +
+        '<p class="head-sub">EBS 스토리 한국사 1 · 선사 시대부터 조선 전기까지</p>' +
+      '</header>' +
+      '<section class="hero" aria-label="나의 학습 현황">' +
+        '<div class="hero-top"><span class="hero-kicker">나의 한국사 탐험</span><span class="hero-total">전체 ' + UNITS.length + '단원</span></div>' +
+        '<div class="hero-nums"><span class="hero-done">' + s.done + '</span><span class="hero-of">/ ' + UNITS.length + '</span><span class="hero-unit">단원 완료</span></div>' +
+        '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + UNITS.length + '" aria-valuenow="' + s.done + '" aria-label="완료한 단원"><div class="bar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
+        '<p class="hero-sub">맞힌 문제 <strong>' + s.correct + '</strong> / ' + TOTAL_Q + '개</p>' +
+        '<button class="hero-btn" id="wrongBtn" type="button"' + (s.wrong === 0 ? ' disabled' : '') + '>' +
+          glyph('repeat') + '<span>오답 모아 풀기</span>' +
+          '<span class="hero-btn-count">' + (s.wrong === 0 ? '틀린 문제 없음' : s.wrong + '문제') + '</span>' +
+        '</button>' +
+      '</section>';
+
+    ERAS.forEach(function (era) {
+      var units = era.units.map(function (n) { return UNITS[n - 1]; });
+      var doneCnt = units.filter(function (u) { return getProgress(u.n).done; }).length;
+      html += '<section class="group" aria-label="' + esc(era.title) + '">' +
+        '<div class="group-head"><h2 class="group-title">' + esc(era.title) + '</h2>' +
+        '<span class="group-count">' + doneCnt + ' / ' + units.length + ' 완료</span></div>' +
+        '<div class="units">' + units.map(unitCardHtml).join('') + '</div>' +
+        '</section>';
+    });
+
+    appEl.innerHTML = html;
+    document.getElementById('wrongBtn').addEventListener('click', startWrongAll);
+    Array.prototype.forEach.call(appEl.querySelectorAll('.unit'), function (b) {
+      b.addEventListener('click', function () { openUnit(Number(b.getAttribute('data-unit'))); });
+    });
+  }
+
+  /* ---------- unit view ---------- */
+  function renderUnit(n) {
+    var u = UNITS[n - 1];
+    var p = getProgress(n);
+    var w = getWrong(n);
+    var story = u.story.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('');
+    var kws = u.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('');
+    var doneLine = p.done
+      ? '<p class="unit-done-line"><span class="unit-done">' + glyph('check-circle') + '완료</span><span>지난 최고 점수 ' + p.best + ' / ' + u.questions.length + '</span></p>'
+      : '';
+    var startSub;
+    if (w.length) startSub = '틀린 문제 ' + w.length + '개가 기다리고 있어요. 틀린 문제만 골라서 다시 풀 수도 있어요.';
+    else if (p.done) startSub = '한 번 더 풀어 보면 머리에 더 오래 남아요. 틀려도 괜찮아요!';
+    else startSub = '스토리를 떠올리며 풀어 봐요. 틀려도 괜찮아요, 언제든 다시 풀 수 있어요!';
+
+    var html =
+      '<div class="unit-view">' +
+        '<div class="topbar"><button class="back" id="backBtn" type="button">' + glyph('chevron-left') + '단원 목록</button></div>' +
+        '<p class="unit-meta">' + u.n + '단원 · ' + esc(u.era) + '</p>' +
+        '<h2 class="unit-title">' + esc(u.title) + '</h2>' +
+        doneLine +
+        '<section class="card story-card">' +
+          '<h3 class="story-head">' + glyph('book') + '아영아, 이 이야기부터 들어 봐!</h3>' +
+          '<div class="story">' + story + '</div>' +
+          '<div class="keywords">' + kws + '</div>' +
+        '</section>' +
+        '<section class="card quiz-start">' +
+          '<h3 class="start-head">' + glyph('pencil') + '단원 퀴즈 <span class="start-count">' + u.questions.length + '문제</span></h3>' +
+          '<p class="start-sub">' + startSub + '</p>' +
+          '<div class="btn-stack">' +
+            '<button class="cta" id="startBtn" type="button">퀴즈 시작하기</button>' +
+            (w.length ? '<button class="btn-second" id="retryBtn" type="button">틀린 문제만 다시 풀기 · ' + w.length + '문제</button>' : '') +
+          '</div>' +
+        '</section>' +
+      '</div>';
+
+    appEl.innerHTML = html;
+    document.getElementById('backBtn').addEventListener('click', goHome);
+    document.getElementById('startBtn').addEventListener('click', function () { startUnitQuiz(n); });
+    var retryBtn = document.getElementById('retryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () { startRetry(n); });
+  }
+
+  /* ---------- quiz view ---------- */
+  function renderQuiz() {
+    var it = quiz.items[quiz.pos];
+    var u = UNITS[it.unit - 1];
+    var q = u.questions[it.qi];
+    var total = quiz.items.length;
+    var isOx = q.type === 'ox';
+    var ansIdx = answerIndex(q);
+    var choices = choicesOf(q);
+
+    var metaLeft;
+    if (quiz.kind === 'wrong') metaLeft = it.unit + '단원 · ' + esc(u.title);
+    else if (quiz.kind === 'retry') metaLeft = it.unit + '단원 · 틀린 문제 다시 풀기';
+    else metaLeft = it.unit + '단원 퀴즈';
+    var backLabel = quiz.kind === 'wrong' ? '그만두기' : '단원으로';
+
+    var optsHtml = choices.map(function (c) {
+      var cls = 'opt' + (isOx ? ' ox-opt' : '');
+      var tag = '';
+      if (quiz.answered) {
+        if (c.key === ansIdx) {
+          cls += ' correct';
+          tag = '<span class="opt-tag t-green">' + glyph('check') + '정답</span>';
+        } else if (c.key === quiz.chosen) {
+          cls += ' wrong';
+          tag = '<span class="opt-tag t-red">' + glyph('x') + '내 선택</span>';
+        } else {
+          cls += ' dim';
+        }
+      }
+      if (isOx) {
+        return '<button class="' + cls + '" type="button" data-key="' + c.key + '"' + (quiz.answered ? ' disabled' : '') + '>' +
+          '<span class="ox-big">' + c.main + '</span>' +
+          '<span class="ox-sub">' + c.sub + '</span>' + tag +
+          '</button>';
+      }
+      return '<button class="' + cls + '" type="button" data-key="' + c.key + '"' + (quiz.answered ? ' disabled' : '') + '>' +
+        '<span class="opt-main">' + esc(c.main) + '</span>' + tag +
+        '</button>';
+    }).join('');
+
+    var fbHtml = '';
+    if (quiz.answered) {
+      var ok = quiz.chosen === ansIdx;
+      var title = ok ? '정답이에요!' : '아쉬워요! 정답은 ' + answerText(q) + '예요.';
+      fbHtml = '<div class="fb ' + (ok ? 'correct' : 'wrong') + '" role="status">' +
+        '<div class="fb-ico">' + glyph(ok ? 'check-circle' : 'alert-circle') + '</div>' +
+        '<div class="fb-body"><p class="fb-title">' + title + '</p>' +
+        '<p class="fb-text">' + esc(q.explain) + '</p></div>' +
+        '</div>';
+    }
+
+    var last = quiz.pos === total - 1;
+    var pct = (quiz.pos + 1) / total;
+
+    var html =
+      '<div class="unit-view quiz-view">' +
+        '<div class="topbar"><button class="back" id="backBtn" type="button">' + glyph('chevron-left') + backLabel + '</button></div>' +
+        '<div class="qmeta"><span class="qmeta-left">' + metaLeft + '</span><span class="qmeta-right">문제 ' + (quiz.pos + 1) + ' / ' + total + '</span></div>' +
+        '<section class="card qcard">' +
+          '<div class="qbar" aria-hidden="true"><div class="qbar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
+          '<p class="qtype">' + (isOx ? 'O · X 퀴즈' : '네 가지 중에 골라 봐') + '</p>' +
+          '<h2 class="qtext">' + esc(q.q) + '</h2>' +
+          '<div class="opts' + (isOx ? ' ox' : '') + '">' + optsHtml + '</div>' +
+          fbHtml +
+          (quiz.answered ? '<button class="cta next-btn" id="nextBtn" type="button">' + (last ? '결과 보기' : '다음 문제') + '</button>' : '') +
+        '</section>' +
+      '</div>';
+
+    appEl.innerHTML = html;
+
+    document.getElementById('backBtn').addEventListener('click', function () {
+      if (quiz.kind === 'wrong') goHome();
+      else openUnit(quiz.n);
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('.opt'), function (b) {
+      b.addEventListener('click', function () { onAnswer(Number(b.getAttribute('data-key'))); });
+    });
+    var nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', onNext);
+  }
+
+  function onAnswer(key) {
+    if (!quiz || quiz.answered) return;
+    var it = quiz.items[quiz.pos];
+    var q = UNITS[it.unit - 1].questions[it.qi];
+    var ans = answerIndex(q);
+    quiz.chosen = key;
+    quiz.answered = true;
+    if (key === ans) {
+      quiz.correct++;
+      removeWrong(it.unit, it.qi);
+    } else {
+      addWrong(it.unit, it.qi);
+    }
+    render();
+    var fb = appEl.querySelector('.fb');
+    if (fb && fb.scrollIntoView) {
+      try { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+
+  function onNext() {
+    if (!quiz || !quiz.answered) return;
+    if (quiz.pos < quiz.items.length - 1) {
+      quiz.pos++;
+      quiz.answered = false;
+      quiz.chosen = null;
+      render();
+      scrollTop();
+      return;
+    }
+    if (quiz.kind === 'unit') {
+      var n = quiz.n;
+      var prev = getProgress(n);
+      var best = Math.max(prev.best, quiz.correct);
+      writeJSON(cKey(n), { best: best, done: true });
+    }
+    screen = { name: 'result' };
+    render();
+    scrollTop();
+  }
+
+  /* ---------- result view ---------- */
+  function koCount(n) {
+    var words = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+    return (n >= 1 && n <= 10) ? words[n] : String(n);
+  }
+  function praise(correct, total) {
+    if (correct === total) {
+      if (total === 1) return ['한 문제를 맞혔어요! 아영이는 오늘의 한국사 여왕이에요.', '정말 멋져요! 고른 답이 딱 맞았어요.'];
+      return [koCount(total) + ' 문제를 모두 맞혔어요! 아영이는 오늘의 한국사 여왕이에요.', '정말 멋져요! 오늘 배운 이야기가 머리에 쏙쏙 들어왔네요.'];
+    }
+    if (total > 1 && correct === total - 1) return ['아주 잘했어요! 거의 다 맞혔어요.', '틀린 문제 하나만 다시 풀어 보면 완벽해요.'];
+    if (correct * 2 >= total) return ['절반 이상 맞혔어요! 참 잘했어요.', '스토리를 한 번 더 읽고 틀린 문제를 다시 풀어 보면 금방 기억나요.'];
+    if (correct >= 1) return ['첫걸음을 떼었어요! 좋아요.', '틀려도 괜찮아요. 스토리를 다시 읽고 틀린 문제만 다시 풀어 봐요.'];
+    return ['괜찮아요, 다시 해 보자!', '스토리를 천천히 다시 읽고, 틀린 문제만 모아서 다시 풀어 봐요.'];
+  }
+
+  function renderResult() {
+    var total = quiz.items.length;
+    var correct = quiz.correct;
+    var kind = quiz.kind;
+    var unitN = quiz.n;
+    var remainingWrong = kind === 'wrong' ? summary().wrong : getWrong(unitN).length;
+    var kicker, title, sub;
+
+    if (kind === 'unit') {
+      kicker = unitN + '단원 퀴즈 결과';
+      var pr = praise(correct, total);
+      title = pr[0];
+      sub = pr[1];
+    } else if (kind === 'retry') {
+      kicker = unitN + '단원 · 틀린 문제 다시 풀기';
+      if (remainingWrong === 0) {
+        title = '틀린 문제를 모두 이겼어요!';
+        sub = '틀렸던 문제를 하나도 빠짐없이 맞혔어요. 이제 이 단원은 자신 있게 말할 수 있어요!';
+      } else {
+        title = '좋아요, 조금만 더!';
+        sub = '아직 ' + remainingWrong + '문제가 기다리고 있어요. 한 번 더 풀어 보면 꼭 기억할 수 있어요.';
+      }
+    } else {
+      kicker = '오답 모아 풀기 결과';
+      if (remainingWrong === 0) {
+        title = '오답을 모두 물리쳤어요!';
+        sub = '틀렸던 문제를 하나도 빠짐없이 맞혔어요. 정말 대단해요!';
+      } else {
+        title = '잘하고 있어요!';
+        sub = '맞힌 문제는 오답 목록에서 빠졌어요. 남은 ' + remainingWrong + '문제만 다시 풀어 봐요.';
+      }
+    }
+
+    var wrongListHtml = '';
+    if (kind === 'unit') {
+      var w = getWrong(unitN);
+      if (w.length) {
+        wrongListHtml = '<div class="result-wrong"><span>이번에 틀린 문제</span>' +
+          w.map(function (qi) { return '<span class="tag-red">' + (qi + 1) + '번</span>'; }).join('') +
+          '</div>';
+      }
+    }
+
+    var actions = [];
+    if (kind === 'unit' || kind === 'retry') {
+      if (remainingWrong > 0) {
+        actions.push({ label: '틀린 문제만 다시 풀기 · ' + remainingWrong + '문제', primary: true, fn: function () { startRetry(unitN); } });
+      }
+      if (unitN < UNITS.length) {
+        actions.push({ label: (unitN + 1) + '단원으로 가기', primary: remainingWrong === 0, fn: function () { openUnit(unitN + 1); } });
+      }
+      actions.push({ label: '단원 목록 보기', primary: remainingWrong === 0 && unitN === UNITS.length, fn: goHome });
+    } else {
+      if (remainingWrong > 0) {
+        actions.push({ label: '남은 오답 다시 풀기 · ' + remainingWrong + '문제', primary: true, fn: startWrongAll });
+      }
+      actions.push({ label: '단원 목록 보기', primary: remainingWrong === 0, fn: goHome });
+    }
+
+    var actionsHtml = actions.map(function (a, i) {
+      return '<button class="' + (a.primary ? 'cta' : 'btn-second') + '" type="button" data-act="' + i + '">' + esc(a.label) + '</button>';
+    }).join('');
+
+    var html =
+      '<div class="unit-view result-view">' +
+        '<section class="card result-card">' +
+          '<p class="result-kicker">' + esc(kicker) + '</p>' +
+          '<p class="result-score">' + correct + '<span class="of"> / ' + total + '</span></p>' +
+          '<h2 class="result-title">' + esc(title) + '</h2>' +
+          '<p class="result-sub">' + esc(sub) + '</p>' +
+          wrongListHtml +
+          '<div class="actions">' + actionsHtml + '</div>' +
+        '</section>' +
+      '</div>';
+
+    appEl.innerHTML = html;
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-act]'), function (b) {
+      b.addEventListener('click', function () {
+        var a = actions[Number(b.getAttribute('data-act'))];
+        if (a) a.fn();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,13 @@
   const KST_OFFSET_MIN = 9 * 60;
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
+  const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+  const GO_LINKS = {
+    hanja: { href: 'hanja/', label: '🀄 한자·사자성어 풀러 가기' },
+    history_quiz: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
+    history_ebs: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
+    history: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
+  };
 
   let raw = {};
   let state = {
@@ -159,10 +166,27 @@
     };
   }
 
+  function dayApplies(m, dow) {
+    return !m.days || !m.days.length || m.days.includes(dow);
+  }
+
+  function daysLabel(days) {
+    const set = new Set(days || []);
+    if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
+    if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
+    return Array.from(set).map((d) => WEEKDAY[d]).join('·');
+  }
+
   function todayMissions() {
     const dow = kstNow().getDay();
-    const weekendToday = state.missions.weekend.filter((m) => (m.days && m.days.length ? m.days : [5, 6, 0]).includes(dow));
-    return { morning: state.missions.morning, evening: state.missions.evening, weekendToday, dow };
+    const m = state.missions;
+    const weekendList = m.weekend.map((x) => (x.days && x.days.length ? x : { ...x, days: [5, 6, 0] }));
+    return {
+      morning: m.morning.filter((x) => dayApplies(x, dow)),
+      evening: m.evening.filter((x) => dayApplies(x, dow)),
+      weekendToday: weekendList.filter((x) => dayApplies(x, dow)),
+      dow,
+    };
   }
 
   function allMissionsFlat() {
@@ -404,10 +428,18 @@
     ce.classList.toggle('active', activeSection === 'evening');
     cm.setAttribute('aria-pressed', String(activeSection === 'morning'));
     ce.setAttribute('aria-pressed', String(activeSection === 'evening'));
-    const wk = todayMissions().weekendToday.length > 0;
-    ce.innerHTML = wk ? '🌙 저녁 <span class="chip-extra">＋한국사</span>' : '🌙 저녁';
+    const tm = todayMissions();
+    const extraToday = [...tm.evening.filter((m) => m.days && m.days.length), ...tm.weekendToday];
+    const hasExtra = extraToday.length > 0;
+    const extraLabel = extraToday.some((m) => m.title.includes('한국사')) ? '＋한국사' : '＋오늘 미션';
+    ce.innerHTML = hasExtra ? `🌙 저녁 <span class="chip-extra">${extraLabel}</span>` : '🌙 저녁';
     const note = document.getElementById('weekendNote');
-    if (note) note.hidden = !wk;
+    if (note) {
+      note.hidden = !hasExtra;
+      if (hasExtra) {
+        note.innerHTML = `✨ 오늘은 <b>${WEEKDAY[tm.dow]}요일</b>! <b>${esc(extraToday.map((m) => m.title).join(', '))}</b> 미션이 함께 있어요`;
+      }
+    }
   }
 
   function renderStamps() {
@@ -461,23 +493,24 @@
     const grid = document.getElementById('missionGrid');
     if (!grid) return;
     const tm = todayMissions();
+    const withTag = (m, fallbackTag) => ({ m, tag: m.days && m.days.length ? daysLabel(m.days) : (fallbackTag || '') });
     const items = activeSection === 'morning'
-      ? tm.morning.map((m) => ({ m, wk: false }))
-      : [...tm.evening.map((m) => ({ m, wk: false })), ...tm.weekendToday.map((m) => ({ m, wk: true }))];
+      ? tm.morning.map((m) => withTag(m))
+      : [...tm.evening.map((m) => withTag(m)), ...tm.weekendToday.map((m) => withTag(m, '주말'))];
 
     if (!items.length) {
       grid.innerHTML = '<div class="nophoto-note" style="grid-column: 1 / -1">아직 이 시간대에 등록된 미션이 없어요.</div>';
       return;
     }
 
-    grid.innerHTML = items.map(({ m, wk }, i) => {
+    grid.innerHTML = items.map(({ m, tag }, i) => {
       const st = statusOf(m.id);
       const badge = st.state === 'approved'
         ? '<span class="badge badge-ok">✓</span>'
         : `<span class="badge">${i + 1}</span>`;
       const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
       return `<button type="button" class="mission-card state-${st.state}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
-        ${badge}${wk ? '<span class="wk-tag">금·토·일</span>' : ''}
+        ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}
         <img class="mission-img" src="${IMG_BASE}${m.img}" alt="" loading="lazy">
         <span class="mission-title">${esc(m.title)}</span>
         <span class="status-pill">${label}</span>
@@ -577,9 +610,13 @@
       tag.className = 'sheet-eyebrow' + (st.state === 'pending' ? ' tag-pending' : st.state === 'approved' ? ' tag-approved' : '');
     }
 
+    const go = GO_LINKS[m.id];
+    const goHtml = go ? `<a class="sheet-link" href="${go.href}">${go.label} <span aria-hidden="true">→</span></a>` : '';
+
     if (st.state === 'todo') {
       if (sheetPhoto) {
         body.innerHTML = `
+          ${goHtml}
           <p class="sheet-lead">이 사진으로 엄마에게 인증할까요?</p>
           <img class="photo-preview" src="${sheetPhoto}" alt="인증 사진 미리보기">
           <div class="btn-row">
@@ -590,6 +627,7 @@
         document.getElementById('btnSendPhoto').addEventListener('click', () => requestDone(m, sheetPhoto));
       } else {
         body.innerHTML = `
+          ${goHtml}
           <p class="sheet-lead">다 했나요? 엄마에게 알려 주세요!</p>
           <div class="warn-box">
             <div class="warn-title">⚠️ 신체 사진 금지 안내</div>
@@ -606,6 +644,7 @@
       }
     } else if (st.state === 'pending') {
       body.innerHTML = `
+        ${goHtml}
         <p class="sheet-lead">엄마가 확인하고 있어요! 조금만 기다려 주세요 ⏳</p>
         ${st.photo
           ? `<img class="photo-preview" src="${st.photo}" alt="보낸 인증 사진">`
@@ -616,6 +655,7 @@
       document.getElementById('btnCancelReq').addEventListener('click', () => cancelRequest(m));
     } else {
       body.innerHTML = `
+        ${goHtml}
         <p class="sheet-lead approved-lead">🎉 엄마가 확인해 주셨어요! 칭찬 스탬프 +1</p>
         ${st.photo
           ? `<img class="photo-preview" src="${st.photo}" alt="인증 사진">`

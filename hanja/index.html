@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>아영이 한자·사자성어</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🀄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #1F7A4C;
+    --amber: #9A5B00;
+    --red: #C02A2A;
+    --on-red: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4CC38A;
+      --amber: #F0B040;
+      --red: #F27B7B;
+      --on-red: #111214;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 16px calc(116px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 760px) {
+    .wrap { max-width: 820px; padding: 28px 24px calc(124px + env(safe-area-inset-bottom)); }
+  }
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; }
+  button { font: inherit; }
+  button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .view { min-width: 0; }
+  .narrow { max-width: 640px; margin: 0 auto; }
+
+  /* ---------- headers ---------- */
+  .head { margin: 2px 2px 14px; }
+  .head h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 27px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  .head-sub { margin: 5px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    border-radius: 20px;
+    padding: 18px 18px 18px;
+    color: #FFFFFF;
+    background: radial-gradient(120% 140% at 85% 0%, #8fa8ff 0%, rgba(143,168,255,0) 55%), linear-gradient(135deg, #2c3e8c 0%, #3f5bc7 55%, #5a7ae6 100%);
+    overflow: hidden;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .hero-kicker { font-size: 14px; font-weight: 600; }
+  .hero-total { font-size: 12.5px; color: rgb(255 255 255 / .72); white-space: nowrap; }
+  .hero-nums { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .hero-done {
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .hero-of { font-size: 20px; font-weight: 600; color: rgb(255 255 255 / .72); }
+  .hero-unit { font-size: 14px; color: rgb(255 255 255 / .72); margin-left: 2px; }
+  .bar {
+    margin-top: 14px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transform-origin: left center;
+    transition: transform 180ms ease-out;
+  }
+  .hero-sub { margin: 10px 0 0; font-size: 13.5px; color: rgb(255 255 255 / .78); line-height: 1.5; }
+  .hero-stamp-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px; font-size: 13.5px; font-weight: 600; color: #FFFFFF;
+  }
+  .hero-stamp {
+    width: 42px; height: 42px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 50%; border: 2px solid #FFFFFF; color: #FFFFFF;
+  }
+  .hero-stamp .glyph { width: 20px; height: 20px; }
+  .hero-btn {
+    margin-top: 14px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #111214;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .hero-btn .glyph { width: 19px; height: 19px; }
+  .hero-btn-count { margin-left: auto; font-size: 13px; font-weight: 600; color: #4B5058; white-space: nowrap; }
+  .hero-btn.ghost { margin-top: 8px; background: rgb(255 255 255 / .18); color: #FFFFFF; }
+  .hero-btn.ghost .hero-btn-count { color: rgb(255 255 255 / .78); }
+  .hero-btn:active:not(:disabled) { transform: scale(.97); }
+  .hero-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+
+  /* ---------- groups & cards ---------- */
+  .group { margin-top: 24px; }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 2px 10px;
+  }
+  .group-title {
+    margin: 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .group-count { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  .card { background: var(--card); border-radius: 20px; padding: 16px 18px; margin-top: 14px; }
+  .tag-red { display: inline-flex; align-items: center; gap: 3px; color: var(--red); font-weight: 700; font-size: 13px; }
+  .tag-red .glyph { width: 14px; height: 14px; }
+
+  /* ---------- stamps ---------- */
+  .stamp-card { padding: 16px 14px 14px; }
+  .stamp-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .stamp-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .stamp-dayname { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .stamp-day.is-today .stamp-dayname { color: var(--text); font-weight: 700; }
+  .stamp, .stamp-empty {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .stamp {
+    background: var(--red); color: var(--on-red);
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4.5px var(--red);
+  }
+  .stamp .glyph { width: 15px; height: 15px; }
+  .stamp-empty { border: 1.5px dashed var(--faint); }
+  .stamp-day.is-today .stamp-empty { border-color: var(--quiet); }
+  .stamp-note { margin: 12px 4px 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+  /* ---------- category cards ---------- */
+  .cats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cat {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    padding: 15px 16px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cat:active { transform: scale(.97); }
+  .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cat-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  .cat-pic { width: 34px; height: 34px; flex: none; display: block; }
+  .cat-name { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .cat-chev { width: 18px; height: 18px; color: var(--quiet); }
+  .cat-desc { font-size: 13px; color: var(--quiet); line-height: 1.5; margin-top: 2px; }
+  .cat-progress {
+    display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap;
+    margin-top: 6px; font-size: 13px; color: var(--quiet); font-weight: 600;
+  }
+  .cat-count strong { color: var(--text); font-size: 14.5px; }
+  .cat-bar {
+    display: block;
+    margin-top: 8px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--key);
+    transform-origin: left center;
+    transition: transform 180ms ease-out;
+  }
+
+  /* ---------- tab views ---------- */
+  .sum-card { padding: 16px 18px 16px; margin-top: 12px; }
+  .sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--quiet); font-weight: 600; }
+  .sum-num { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  .sum-num strong { font-size: 22px; color: var(--text); font-weight: 700; }
+  .sum-card .cat-bar { margin-top: 10px; }
+  .sum-note { margin: 8px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .sum-btns { margin-top: 14px; }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .tile {
+    position: relative;
+    min-height: 76px;
+    padding: 8px 4px 7px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tile:active { transform: scale(.97); }
+  .tile-han { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: 0; }
+  .tile-hun { font-size: 11px; color: var(--quiet); line-height: 1.25; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tile-check { position: absolute; top: 6px; right: 6px; color: var(--green); display: inline-flex; }
+  .tile-check .glyph { width: 14px; height: 14px; }
+
+  .idiom-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 620px) { .idiom-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .idiom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 14px 12px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .idiom-row:active { transform: scale(.97); }
+  .idiom-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .idiom-line1 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .idiom-han { font-size: 17.5px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.3; }
+  .idiom-read { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+  .idiom-short { font-size: 13.5px; color: var(--quiet); line-height: 1.4; }
+  .row-check { color: var(--green); display: inline-flex; }
+  .row-check .glyph { width: 18px; height: 18px; }
+  .row-chev { color: var(--quiet); display: inline-flex; }
+  .row-chev .glyph { width: 18px; height: 18px; }
+
+  /* ---------- detail views ---------- */
+  .topbar { display: flex; align-items: center; margin: 0 0 8px; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 0 14px 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .back:active { transform: scale(.97); }
+  .crumb { margin: 2px 2px 0; font-size: 13px; color: var(--quiet); font-weight: 600; }
+
+  .han-card { text-align: center; padding: 22px 18px 14px; margin-top: 10px; }
+  .han-big { font-size: 88px; font-weight: 700; line-height: 1.05; letter-spacing: 0; }
+  .han-hun { margin: 8px 0 0; font-family: Jua, Pretendard, system-ui, sans-serif; font-size: 24px; line-height: 1.25; }
+  .han-tip { margin: 14px 2px 0; font-size: 15px; line-height: 1.65; text-align: left; }
+  .sub-head { margin: 18px 2px 2px; font-size: 13.5px; font-weight: 700; color: var(--quiet); text-align: left; }
+  .word-list { text-align: left; }
+  .word-row {
+    display: grid;
+    grid-template-columns: 80px auto 1fr;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 9px 2px;
+  }
+  .word-h { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.3; }
+  .word-r { font-size: 14.5px; font-weight: 700; }
+  .word-m { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+  .idiom-title { margin: 4px 2px 0; font-size: 38px; font-weight: 700; letter-spacing: 2px; line-height: 1.2; }
+  .idiom-read-big { margin: 4px 2px 0; font-family: Jua, Pretendard, system-ui, sans-serif; font-size: 24px; line-height: 1.25; }
+  .idiom-card { padding: 18px 18px 16px; }
+  .sec + .sec { margin-top: 18px; }
+  .sec-label { margin: 0 0 5px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .idiom-meaning { margin: 0; font-size: 18.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; text-wrap: balance; }
+  .idiom-body { margin: 0; font-size: 15px; line-height: 1.7; }
+  .use-box { border-radius: 12px; background: var(--fill); padding: 12px 14px; }
+  .use-text { margin: 0; font-size: 14.5px; line-height: 1.6; }
+
+  .detail-btns { margin-top: 14px; }
+  .btn-stack { display: flex; flex-direction: column; gap: 8px; }
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cta:active { transform: scale(.97); }
+  .btn-second {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-second:active { transform: scale(.97); }
+  .cta .glyph, .btn-second .glyph { width: 19px; height: 19px; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .empty-card { text-align: center; padding: 28px 18px 24px; margin-top: 14px; }
+  .empty-ico { display: inline-flex; color: var(--green); }
+  .empty-ico .glyph { width: 34px; height: 34px; }
+  .empty-title { margin: 10px 0 0; font-family: Jua, Pretendard, system-ui, sans-serif; font-weight: 400; font-size: 20px; line-height: 1.3; }
+  .empty-sub { margin: 6px 0 0; font-size: 14px; color: var(--quiet); line-height: 1.55; }
+
+  /* ---------- quiz ---------- */
+  .qmeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin: 2px 2px 0;
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .qmeta-left { min-width: 0; }
+  .qmeta-right { white-space: nowrap; }
+  .qcard { padding: 16px 18px 18px; margin-top: 10px; }
+  .qbar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .qbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--key);
+    transform-origin: left center;
+    transition: transform 180ms ease-out;
+  }
+  .qtype { margin: 12px 0 0; font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .qfocus { margin: 12px 0 4px; text-align: center; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
+  .qfocus.focus-xl { font-size: 78px; }
+  .qfocus.focus-md { font-size: 40px; }
+  .qfocus.focus-sm { font-size: 33px; letter-spacing: 1px; }
+  .qtext {
+    margin: 6px 0 14px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .opt:active:not(:disabled) { transform: scale(.97); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { box-shadow: inset 0 0 0 2px var(--green); }
+  .opt.wrong { box-shadow: inset 0 0 0 2px var(--red); }
+  .opt.dim { opacity: .45; }
+  .opt-main { flex: 1 1 auto; min-width: 0; }
+  .opt-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .opt-tag .glyph { width: 16px; height: 16px; }
+  .t-green { color: var(--green); }
+  .t-red { color: var(--red); }
+  .fb {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .fb-body { flex: 1 1 auto; min-width: 0; }
+  .fb-ico { flex: none; margin-top: 1px; }
+  .fb-ico .glyph { width: 20px; height: 20px; }
+  .fb.correct .fb-ico { color: var(--green); }
+  .fb.wrong .fb-ico { color: var(--red); }
+  .fb-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+  .fb.correct .fb-title { color: var(--green); }
+  .fb.wrong .fb-title { color: var(--red); }
+  .fb-text { margin: 4px 0 0; font-size: 14px; line-height: 1.65; }
+  .next-btn { margin-top: 14px; }
+
+  /* ---------- result ---------- */
+  .result-card { text-align: center; padding: 24px 18px 20px; margin-top: 6px; }
+  .result-kicker { margin: 0; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .result-score {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .result-score .of { font-size: 28px; color: var(--quiet); }
+  .result-title {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .result-sub {
+    margin: 8px auto 0;
+    max-width: 400px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .stamp-big {
+    width: 82px; height: 82px;
+    margin: 16px auto 0;
+    border-radius: 50%;
+    background: var(--red);
+    color: var(--on-red);
+    display: grid; place-items: center;
+    box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 6px var(--red);
+  }
+  .stamp-big .glyph { width: 32px; height: 32px; }
+  .stamp-big.pop { animation: stampIn 320ms cubic-bezier(.2, 1.4, .5, 1) both; }
+  @keyframes stampIn {
+    0% { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .stamp-caption { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--red); }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+
+  /* ---------- bottom tabs ---------- */
+  .tabbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    background: var(--ground);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabbar-in {
+    max-width: 520px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 4px;
+  }
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tab:active { transform: scale(.97); }
+  .tab.is-on { background: var(--key); color: var(--on-key); }
+  .tab .glyph { width: 21px; height: 21px; }
+  .tab-badge {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 4px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--red);
+    color: var(--on-red);
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ---- 웹(GitHub Pages)용 추가: 루틴으로 돌아가기 · 이모지 · 아이콘 ---- */
+  .back-home {
+    display: flex; align-items: center; gap: 6px;
+    max-width: 560px; width: 100%; margin: 0 auto; padding: 12px 16px 0;
+    min-height: 44px; box-sizing: border-box;
+    font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+    text-decoration: none;
+  }
+  .back-home:active { opacity: .65; }
+  @media (min-width: 760px) {
+    .back-home { max-width: 820px; padding: 18px 24px 0; }
+  }
+  .cat-emoji { width: 34px; height: 34px; flex: none; display: grid; place-items: center; font-size: 24px; line-height: 1; }
+</style>
+</head>
+<body>
+<a class="back-home" href="../"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="glyph-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="glyph-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1Z"/></symbol>
+<symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></symbol>
+<symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8Z"/></symbol>
+<symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="glyph-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+</defs></svg>
+<main class="wrap" id="app"></main>
+
+<script type="application/json" id="dataset">
+{
+  "hanja": [
+    { "c": "大", "hun": "클 대", "mean": "크다", "eum": "대", "opp": "小", "tip": "양팔을 벌리고 서 있는 사람의 모습이에요. ‘크다’는 뜻이지요.",
+      "words": [ { "h": "大學", "r": "대학", "m": "졸업한 뒤 더 배우는 곳" }, { "h": "大門", "r": "대문", "m": "집의 큰 문" } ] },
+    { "c": "小", "hun": "작을 소", "mean": "작다", "eum": "소", "opp": "大", "tip": "점처럼 작은 세 조각이 모여 있어요. ‘작다’는 뜻이에요.",
+      "words": [ { "h": "小學校", "r": "소학교", "m": "옛날의 초등학교" }, { "h": "小型", "r": "소형", "m": "작은 크기나 모양" } ] },
+    { "c": "山", "hun": "뫼 산", "mean": "산", "eum": "산", "tip": "산봉우리 세 개가 나란히 솟은 모습이에요. ‘산’이지요.",
+      "words": [ { "h": "登山", "r": "등산", "m": "산에 오르는 일" }, { "h": "山川", "r": "산천", "m": "산과 내" } ] },
+    { "c": "川", "hun": "내 천", "mean": "내", "eum": "천", "tip": "굽이굽이 흐르는 냇물의 모습이에요. ‘내(시내)’라는 뜻!",
+      "words": [ { "h": "河川", "r": "하천", "m": "큰 내나 강" }, { "h": "山川", "r": "산천", "m": "산과 내" } ] },
+    { "c": "火", "hun": "불 화", "mean": "불", "eum": "화", "opp": "水", "tip": "타오르는 불꽃을 그렸어요. ‘불’이라는 뜻이에요.",
+      "words": [ { "h": "火山", "r": "화산", "m": "불을 뿜는 산" }, { "h": "火曜日", "r": "화요일", "m": "한 주의 세 번째 요일" } ] },
+    { "c": "水", "hun": "물 수", "mean": "물", "eum": "수", "opp": "火", "tip": "물줄기가 흐르고 옆에 물방울이 튀는 모습이에요. ‘물’!",
+      "words": [ { "h": "水曜日", "r": "수요일", "m": "한 주의 네 번째 요일" }, { "h": "水族館", "r": "수족관", "m": "물고기를 보여 주는 곳" } ] },
+    { "c": "木", "hun": "나무 목", "mean": "나무", "eum": "목", "tip": "줄기와 가지, 뿌리를 그린 나무의 모습이에요. ‘나무’라는 뜻!",
+      "words": [ { "h": "木曜日", "r": "목요일", "m": "한 주의 다섯 번째 요일" }, { "h": "木工", "r": "목공", "m": "나무로 물건을 만드는 일" } ] },
+    { "c": "金", "hun": "쇠 금", "mean": "쇠", "eum": "금", "tip": "흙 속에 반짝이는 쇠붙이와 광물을 그렸어요. ‘쇠’ 또는 ‘금’이에요.",
+      "words": [ { "h": "金曜日", "r": "금요일", "m": "한 주의 여섯 번째 요일" }, { "h": "黃金", "r": "황금", "m": "반짝이는 금" } ] },
+    { "c": "土", "hun": "흙 토", "mean": "흙", "eum": "토", "tip": "땅 위에 흙더미가 올라와 있는 모습이에요. ‘흙’이라는 뜻!",
+      "words": [ { "h": "土曜日", "r": "토요일", "m": "한 주의 마지막 요일" }, { "h": "土器", "r": "토기", "m": "흙으로 구운 그릇" } ] },
+    { "c": "日", "hun": "날 일", "mean": "날", "eum": "일", "opp": "月", "tip": "동그란 해가 그려져 있어요. ‘날’과 ‘해’라는 뜻이에요.",
+      "words": [ { "h": "日曜日", "r": "일요일", "m": "한 주의 첫째 날" }, { "h": "生日", "r": "생일", "m": "태어난 날" }, { "h": "日出", "r": "일출", "m": "해가 뜨는 일" } ] },
+    { "c": "月", "hun": "달 월", "mean": "달", "eum": "월", "opp": "日", "tip": "초승달처럼 굽은 달의 모습이에요. ‘달’!",
+      "words": [ { "h": "月曜日", "r": "월요일", "m": "한 주의 두 번째 요일" }, { "h": "半月", "r": "반달", "m": "반쪽만 남은 달" } ] },
+    { "c": "人", "hun": "사람 인", "mean": "사람", "eum": "인", "tip": "두 다리로 서 있는 사람을 옆에서 본 모습이에요. ‘사람’!",
+      "words": [ { "h": "人間", "r": "인간", "m": "사람" }, { "h": "外國人", "r": "외국인", "m": "다른 나라 사람" } ] },
+    { "c": "口", "hun": "입 구", "mean": "입", "eum": "구", "tip": "벌리고 있는 입의 모양이에요. ‘입’이라는 뜻이지요.",
+      "words": [ { "h": "入口", "r": "입구", "m": "들어가는 곳" }, { "h": "出口", "r": "출구", "m": "나가는 곳" } ] },
+    { "c": "目", "hun": "눈 목", "mean": "눈", "eum": "목", "tip": "눈을 옆으로 뉘어 그렸어요. ‘눈’이라는 뜻!",
+      "words": [ { "h": "目標", "r": "목표", "m": "이루려는 목표" }, { "h": "注目", "r": "주목", "m": "눈여겨보는 일" } ] },
+    { "c": "手", "hun": "손 수", "mean": "손", "eum": "수", "tip": "다섯 손가락을 펼친 손의 모습이에요. ‘손’!",
+      "words": [ { "h": "手巾", "r": "수건", "m": "손이나 얼굴을 닦는 천" }, { "h": "洗手", "r": "세수", "m": "얼굴과 손을 씻는 일" } ] },
+    { "c": "足", "hun": "발 족", "mean": "발", "eum": "족", "tip": "발목과 발을 그렸어요. ‘발’이라는 뜻이에요.",
+      "words": [ { "h": "足球", "r": "족구", "m": "발로 하는 공놀이" }, { "h": "足발", "r": "족발", "m": "돼지 발로 만든 요리" } ] },
+    { "c": "心", "hun": "마음 심", "mean": "마음", "eum": "심", "tip": "가슴 속에 있는 심장을 그렸어요. ‘마음’!",
+      "words": [ { "h": "安心", "r": "안심", "m": "마음을 놓는 일" }, { "h": "中心", "r": "중심", "m": "한가운데" }, { "h": "關心", "r": "관심", "m": "마음을 쓰는 일" } ] },
+    { "c": "學", "hun": "배울 학", "mean": "배우다", "eum": "학", "tip": "아이가 책상에 앉아 글자를 배우는 모습이에요. ‘배우다’!",
+      "words": [ { "h": "學校", "r": "학교", "m": "배우는 곳" }, { "h": "學生", "r": "학생", "m": "배우는 사람" } ] },
+    { "c": "校", "hun": "학교 교", "mean": "학교", "eum": "교", "tip": "나무로 울타리를 엮은 글자로, 배움터인 ‘학교’를 뜻해요.",
+      "words": [ { "h": "校長", "r": "교장", "m": "학교를 이끄는 선생님" }, { "h": "母校", "r": "모교", "m": "다녔던 학교" } ] },
+    { "c": "先", "hun": "먼저 선", "mean": "먼저", "eum": "선", "tip": "발이 먼저 나가 있는 모습이에요. ‘먼저’라는 뜻!",
+      "words": [ { "h": "先生", "r": "선생", "m": "가르치는 사람" }, { "h": "選手", "r": "선수", "m": "경기에 나가는 사람" } ] },
+    { "c": "生", "hun": "날 생", "mean": "나다", "eum": "생", "tip": "흙에서 새싹이 돋아나는 모습이에요. ‘나다(태어나다)’라는 뜻!",
+      "words": [ { "h": "生日", "r": "생일", "m": "태어난 날" }, { "h": "學生", "r": "학생", "m": "배우는 사람" } ] },
+    { "c": "父", "hun": "아버지 부", "mean": "아버지", "eum": "부", "opp": "母", "tip": "한 손에 도끼를 들고 가족을 지키던 아버지의 모습이에요. ‘아버지’!",
+      "words": [ { "h": "父母", "r": "부모", "m": "아버지와 어머니" }, { "h": "父親", "r": "부친", "m": "아버지" } ] },
+    { "c": "母", "hun": "어머니 모", "mean": "어머니", "eum": "모", "opp": "父", "tip": "아이에게 젖을 먹이는 어머니의 모습이에요. ‘어머니’!",
+      "words": [ { "h": "父母", "r": "부모", "m": "아버지와 어머니" }, { "h": "母校", "r": "모교", "m": "다녔던 학교" } ] },
+    { "c": "兄", "hun": "형 형", "mean": "형", "eum": "형", "opp": "弟", "tip": "입으로 동생을 이끌어 주는 사람, ‘형’이에요.",
+      "words": [ { "h": "兄弟", "r": "형제", "m": "형과 아우" } ] },
+    { "c": "弟", "hun": "아우 제", "mean": "아우", "eum": "제", "opp": "兄", "tip": "형의 아래에 있는 ‘아우(동생)’라는 뜻이에요.",
+      "words": [ { "h": "兄弟", "r": "형제", "m": "형과 아우" }, { "h": "弟子", "r": "제자", "m": "스승에게 배우는 사람" } ] },
+    { "c": "友", "hun": "벗 우", "mean": "벗", "eum": "우", "tip": "두 손을 나란히 맞잡은 모습이에요. ‘벗’!",
+      "words": [ { "h": "友情", "r": "우정", "m": "친구 사이의 정" }, { "h": "親友", "r": "친우", "m": "아주 친한 벗" } ] },
+    { "c": "愛", "hun": "사랑 애", "mean": "사랑", "eum": "애", "tip": "마음에서 우러나오는 ‘사랑’이라는 뜻이에요.",
+      "words": [ { "h": "愛國", "r": "애국", "m": "나라를 사랑하는 일" }, { "h": "愛情", "r": "애정", "m": "사랑하는 마음" } ] },
+    { "c": "春", "hun": "봄 춘", "mean": "봄", "eum": "춘", "opp": "秋", "tip": "햇살 아래 풀과 나무가 싹트는 ‘봄’!",
+      "words": [ { "h": "春夏秋冬", "r": "춘하추동", "m": "봄·여름·가을·겨울" }, { "h": "春川", "r": "춘천", "m": "강원도의 도시" } ] },
+    { "c": "夏", "hun": "여름 하", "mean": "여름", "eum": "하", "opp": "冬", "tip": "해가 길고 뜨거운 ‘여름’이라는 뜻이에요.",
+      "words": [ { "h": "春夏秋冬", "r": "춘하추동", "m": "봄·여름·가을·겨울" }, { "h": "夏服", "r": "하복", "m": "여름에 입는 옷" } ] },
+    { "c": "秋", "hun": "가을 추", "mean": "가을", "eum": "추", "opp": "春", "tip": "곡식이 불처럼 노랗게 익는 ‘가을’!",
+      "words": [ { "h": "春夏秋冬", "r": "춘하추동", "m": "봄·여름·가을·겨울" }, { "h": "秋夕", "r": "추석", "m": "가을의 명절" } ] },
+    { "c": "冬", "hun": "겨울 동", "mean": "겨울", "eum": "동", "opp": "夏", "tip": "물이 꽁꽁 어는 ‘겨울’이라는 뜻이에요.",
+      "words": [ { "h": "春夏秋冬", "r": "춘하추동", "m": "봄·여름·가을·겨울" }, { "h": "冬服", "r": "동복", "m": "겨울에 입는 옷" } ] },
+    { "c": "東", "hun": "동녘 동", "mean": "동쪽", "eum": "동", "opp": "西", "tip": "해가 나무 뒤로 떠오르는 쪽, ‘동쪽’!",
+      "words": [ { "h": "東大門", "r": "동대문", "m": "서울 동쪽에 있던 큰 문" }, { "h": "東西南北", "r": "동서남북", "m": "동·서·남·북 네 방향" } ] },
+    { "c": "西", "hun": "서녘 서", "mean": "서쪽", "eum": "서", "opp": "東", "tip": "해가 지는 쪽을 그렸어요. ‘서쪽’!",
+      "words": [ { "h": "西大門", "r": "서대문", "m": "서울 서쪽에 있던 큰 문" }, { "h": "東西南北", "r": "동서남북", "m": "동·서·남·북 네 방향" } ] },
+    { "c": "南", "hun": "남녘 남", "mean": "남쪽", "eum": "남", "opp": "北", "tip": "해가 높이 뜨는 따뜻한 쪽, ‘남쪽’!",
+      "words": [ { "h": "南山", "r": "남산", "m": "서울 남쪽의 산" }, { "h": "東西南北", "r": "동서남북", "m": "동·서·남·북 네 방향" } ] },
+    { "c": "北", "hun": "북녘 북", "mean": "북쪽", "eum": "북", "opp": "南", "tip": "두 사람이 등을 맞대고 서 있는 모습에서 ‘북쪽’!",
+      "words": [ { "h": "北漢山", "r": "북한산", "m": "서울 북쪽의 산" }, { "h": "東西南北", "r": "동서남북", "m": "동·서·남·북 네 방향" } ] },
+    { "c": "白", "hun": "흰 백", "mean": "희다", "eum": "백", "tip": "해가 막 떠오를 때 띤 밝은 빛, ‘희다’!",
+      "words": [ { "h": "白雪", "r": "백설", "m": "흰 눈" }, { "h": "白紙", "r": "백지", "m": "흰 종이" } ] },
+    { "c": "靑", "hun": "푸를 청", "mean": "푸르다", "eum": "청", "tip": "새싹이 푸르게 돋아나는 모습이에요. ‘푸르다’!",
+      "words": [ { "h": "靑色", "r": "청색", "m": "푸른빛" }, { "h": "靑바지", "r": "청바지", "m": "푸른 바지" } ] },
+    { "c": "紅", "hun": "붉을 홍", "mean": "붉다", "eum": "홍", "tip": "실에 붉은 물을 들인 빛깔이에요. ‘붉다’!",
+      "words": [ { "h": "紅色", "r": "홍색", "m": "붉은빛" }, { "h": "紅茶", "r": "홍차", "m": "붉은빛의 차" } ] },
+    { "c": "王", "hun": "임금 왕", "mean": "임금", "eum": "왕", "tip": "큰 도끼를 본뜬 글자로, 사람들을 다스리는 ‘임금’을 뜻해요.",
+      "words": [ { "h": "王子", "r": "왕자", "m": "왕의 아들" }, { "h": "王國", "r": "왕국", "m": "왕이 다스리는 나라" } ] },
+    { "c": "國", "hun": "나라 국", "mean": "나라", "eum": "국", "tip": "울타리 안에 세워진 ‘나라’!",
+      "words": [ { "h": "國旗", "r": "국기", "m": "나라를 나타내는 깃발" }, { "h": "韓國", "r": "한국", "m": "우리나라" } ] }
+  ],
+  "idioms": [
+    { "hanja": "一石二鳥", "read": "일석이조", "short": "한 번의 일로 두 가지 이득을 얻음", "story": "돌 하나를 던졌더니 새 두 마리가 한꺼번에 잡혔다는 데서 나왔어요.", "use": "도서관에서 책도 읽고 숙제도 끝냈으니 일석이조야." },
+    { "hanja": "東問西答", "read": "동문서답", "short": "묻는 말과 전혀 상관없는 대답을 함", "story": "동쪽을 물었는데 서쪽을 대답했다는 뜻이에요.", "use": "밥 먹었냐고 물었는데 숙제했다고 하면 동문서답이지." },
+    { "hanja": "錦上添花", "read": "금상첨화", "short": "좋은 일 위에 더 좋은 일이 겹침", "story": "비단 위에 꽃을 한 송이 더 그려 넣은 것처럼 더없이 좋다는 뜻이에요.", "use": "시험도 100점, 칭찬도 받았으니 금상첨화야!" },
+    { "hanja": "有備無患", "read": "유비무환", "short": "미리 준비해 두면 걱정이 없음", "story": "미리 대비하면 걱정할 일이 없다는 뜻이에요.", "use": "우산을 미리 챙겨 가는 게 유비무환이지." },
+    { "hanja": "百發百中", "read": "백발백중", "short": "쏘는 대로 다 맞힘", "story": "백 번 화살을 쏘아 백 번 다 맞혔다는 데서 나왔어요.", "use": "민준이는 자유투를 백발백중으로 넣었어." },
+    { "hanja": "事必歸正", "read": "사필귀정", "short": "모든 일은 결국 바른 길로 돌아감", "story": "세상의 모든 일은 반드시 바르게 돌아간다는 뜻이에요.", "use": "거짓말은 오래 못 가. 사필귀정이라고 진실이 밝혀질 거야." },
+    { "hanja": "九死一生", "read": "구사일생", "short": "죽을 고비를 간신히 넘겨 살아남음", "story": "아홉 번 죽을 뻔한 고비에서 한 번 살아났다는 뜻이에요.", "use": "큰 사고에서 구사일생으로 살아남았어." },
+    { "hanja": "大器晩成", "read": "대기만성", "short": "큰 인물은 늦게 이루어짐", "story": "큰 그릇은 오래 걸려 만들어지듯, 큰 사람도 천천히 이루어진다는 뜻이에요.", "use": "아영이는 천천히 실력이 느는 대기만성형이야." },
+    { "hanja": "刻舟求劍", "read": "각주구검", "short": "변한 것을 모르고 어리석게 옛 방법만 고집함", "story": "배 안에서 칼을 떨어뜨리고 배에 표시만 해 두었다가, 나중에 그 자리에서 칼을 찾으려 한 이야기예요.", "use": "옛날 방법만 고집하면 각주구검처럼 될 수 있어." },
+    { "hanja": "塞翁之馬", "read": "새옹지마", "short": "좋은 일과 나쁜 일은 미리 알 수 없음", "story": "변방의 늙은이 집 말이 도망갔다가 되돌아오고, 그 말이 아들을 다치게 한 일까지 생긴 이야기예요.", "use": "전학 간 게 속상했는데 좋은 친구를 만났어. 새옹지마구나." },
+    { "hanja": "靑出於藍", "read": "청출어람", "short": "제자가 스승보다 더 뛰어남", "story": "쪽에서 나온 푸른 물이 쪽보다 더 푸르다는 데서 나왔어요.", "use": "제자가 스승을 이겼으니 청출어람이네!" },
+    { "hanja": "易地思之", "read": "역지사지", "short": "상대의 처지에서 생각해 봄", "story": "자리를 바꾸어서 생각해 본다는 뜻이에요.", "use": "친구가 왜 화났는지 역지사지로 생각해 보자." },
+    { "hanja": "溫故知新", "read": "온고지신", "short": "옛것을 익히고 새것을 깨달음", "story": "옛날에 배운 것을 다시 익히면 새로운 것을 알게 된다는 뜻이에요.", "use": "작년 한자를 복습하니 새 문제도 풀려. 온고지신이야." },
+    { "hanja": "過猶不及", "read": "과유불급", "short": "지나친 것은 모자란 것과 같음", "story": "너무 지나치게 하는 것도 하지 않는 것과 마찬가지로 나쁘다는 뜻이에요.", "use": "게임도 공부도 과유불급! 적당히 해야 해." },
+    { "hanja": "自業自得", "read": "자업자득", "short": "자기가 한 일의 결과를 자기가 받음", "story": "자기가 지은 업을 자기가 받는다는 뜻이에요.", "use": "숙제를 안 해서 혼났다고? 자업자득이지." },
+    { "hanja": "雪上加霜", "read": "설상가상", "short": "힘든 일에 또 나쁜 일이 겹침", "story": "눈 위에 또 서리가 내린다는 뜻이에요.", "use": "지각한 날 비까지 쏟아지니 설상가상이었어." },
+    { "hanja": "右往左往", "read": "우왕좌왕", "short": "갈피를 못 잡고 이리저리 헤맴", "story": "오른쪽으로 갔다 왼쪽으로 갔다 하며 어쩔 줄 몰라 한다는 뜻이에요.", "use": "길을 잃어서 한참 우왕좌왕했어." },
+    { "hanja": "多多益善", "read": "다다익선", "short": "많을수록 더 좋음", "story": "많으면 많을수록 좋다는 뜻이에요.", "use": "책은 다다익선이라고 많이 읽을수록 좋아." },
+    { "hanja": "十匙一飯", "read": "십시일반", "short": "여럿이 조금씩 모아 큰 힘을 이룸", "story": "열 사람이 한 숟가락씩 모으면 한 그릇밥이 된다는 뜻이에요.", "use": "십시일반으로 모은 힘으로 교실을 깨끗이 치웠어." },
+    { "hanja": "天高馬肥", "read": "천고마비", "short": "하늘은 높고 말은 살찌는 가을", "story": "하늘이 높아지고 말이 살찌는 알찬 가을날이라는 뜻이에요.", "use": "천고마비의 계절, 가을이 찾아왔어요." },
+    { "hanja": "畫龍點睛", "read": "화룡점정", "short": "가장 중요한 부분을 마지막에 마무리함", "story": "용을 다 그리고 마지막에 눈동자를 찍자 용이 살아 움직였다는 이야기예요.", "use": "케이크 위에 딸기 하나가 화룡점정이었어." },
+    { "hanja": "烏飛梨落", "read": "오비이락", "short": "우연히 겹쳐 괜히 의심을 받음", "story": "까마귀가 날아가자 배가 떨어졌다는 뜻으로, 공교롭게 겹친 일을 말해요.", "use": "내가 지나가자마자 화분이 깨져서 오비이락이었어." },
+    { "hanja": "兎死狗烹", "read": "토사구팽", "short": "필요가 없어지면 버림받음", "story": "토끼를 잡고 나면 사냥개를 삶아 버린다는 뜻이에요.", "use": "도와줬더니 일이 끝나자마자 토사구팽이네." },
+    { "hanja": "三顧草廬", "read": "삼고초려", "short": "정성을 다해 사람을 청함", "story": "유비가 제갈량을 부르려고 초가집을 세 번이나 찾아간 이야기예요.", "use": "축구팀에 친구를 데려오려고 삼고초려를 했어." },
+    { "hanja": "刮目相對", "read": "괄목상대", "short": "크게 성장한 모습에 놀라 눈을 비비고 봄", "story": "눈을 비비고 다시 볼 만큼 상대가 많이 달라졌다는 뜻이에요.", "use": "한 달 만에 한자를 줄줄 읽으니 괄목상대할 만해." },
+    { "hanja": "日就月將", "read": "일취월장", "short": "날로 달로 크게 자람", "story": "날마다 나아가고 달마다 장성한다는 뜻이에요.", "use": "연습을 열심히 하더니 일취월장했어." },
+    { "hanja": "進退兩難", "read": "진퇴양난", "short": "나아가기도 물러나기도 어려움", "story": "앞으로 나아가기도, 뒤로 물러나기도 어려운 상태라는 뜻이에요.", "use": "발표할지 말지 진퇴양난이었어." },
+    { "hanja": "虎視眈眈", "read": "호시탐탐", "short": "기회를 노리고 몰래 엿봄", "story": "범이 먹이를 노리고 눈을 부릅뜨고 지켜본다는 뜻이에요.", "use": "동생이 내 간식을 호시탐탐 노리고 있어." },
+    { "hanja": "苦盡甘來", "read": "고진감래", "short": "고생 끝에 즐거움이 옴", "story": "쓴 것이 다하면 단 것이 온다는 뜻이에요.", "use": "연습이 힘들었지만 고진감래라고 경기에서 이겼어." },
+    { "hanja": "結草報恩", "read": "결초보은", "short": "입은 은혜를 꼭 갚음", "story": "풀을 묶어 은혜를 갚았다는 옛이야기에서 나왔어요.", "use": "도와주신 은혜를 결초보은처럼 꼭 갚을게." }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('dataset').textContent);
+  var HANJA = DATA.hanja;
+  var IDIOMS = DATA.idioms;
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var appEl = document.getElementById('app');
+
+  var screen = { name: 'today' };
+  var session = null;
+  var resultActions = [];
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function glyph(name, cls) {
+    return '<svg class="glyph' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#glyph-' + name + '"></use></svg>';
+  }
+  function scrollTop() {
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function hasFinal(word) {
+    var s = String(word);
+    var c = s.charCodeAt(s.length - 1);
+    return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+  }
+  function rago(word) { return hasFinal(word) ? '이라고' : '라고'; }
+  function eyo(word) { return hasFinal(word) ? '이에요' : '예요'; }
+  function eunNeun(word) { return hasFinal(word) ? '은' : '는'; }
+  function irago(word) { return hasFinal(word) ? '이라는' : '라는'; }
+
+  /* ---------- storage (per-item keys; reads only at load) ---------- */
+  var PREFIX = {
+    seenH: 'ay_hj_seen_h',
+    seenI: 'ay_hj_seen_i',
+    wrongH: 'ay_hj_wrong_h',
+    wrongI: 'ay_hj_wrong_i',
+    daily: 'ay_hj_daily_',
+    stamp: 'ay_hj_stamp_'
+  };
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw == null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function readRaw(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function writeRaw(key, val) { try { localStorage.setItem(key, val); return true; } catch (e) { return false; } }
+  function removeRaw(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function seenKey(cat, i) { return (cat === 'h' ? PREFIX.seenH : PREFIX.seenI) + i; }
+  function getSeen(cat, i) { return readRaw(seenKey(cat, i)) === '1'; }
+  function markSeen(cat, i) { writeRaw(seenKey(cat, i), '1'); }
+  function countSeen(cat) {
+    var total = cat === 'h' ? HANJA.length : IDIOMS.length;
+    var n = 0;
+    for (var i = 0; i < total; i++) if (getSeen(cat, i)) n++;
+    return n;
+  }
+
+  var HT = ['h2m', 'm2h', 'w2h'];
+  var IT = ['i2m', 'm2i', 'ihanja'];
+  function wrongKey(cat, i) { return (cat === 'h' ? PREFIX.wrongH : PREFIX.wrongI) + i; }
+  function getWrong(cat, i) {
+    var v = readJSON(wrongKey(cat, i), null);
+    if (!v || typeof v !== 'object') return null;
+    var valid = cat === 'h' ? HT : IT;
+    if (valid.indexOf(v.t) === -1) return null;
+    return { cat: cat, i: i, t: v.t };
+  }
+  function setWrong(it) { writeJSON(wrongKey(it.cat, it.i), { t: it.t }); }
+  function clearWrong(cat, i) { removeRaw(wrongKey(cat, i)); }
+  function wrongList(cat) {
+    var n = cat === 'h' ? HANJA.length : IDIOMS.length;
+    var out = [];
+    for (var i = 0; i < n; i++) { var w = getWrong(cat, i); if (w) out.push(w); }
+    return out;
+  }
+  function countWrong() { return wrongList('h').length + wrongList('i').length; }
+
+  function getDaily(dstr) {
+    var v = readJSON(PREFIX.daily + dstr, null);
+    if (!v || typeof v !== 'object') return null;
+    return {
+      done: v.done === true,
+      best: typeof v.best === 'number' && isFinite(v.best) ? Math.max(0, Math.min(5, Math.floor(v.best))) : 0,
+      tries: typeof v.tries === 'number' && isFinite(v.tries) ? Math.floor(v.tries) : 0
+    };
+  }
+  function hasStamp(dstr) { return readRaw(PREFIX.stamp + dstr) === '1'; }
+  function countStamps() {
+    var n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX.stamp) === 0) n++;
+      }
+    } catch (e) {}
+    return n;
+  }
+
+  /* ---------- dates ---------- */
+  function dateStr(d) {
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+  function todayInfo() {
+    var now = new Date();
+    var wd = WEEKDAYS[now.getDay()];
+    return { now: now, dstr: dateStr(now), wd: wd, label: (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + wd + '요일' };
+  }
+
+  /* ---------- random ---------- */
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    rng = rng || Math.random;
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function pickOne(arr, rng) { return arr[Math.floor((rng || Math.random)() * arr.length)]; }
+
+  /* ---------- data pools ---------- */
+  var BY_CHAR = {};
+  HANJA.forEach(function (h) { BY_CHAR[h.c] = h; });
+  var ALL_WORDS = [];
+  (function () {
+    var seen = {};
+    for (var i = 0; i < HANJA.length; i++) {
+      var ws = HANJA[i].words;
+      for (var j = 0; j < ws.length; j++) {
+        if (!seen[ws[j].h]) { seen[ws[j].h] = true; ALL_WORDS.push(ws[j]); }
+      }
+    }
+  })();
+  function sharesChar(a, b) {
+    for (var i = 0; i < a.length; i++) { if (b.indexOf(a[i]) !== -1) return true; }
+    return false;
+  }
+  function pickThree(correct, ordered) {
+    var out = [];
+    for (var i = 0; i < ordered.length && out.length < 3; i++) {
+      var c = ordered[i];
+      if (c && c !== correct && out.indexOf(c) === -1) out.push(c);
+    }
+    return out;
+  }
+
+  /* ---------- question factory ---------- */
+  function makeHanjaQ(i, t, rng) {
+    var h = HANJA[i];
+    if (t === 'h2m') {
+      var correct = h.mean;
+      var pool = shuffle(HANJA.filter(function (x) { return x !== h; }).map(function (x) { return x.mean; }), rng);
+      var opts = shuffle([correct].concat(pool.slice(0, 3)), rng);
+      return {
+        cat: 'h', i: i, t: t, label: '한자 뜻 맞히기',
+        focus: h.c, prompt: '이 한자는 무슨 뜻일까요?',
+        options: opts, answer: opts.indexOf(correct), answerText: correct,
+        explain: h.tip + ' ‘' + h.c + '’ = ' + h.hun
+      };
+    }
+    if (t === 'm2h') {
+      var correct2 = h.c;
+      var sameEum = shuffle(HANJA.filter(function (x) { return x !== h && x.eum === h.eum; }), rng).map(function (x) { return x.c; });
+      var opp = (h.opp && BY_CHAR[h.opp]) ? [h.opp] : [];
+      var rest = shuffle(HANJA.filter(function (x) { return x !== h && x.eum !== h.eum && x.c !== h.opp; }), rng).map(function (x) { return x.c; });
+      var distract = pickThree(correct2, sameEum.concat(opp, rest));
+      var opts2 = shuffle([correct2].concat(distract), rng);
+      return {
+        cat: 'h', i: i, t: t, label: '훈음 보고 한자 찾기',
+        focus: h.hun, prompt: '이 훈음에 맞는 한자는 무엇일까요?',
+        options: opts2, answer: opts2.indexOf(correct2), answerText: correct2,
+        explain: '정답은 ‘' + h.c + '’(' + h.hun + ')' + eyo(h.hun) + '. ' + h.tip
+      };
+    }
+    var w = shuffle(h.words, rng)[0];
+    var correct3 = w.h;
+    var share = shuffle(ALL_WORDS.filter(function (x) { return x.h !== correct3 && sharesChar(x.h, correct3); }), rng).map(function (x) { return x.h; });
+    var sameLen = shuffle(ALL_WORDS.filter(function (x) { return x.h !== correct3 && x.h.length === correct3.length && !sharesChar(x.h, correct3); }), rng).map(function (x) { return x.h; });
+    var restW = shuffle(ALL_WORDS.filter(function (x) { return x.h !== correct3 && x.h.length !== correct3.length && !sharesChar(x.h, correct3); }), rng).map(function (x) { return x.h; });
+    var distract3 = pickThree(correct3, share.concat(sameLen, restW));
+    var opts3 = shuffle([correct3].concat(distract3), rng);
+    return {
+      cat: 'h', i: i, t: t, label: '낱말 보고 한자 찾기',
+      focus: w.r, prompt: '이 낱말을 한자로 바르게 쓴 것은?',
+      options: opts3, answer: opts3.indexOf(correct3), answerText: correct3,
+      explain: '‘' + w.r + '’' + eunNeun(w.r) + ' 한자로 ' + w.h + rago(w.r) + ' 써요. ' + w.m + irago(w.m) + ' 뜻이지요.'
+    };
+  }
+
+  function makeIdiomQ(i, t, rng) {
+    var d = IDIOMS[i];
+    if (t === 'i2m') {
+      var correct = d.short;
+      var pool = shuffle(IDIOMS.filter(function (x) { return x !== d; }).map(function (x) { return x.short; }), rng);
+      var opts = shuffle([correct].concat(pool.slice(0, 3)), rng);
+      return {
+        cat: 'i', i: i, t: t, label: '사자성어 뜻',
+        focus: d.hanja, prompt: '이 사자성어의 뜻으로 알맞은 것은?',
+        options: opts, answer: opts.indexOf(correct), answerText: correct,
+        explain: d.short + '. ' + d.story + ' 이럴 때 써요: ' + d.use
+      };
+    }
+    if (t === 'm2i') {
+      var correct2 = d.hanja + ' (' + d.read + ')';
+      var others = shuffle(IDIOMS.filter(function (x) { return x !== d; }), rng).slice(0, 3);
+      var labels = others.map(function (x) { return x.hanja + ' (' + x.read + ')'; });
+      var opts2 = shuffle([correct2].concat(labels), rng);
+      return {
+        cat: 'i', i: i, t: t, label: '뜻 보고 사자성어 찾기',
+        focus: '', prompt: '‘' + d.short + '’이라는 뜻의 사자성어는 무엇일까요?',
+        options: opts2, answer: opts2.indexOf(correct2), answerText: correct2,
+        explain: '‘' + d.hanja + '’(' + d.read + ') — ' + d.short + '. 이럴 때 써요: ' + d.use
+      };
+    }
+    var correct3 = d.hanja;
+    var share = shuffle(IDIOMS.filter(function (x) { return x !== d && sharesChar(x.hanja, correct3); }), rng).map(function (x) { return x.hanja; });
+    var rest = shuffle(IDIOMS.filter(function (x) { return x !== d && !sharesChar(x.hanja, correct3); }), rng).map(function (x) { return x.hanja; });
+    var distract3 = pickThree(correct3, share.concat(rest));
+    var opts3 = shuffle([correct3].concat(distract3), rng);
+    return {
+      cat: 'i', i: i, t: t, label: '독음 보고 한자 찾기',
+      focus: d.read, prompt: '이 사자성어를 한자로 바르게 쓴 것은?',
+      options: opts3, answer: opts3.indexOf(correct3), answerText: correct3,
+      explain: '‘' + d.read + '’' + eunNeun(d.read) + ' 한자로 ' + d.hanja + rago(d.read) + ' 써요. 뜻은 ‘' + d.short + '’.'
+    };
+  }
+
+  function makeQuestion(cat, i, t, rng) {
+    rng = rng || Math.random;
+    if (cat === 'h') return makeHanjaQ(i, t, rng);
+    return makeIdiomQ(i, t, rng);
+  }
+
+  function buildMixedSet(rng, nh, ni) {
+    var hIdx = shuffle(range(HANJA.length), rng).slice(0, nh);
+    var iIdx = shuffle(range(IDIOMS.length), rng).slice(0, ni);
+    var items = [];
+    hIdx.forEach(function (i) { items.push({ cat: 'h', i: i, t: pickOne(HT, rng) }); });
+    iIdx.forEach(function (i) { items.push({ cat: 'i', i: i, t: pickOne(IT, rng) }); });
+    return shuffle(items, rng);
+  }
+
+  function buildDailyItems(dstr) {
+    var rng = mulberry32(hashStr('ay-hj-daily|' + dstr));
+    return { rng: rng, items: buildMixedSet(rng, 3, 2) };
+  }
+
+  /* ---------- session control ---------- */
+  function startSession(kind, items, meta) {
+    var rng = (meta && meta.rng) || Math.random;
+    var qs = items.map(function (it) { return makeQuestion(it.cat, it.i, it.t, rng); });
+    session = {
+      kind: kind, items: items, qs: qs, meta: meta || {},
+      pos: 0, correct: 0, answered: false, chosen: null, wrongItems: [], newStamp: false
+    };
+    screen = { name: 'quiz' };
+    render();
+    scrollTop();
+  }
+
+  function startDaily() {
+    var dstr = todayInfo().dstr;
+    var built = buildDailyItems(dstr);
+    startSession('daily', built.items, { label: '오늘의 아침 세트', rng: built.rng, returnTo: 'today', date: dstr });
+  }
+  function startAlt() {
+    var rng = mulberry32((Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0);
+    startSession('alt', buildMixedSet(rng, 3, 2), { label: '다른 문제 세트', rng: rng, returnTo: 'today' });
+  }
+  function startHanjaQuiz() {
+    var rng = Math.random;
+    var idxs = shuffle(range(HANJA.length), rng).slice(0, 10);
+    var items = idxs.map(function (i) { return { cat: 'h', i: i, t: pickOne(HT, rng) }; });
+    startSession('hanjaquiz', items, { label: '기초 한자 퀴즈', rng: rng, returnTo: 'hanja' });
+  }
+  function startIdiomQuiz() {
+    var rng = Math.random;
+    var idxs = shuffle(range(IDIOMS.length), rng).slice(0, 10);
+    var items = idxs.map(function (i) { return { cat: 'i', i: i, t: pickOne(IT, rng) }; });
+    startSession('idiomquiz', items, { label: '사자성어 퀴즈', rng: rng, returnTo: 'idioms' });
+  }
+  function startCardQuiz(i) {
+    var rng = Math.random;
+    var items = shuffle([{ cat: 'h', i: i, t: 'h2m' }, { cat: 'h', i: i, t: 'm2h' }, { cat: 'h', i: i, t: 'w2h' }], rng);
+    startSession('hanjaOne', items, { label: '한자 퀴즈 · ' + HANJA[i].c, rng: rng, returnTo: 'card', idx: i });
+  }
+  function startIdiomOne(i) {
+    var rng = Math.random;
+    var items = shuffle([{ cat: 'i', i: i, t: 'i2m' }, { cat: 'i', i: i, t: 'm2i' }, { cat: 'i', i: i, t: 'ihanja' }], rng);
+    startSession('idiomOne', items, { label: '사자성어 퀴즈 · ' + IDIOMS[i].read, rng: rng, returnTo: 'idiom', idx: i });
+  }
+  function startWrongReview(filter) {
+    var items = [];
+    if (filter !== 'i') items = items.concat(wrongList('h'));
+    if (filter !== 'h') items = items.concat(wrongList('i'));
+    if (!items.length) return;
+    var rng = Math.random;
+    var label = filter === 'h' ? '틀린 한자 복습' : (filter === 'i' ? '틀린 사자성어 복습' : '오답 모아 풀기');
+    startSession('wrong', shuffle(items, rng), { label: label, rng: rng, returnTo: 'review' });
+  }
+  function retryItems(items, meta) {
+    if (!items || !items.length) return;
+    var rng = Math.random;
+    var m = { label: '틀린 문제 다시 풀기', rng: rng, returnTo: (meta && meta.returnTo) || 'today' };
+    if (meta && typeof meta.idx === 'number') m.idx = meta.idx;
+    startSession('retry', shuffle(items, rng), m);
+  }
+
+  /* ---------- navigation ---------- */
+  function go(name) {
+    session = null;
+    screen = { name: name };
+    render();
+    scrollTop();
+  }
+  function openCard(i, from) {
+    session = null;
+    markSeen('h', i);
+    screen = { name: 'card', i: i, from: from || 'hanja' };
+    render();
+    scrollTop();
+  }
+  function openIdiom(i, from) {
+    session = null;
+    markSeen('i', i);
+    screen = { name: 'idiom', i: i, from: from || 'idioms' };
+    render();
+    scrollTop();
+  }
+  function backFromDetail() {
+    go(screen.from || (screen.name === 'card' ? 'hanja' : 'idioms'));
+  }
+  function pagerStep(delta) {
+    if (screen.name === 'card') openCard((screen.i + delta + HANJA.length) % HANJA.length, screen.from || 'hanja');
+    else if (screen.name === 'idiom') openIdiom((screen.i + delta + IDIOMS.length) % IDIOMS.length, screen.from || 'idioms');
+  }
+  function returnLabel(meta) {
+    if (meta.returnTo === 'hanja') return '한자로 돌아가기';
+    if (meta.returnTo === 'idioms') return '사자성어로 돌아가기';
+    if (meta.returnTo === 'review') return '오답 복습으로';
+    if (meta.returnTo === 'card') return '한자 카드로';
+    if (meta.returnTo === 'idiom') return '사자성어로';
+    return '홈으로';
+  }
+  function goReturn(meta) {
+    if (meta.returnTo === 'card') openCard(meta.idx, 'hanja');
+    else if (meta.returnTo === 'idiom') openIdiom(meta.idx, 'idioms');
+    else go(meta.returnTo || 'today');
+  }
+  function quizBack() {
+    if (!session) { go('today'); return; }
+    var k = session.kind, meta = session.meta || {};
+    if (k === 'daily' || k === 'alt') go('today');
+    else if (k === 'hanjaquiz') go('hanja');
+    else if (k === 'idiomquiz') go('idioms');
+    else if (k === 'hanjaOne') openCard(meta.idx, 'hanja');
+    else if (k === 'idiomOne') openIdiom(meta.idx, 'idioms');
+    else if (k === 'wrong') go('review');
+    else goReturn(meta);
+  }
+
+  /* ---------- answering ---------- */
+  function onAnswer(key) {
+    if (!session || session.answered) return;
+    var it = session.items[session.pos];
+    var q = session.qs[session.pos];
+    session.chosen = key;
+    session.answered = true;
+    if (key === q.answer) {
+      session.correct++;
+      clearWrong(it.cat, it.i);
+    } else {
+      setWrong(it);
+      var exists = session.wrongItems.some(function (w) { return w.cat === it.cat && w.i === it.i; });
+      if (!exists) session.wrongItems.push({ cat: it.cat, i: it.i, t: it.t });
+    }
+    render();
+    var fb = appEl.querySelector('.fb');
+    if (fb && fb.scrollIntoView) {
+      try { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+
+  function onNext() {
+    if (!session || !session.answered) return;
+    if (session.pos < session.items.length - 1) {
+      session.pos++;
+      session.answered = false;
+      session.chosen = null;
+      render();
+      scrollTop();
+      return;
+    }
+    if (session.kind === 'daily') {
+      var dstr = session.meta.date;
+      var prev = getDaily(dstr) || { done: false, best: 0, tries: 0 };
+      var best = Math.max(prev.best || 0, session.correct);
+      writeJSON(PREFIX.daily + dstr, { done: true, best: best, tries: (prev.tries || 0) + 1 });
+      if (!hasStamp(dstr)) {
+        if (writeRaw(PREFIX.stamp + dstr, '1')) session.newStamp = true;
+      }
+      session.best = best;
+    }
+    screen = { name: 'result' };
+    render();
+    scrollTop();
+  }
+
+  /* ---------- views ---------- */
+  function catBar(pct) {
+    var p = Math.max(0, Math.min(1, pct));
+    return '<span class="cat-bar" aria-hidden="true"><span class="cat-bar-fill" style="transform:scaleX(' + p + ')"></span></span>';
+  }
+
+  function weekStripHtml(now) {
+    var html = '';
+    for (var k = 6; k >= 0; k--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k);
+      var ds = dateStr(d);
+      var on = hasStamp(ds);
+      var isToday = k === 0;
+      var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+      html += '<div class="stamp-day' + (isToday ? ' is-today' : '') + '">' +
+        '<span class="stamp-dayname">' + WEEKDAYS[d.getDay()] + '</span>' +
+        (on
+          ? '<span class="stamp" role="img" aria-label="' + label + ' 도장">' + glyph('star') + '</span>'
+          : '<span class="stamp-empty" role="img" aria-label="' + label + ' 아직"></span>') +
+        '</div>';
+    }
+    return '<div class="stamp-week">' + html + '</div>';
+  }
+
+  function viewToday() {
+    var t = todayInfo();
+    var rec = getDaily(t.dstr);
+    var stamped = hasStamp(t.dstr);
+    var done = !!(rec && rec.done);
+    var hero;
+    if (!done) {
+      hero =
+        '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
+        '<div class="hero-nums"><span class="hero-done">5</span><span class="hero-unit">문제</span></div>' +
+        '<p class="hero-sub">한자 3문제 + 사자성어 2문제. 밥 먹으면서 톡톡 풀어 봐요!</p>' +
+        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('play') + '<span>아침 세트 시작하기</span><span class="hero-btn-count">5문제</span></button>';
+    } else {
+      var pct = Math.max(0, Math.min(1, rec.best / 5));
+      hero =
+        '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
+        '<div class="hero-nums"><span class="hero-done">' + rec.best + '</span><span class="hero-of">/ 5</span><span class="hero-unit">문제 맞힘</span></div>' +
+        '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="' + rec.best + '" aria-label="오늘 맞힌 문제"><div class="bar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
+        (stamped
+          ? '<div class="hero-stamp-row"><span class="hero-stamp" aria-hidden="true">' + glyph('star') + '</span><span>오늘의 칭찬 도장을 받았어요!</span></div>'
+          : '<p class="hero-sub">오늘의 아침 세트를 끝냈어요.</p>') +
+        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('rotate-ccw') + '<span>한 번 더 풀기</span><span class="hero-btn-count">5문제</span></button>';
+    }
+    hero += '<button class="hero-btn ghost" id="altBtn" type="button">' + glyph('repeat') + '<span>다른 세트 풀기</span><span class="hero-btn-count">5문제</span></button>';
+
+    var seenH = countSeen('h');
+    var seenI = countSeen('i');
+    var wH = wrongList('h').length;
+    var wI = wrongList('i').length;
+
+    var cats =
+      '<div class="cats">' +
+        '<button class="cat" type="button" data-go="hanja">' +
+          '<span class="cat-top"><span class="cat-title"><span class="cat-emoji" aria-hidden="true">✏️</span><span class="cat-name">기초 한자</span></span>' + glyph('chevron-right', 'cat-chev') + '</span>' +
+          '<span class="cat-desc">뜻과 음을 카드로 익히고, 네 가지 선택지 퀴즈로 확인해요</span>' +
+          '<span class="cat-progress"><span class="cat-count">익힌 한자 <strong>' + seenH + '</strong> / ' + HANJA.length + '</span>' + (wH ? '<span class="tag-red">' + glyph('repeat') + '복습 ' + wH + '</span>' : '') + '</span>' +
+          catBar(seenH / HANJA.length) +
+        '</button>' +
+        '<button class="cat" type="button" data-go="idioms">' +
+          '<span class="cat-top"><span class="cat-title"><span class="cat-emoji" aria-hidden="true">📖</span><span class="cat-name">사자성어</span></span>' + glyph('chevron-right', 'cat-chev') + '</span>' +
+          '<span class="cat-desc">이야기가 담긴 초등 필수 30개를 읽고 퀴즈로 확인해요</span>' +
+          '<span class="cat-progress"><span class="cat-count">읽은 사자성어 <strong>' + seenI + '</strong> / ' + IDIOMS.length + '</span>' + (wI ? '<span class="tag-red">' + glyph('repeat') + '복습 ' + wI + '</span>' : '') + '</span>' +
+          catBar(seenI / IDIOMS.length) +
+        '</button>' +
+      '</div>';
+
+    return '<div class="view today-view">' +
+      '<header class="head"><h1>아영이 한자·사자성어</h1><p class="head-sub">' + esc(t.label) + ' 아침 · 한자와 사자성어 5문제</p></header>' +
+      '<section class="hero" aria-label="오늘의 아침 세트">' + hero + '</section>' +
+      '<section class="group">' +
+        '<div class="group-head"><h2 class="group-title">칭찬 도장</h2><span class="group-count">모은 도장 ' + countStamps() + '개</span></div>' +
+        '<div class="card stamp-card">' + weekStripHtml(t.now) + '<p class="stamp-note">아침 세트를 다 풀면 오늘의 도장이 하나 찍혀요.</p></div>' +
+      '</section>' +
+      '<section class="group">' +
+        '<div class="group-head"><h2 class="group-title">배우기</h2></div>' + cats +
+      '</section>' +
+    '</div>';
+  }
+
+  function viewHanja() {
+    var seen = countSeen('h');
+    var wrongs = wrongList('h');
+    var tiles = HANJA.map(function (h, i) {
+      var isSeen = getSeen('h', i);
+      return '<button class="tile" type="button" data-card="' + i + '" data-from="hanja" aria-label="' + esc(h.c + ' ' + h.hun) + '">' +
+        '<span class="tile-han">' + esc(h.c) + '</span>' +
+        '<span class="tile-hun">' + esc(h.hun) + '</span>' +
+        (isSeen ? '<span class="tile-check">' + glyph('check-circle') + '</span>' : '') +
+        '</button>';
+    }).join('');
+    return '<div class="view tab-view">' +
+      '<header class="head"><h1>기초 한자</h1><p class="head-sub">초등 필수 40자 · 카드를 눌러 뜻과 음을 익혀요</p></header>' +
+      '<section class="card sum-card">' +
+        '<div class="sum-row"><span class="sum-label">익힌 한자</span><span class="sum-num"><strong>' + seen + '</strong> / ' + HANJA.length + '</span></div>' +
+        catBar(seen / HANJA.length) +
+        '<div class="btn-stack sum-btns">' +
+          '<button class="cta" id="hQuizBtn" type="button">' + glyph('pencil') + '<span>한자 퀴즈 10문제</span></button>' +
+          (wrongs.length ? '<button class="btn-second" id="hWrongBtn" type="button">' + glyph('repeat') + '<span>틀린 한자 복습 · ' + wrongs.length + '문제</span></button>' : '') +
+        '</div>' +
+      '</section>' +
+      '<div class="tile-grid">' + tiles + '</div>' +
+    '</div>';
+  }
+
+  function viewIdioms() {
+    var seen = countSeen('i');
+    var wrongs = wrongList('i');
+    var rows = IDIOMS.map(function (d, i) {
+      var isSeen = getSeen('i', i);
+      return '<button class="idiom-row" type="button" data-idiom="' + i + '" data-from="idioms">' +
+        '<span class="idiom-main"><span class="idiom-line1"><span class="idiom-han">' + esc(d.hanja) + '</span><span class="idiom-read">' + esc(d.read) + '</span></span>' +
+        '<span class="idiom-short">' + esc(d.short) + '</span></span>' +
+        (isSeen ? '<span class="row-check">' + glyph('check-circle') + '</span>' : '') +
+        '<span class="row-chev">' + glyph('chevron-right') + '</span>' +
+        '</button>';
+    }).join('');
+    return '<div class="view tab-view">' +
+      '<header class="head"><h1>사자성어</h1><p class="head-sub">이야기가 담긴 초등 필수 30개 · 눌러서 뜻과 유래를 읽어요</p></header>' +
+      '<section class="card sum-card">' +
+        '<div class="sum-row"><span class="sum-label">읽은 사자성어</span><span class="sum-num"><strong>' + seen + '</strong> / ' + IDIOMS.length + '</span></div>' +
+        catBar(seen / IDIOMS.length) +
+        '<div class="btn-stack sum-btns">' +
+          '<button class="cta" id="iQuizBtn" type="button">' + glyph('pencil') + '<span>사자성어 퀴즈 10문제</span></button>' +
+          (wrongs.length ? '<button class="btn-second" id="iWrongBtn" type="button">' + glyph('repeat') + '<span>틀린 사자성어 복습 · ' + wrongs.length + '문제</span></button>' : '') +
+        '</div>' +
+      '</section>' +
+      '<div class="idiom-list" style="margin-top:16px">' + rows + '</div>' +
+    '</div>';
+  }
+
+  function viewReview() {
+    var wH = wrongList('h');
+    var wI = wrongList('i');
+    var total = wH.length + wI.length;
+    var head = '<header class="head"><h1>오답 복습</h1><p class="head-sub">틀린 문제만 모아서 다시 풀어요</p></header>';
+    if (!total) {
+      return '<div class="view tab-view">' + head +
+        '<section class="card empty-card"><span class="empty-ico">' + glyph('check-circle') + '</span>' +
+        '<p class="empty-title">틀린 문제가 없어요!</p>' +
+        '<p class="empty-sub">퀴즈를 풀다가 틀린 문제가 생기면 이곳에 모여요.</p></section></div>';
+    }
+    var html = '<div class="view tab-view">' + head +
+      '<section class="card sum-card">' +
+        '<div class="sum-row"><span class="sum-label">복습할 문제</span><span class="sum-num"><strong>' + total + '</strong> 문제</span></div>' +
+        '<p class="sum-note">한 번 맞히면 오답 목록에서 사라져요.</p>' +
+        '<div class="btn-stack sum-btns"><button class="cta" id="wAllBtn" type="button">' + glyph('repeat') + '<span>오답 모아 풀기 · ' + total + '문제</span></button></div>' +
+      '</section>';
+    if (wH.length) {
+      html += '<section class="group"><div class="group-head"><h2 class="group-title">틀린 한자</h2><span class="group-count">' + wH.length + '개</span></div><div class="idiom-list">' +
+        wH.map(function (w) {
+          var h = HANJA[w.i];
+          return '<button class="idiom-row" type="button" data-card="' + w.i + '" data-from="review">' +
+            '<span class="idiom-main"><span class="idiom-line1"><span class="idiom-han">' + esc(h.c) + '</span><span class="idiom-read">' + esc(h.hun) + '</span></span>' +
+            '<span class="idiom-short">‘' + esc(h.mean) + '’' + irago(h.mean) + ' 뜻이에요</span></span>' +
+            '<span class="row-chev">' + glyph('chevron-right') + '</span></button>';
+        }).join('') + '</div></section>';
+    }
+    if (wI.length) {
+      html += '<section class="group"><div class="group-head"><h2 class="group-title">틀린 사자성어</h2><span class="group-count">' + wI.length + '개</span></div><div class="idiom-list">' +
+        wI.map(function (w) {
+          var d = IDIOMS[w.i];
+          return '<button class="idiom-row" type="button" data-idiom="' + w.i + '" data-from="review">' +
+            '<span class="idiom-main"><span class="idiom-line1"><span class="idiom-han">' + esc(d.hanja) + '</span><span class="idiom-read">' + esc(d.read) + '</span></span>' +
+            '<span class="idiom-short">' + esc(d.short) + '</span></span>' +
+            '<span class="row-chev">' + glyph('chevron-right') + '</span></button>';
+        }).join('') + '</div></section>';
+    }
+    return html + '</div>';
+  }
+
+  function viewCard(i) {
+    var h = HANJA[i];
+    var from = screen.from || 'hanja';
+    var backLabel = from === 'review' ? '오답 복습' : '한자 목록';
+    var words = h.words.map(function (w) {
+      return '<div class="word-row"><span class="word-h">' + esc(w.h) + '</span><span class="word-r">' + esc(w.r) + '</span><span class="word-m">' + esc(w.m) + '</span></div>';
+    }).join('');
+    return '<div class="view narrow detail-view">' +
+      '<div class="topbar"><button class="back" id="backBtn" type="button">' + glyph('chevron-left') + backLabel + '</button></div>' +
+      '<p class="crumb">기초 한자 · ' + (i + 1) + ' / ' + HANJA.length + '</p>' +
+      '<section class="card han-card">' +
+        '<div class="han-big">' + esc(h.c) + '</div>' +
+        '<p class="han-hun">' + esc(h.hun) + '</p>' +
+        '<p class="han-tip">' + esc(h.tip) + '</p>' +
+        '<h3 class="sub-head">이런 낱말에 써요</h3>' +
+        '<div class="word-list">' + words + '</div>' +
+      '</section>' +
+      '<div class="btn-stack detail-btns">' +
+        '<button class="cta" id="cardQuizBtn" type="button">' + glyph('pencil') + '<span>이 한자 퀴즈 풀기 · 3문제</span></button>' +
+        '<div class="pager">' +
+          '<button class="btn-second" id="prevBtn" type="button">' + glyph('chevron-left') + '이전</button>' +
+          '<button class="btn-second" id="nextBtn" type="button">다음' + glyph('chevron-right') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function viewIdiom(i) {
+    var d = IDIOMS[i];
+    var from = screen.from || 'idioms';
+    var backLabel = from === 'review' ? '오답 복습' : '사자성어 목록';
+    return '<div class="view narrow detail-view">' +
+      '<div class="topbar"><button class="back" id="backBtn" type="button">' + glyph('chevron-left') + backLabel + '</button></div>' +
+      '<p class="crumb">사자성어 · ' + (i + 1) + ' / ' + IDIOMS.length + '</p>' +
+      '<h1 class="idiom-title">' + esc(d.hanja) + '</h1>' +
+      '<p class="idiom-read-big">' + esc(d.read) + '</p>' +
+      '<section class="card idiom-card">' +
+        '<div class="sec"><p class="sec-label">뜻</p><p class="idiom-meaning">' + esc(d.short) + '</p></div>' +
+        '<div class="sec"><p class="sec-label">이야기</p><p class="idiom-body">' + esc(d.story) + '</p></div>' +
+        '<div class="sec"><p class="sec-label">이럴 때 써요</p><div class="use-box"><p class="use-text">' + esc(d.use) + '</p></div></div>' +
+      '</section>' +
+      '<div class="btn-stack detail-btns">' +
+        '<button class="cta" id="idiomQuizBtn" type="button">' + glyph('pencil') + '<span>이 사자성어 퀴즈 풀기 · 3문제</span></button>' +
+        '<div class="pager">' +
+          '<button class="btn-second" id="prevBtn" type="button">' + glyph('chevron-left') + '이전</button>' +
+          '<button class="btn-second" id="nextBtn" type="button">다음' + glyph('chevron-right') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function viewQuiz() {
+    var q = session.qs[session.pos];
+    var total = session.qs.length;
+    var answered = session.answered;
+    var isLast = session.pos === total - 1;
+    var opts = q.options.map(function (text, idx) {
+      var cls = 'opt';
+      var tag = '';
+      if (answered) {
+        if (idx === q.answer) { cls += ' correct'; tag = '<span class="opt-tag t-green">' + glyph('check') + '정답</span>'; }
+        else if (idx === session.chosen) { cls += ' wrong'; tag = '<span class="opt-tag t-red">' + glyph('x') + '내 선택</span>'; }
+        else cls += ' dim';
+      }
+      return '<button class="' + cls + '" type="button" data-key="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="opt-main">' + esc(text) + '</span>' + tag + '</button>';
+    }).join('');
+    var fb = '';
+    if (answered) {
+      var ok = session.chosen === q.answer;
+      var title = ok ? '정답이에요!' : '아쉬워요! 정답은 ‘' + esc(q.answerText) + '’';
+      fb = '<div class="fb ' + (ok ? 'correct' : 'wrong') + '" role="status">' +
+        '<div class="fb-ico">' + glyph(ok ? 'check-circle' : 'alert-circle') + '</div>' +
+        '<div class="fb-body"><p class="fb-title">' + title + '</p><p class="fb-text">' + esc(q.explain) + '</p></div></div>';
+    }
+    var focusHtml = '';
+    if (q.focus) {
+      var fcls = q.focus.length <= 1 ? 'focus-xl' : (q.focus.length <= 3 ? 'focus-md' : 'focus-sm');
+      focusHtml = '<div class="qfocus ' + fcls + '">' + esc(q.focus) + '</div>';
+    }
+    var pct = (session.pos + 1) / total;
+    var backLabel = total > 1 ? '그만두기' : '돌아가기';
+    return '<div class="view narrow quiz-view">' +
+      '<div class="topbar"><button class="back" id="quizBack" type="button">' + glyph('chevron-left') + backLabel + '</button></div>' +
+      '<div class="qmeta"><span class="qmeta-left">' + esc(session.meta.label || '') + '</span><span class="qmeta-right">문제 ' + (session.pos + 1) + ' / ' + total + '</span></div>' +
+      '<section class="card qcard">' +
+        '<div class="qbar" aria-hidden="true"><div class="qbar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
+        '<p class="qtype">' + esc(q.label) + '</p>' +
+        focusHtml +
+        '<h2 class="qtext">' + esc(q.prompt) + '</h2>' +
+        '<div class="opts">' + opts + '</div>' +
+        fb +
+        (answered ? '<button class="cta next-btn" id="qNextBtn" type="button">' + (isLast ? '결과 보기' : '다음 문제') + '</button>' : '') +
+      '</section>' +
+    '</div>';
+  }
+
+  function koCount(n) {
+    var words = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+    return (n >= 1 && n <= 10) ? words[n] : String(n);
+  }
+  function praise(correct, total) {
+    if (total === 1) {
+      if (correct === 1) return ['딱 맞혔어요!', '한 문제를 정확하게 맞혔어요. 멋져요!'];
+      return ['아쉬워요, 다시 해 보자!', '카드로 한 번 더 보고 다시 풀어 보면 꼭 맞힐 수 있어요.'];
+    }
+    if (correct === total) return ['모두 맞혔어요! 아영이는 오늘의 한자 박사님!', koCount(total) + ' 문제를 하나도 틀리지 않고 전부 맞혔어요. 정말 멋져요!'];
+    if (correct === total - 1) return ['아주 잘했어요! 거의 다 맞혔어요.', '틀린 문제 하나만 다시 풀어 보면 완벽해요.'];
+    if (correct * 2 >= total) return ['절반 이상 맞혔어요! 참 잘했어요.', '틀린 문제만 다시 풀어 보면 금방 기억에 남아요.'];
+    if (correct >= 1) return ['첫걸음을 뗐어요! 좋아요.', '틀려도 괜찮아요. 카드로 한 번 더 보고 다시 풀어 봐요.'];
+    return ['괜찮아요, 다시 해 보자!', '한자 카드와 사자성어 이야기를 천천히 다시 읽어 보면 잘 풀려요.'];
+  }
+
+  function viewResult() {
+    var total = session.qs.length;
+    var correct = session.correct;
+    var kind = session.kind;
+    var meta = session.meta || {};
+    var remaining = countWrong();
+    var wrongThis = session.wrongItems.slice();
+    var pr = praise(correct, total);
+    var kicker = '';
+    var title = pr[0];
+    var sub = pr[1];
+    if (kind === 'daily') kicker = '오늘의 아침 세트 결과';
+    else if (kind === 'alt') kicker = '다른 문제 세트 결과';
+    else if (kind === 'hanjaquiz') kicker = '기초 한자 퀴즈 결과';
+    else if (kind === 'idiomquiz') kicker = '사자성어 퀴즈 결과';
+    else if (kind === 'hanjaOne') kicker = '한자 퀴즈 결과 · ' + HANJA[meta.idx].c + ' (' + HANJA[meta.idx].hun + ')';
+    else if (kind === 'idiomOne') kicker = '사자성어 퀴즈 결과 · ' + IDIOMS[meta.idx].read;
+    else kicker = (meta.label || '오답 복습') + ' 결과';
+
+    if (kind === 'wrong' || kind === 'retry') {
+      if (remaining === 0) {
+        title = '틀린 문제를 모두 이겼어요!';
+        sub = '틀렸던 문제를 하나도 빠짐없이 맞혔어요. 정말 대단해요!';
+      } else {
+        title = pr[0];
+        sub = '맞힌 문제는 오답 목록에서 빠졌어요. 아직 ' + remaining + '문제가 복습을 기다려요.';
+      }
+    }
+
+    var stampHtml = '';
+    if (kind === 'daily') {
+      stampHtml = '<div class="stamp-big' + (session.newStamp ? ' pop' : '') + '" aria-hidden="true">' + glyph('star') + '</div>' +
+        '<p class="stamp-caption">' + (session.newStamp ? '오늘의 칭찬 도장을 받았어요!' : '오늘의 도장은 이미 받았어요') + '</p>';
+    }
+
+    var actions = [];
+    function addAction(label, primary, fn) { actions.push({ label: label, primary: !!primary, fn: fn }); }
+
+    if (kind === 'daily' || kind === 'alt') {
+      if (wrongThis.length) addAction('이번에 틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'today' }); });
+      addAction(kind === 'daily' ? '다른 세트 풀기' : '다른 세트 한 번 더', wrongThis.length === 0, startAlt);
+      addAction('홈으로', false, function () { go('today'); });
+    } else if (kind === 'hanjaquiz') {
+      if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'hanja' }); });
+      addAction('한자로 돌아가기', wrongThis.length === 0, function () { go('hanja'); });
+      if (remaining > 0) addAction('오답 복습 보기 · ' + remaining + '문제', false, function () { go('review'); });
+    } else if (kind === 'idiomquiz') {
+      if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'idioms' }); });
+      addAction('사자성어로 돌아가기', wrongThis.length === 0, function () { go('idioms'); });
+      if (remaining > 0) addAction('오답 복습 보기 · ' + remaining + '문제', false, function () { go('review'); });
+    } else if (kind === 'hanjaOne') {
+      var nIdx = (meta.idx + 1) % HANJA.length;
+      if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'card', idx: meta.idx }); });
+      addAction('다음 한자 보기 · ' + HANJA[nIdx].c, wrongThis.length === 0, function () { openCard(nIdx, 'hanja'); });
+      addAction('한자 목록으로', false, function () { go('hanja'); });
+    } else if (kind === 'idiomOne') {
+      var nI = (meta.idx + 1) % IDIOMS.length;
+      if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'idiom', idx: meta.idx }); });
+      addAction('다음 사자성어 보기 · ' + IDIOMS[nI].read, wrongThis.length === 0, function () { openIdiom(nI, 'idioms'); });
+      addAction('사자성어 목록으로', false, function () { go('idioms'); });
+    } else if (kind === 'wrong') {
+      if (remaining > 0) addAction('남은 오답 다시 풀기 · ' + remaining + '문제', true, function () { startWrongReview('all'); });
+      addAction('오답 복습으로', remaining === 0, function () { go('review'); });
+      addAction('홈으로', false, function () { go('today'); });
+    } else if (kind === 'retry') {
+      if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: meta.returnTo, idx: meta.idx }); });
+      else if (remaining > 0) addAction('남은 오답 다시 풀기 · ' + remaining + '문제', true, function () { startWrongReview('all'); });
+      addAction(returnLabel(meta), remaining === 0 || wrongThis.length === 0, function () { goReturn(meta); });
+    }
+
+    resultActions = actions;
+    var actionsHtml = actions.map(function (a, i) {
+      return '<button class="' + (a.primary ? 'cta' : 'btn-second') + '" type="button" data-act="' + i + '">' + esc(a.label) + '</button>';
+    }).join('');
+
+    return '<div class="view narrow result-view">' +
+      '<section class="card result-card">' +
+        '<p class="result-kicker">' + esc(kicker) + '</p>' +
+        '<p class="result-score">' + correct + '<span class="of"> / ' + total + '</span></p>' +
+        '<h2 class="result-title">' + esc(title) + '</h2>' +
+        '<p class="result-sub">' + esc(sub) + '</p>' +
+        stampHtml +
+        '<div class="actions">' + actionsHtml + '</div>' +
+      '</section>' +
+    '</div>';
+  }
+
+  function tabbarHtml(current) {
+    if (['card', 'idiom', 'quiz', 'result'].indexOf(current) !== -1) return '';
+    var wrongTotal = countWrong();
+    var tabs = [
+      { id: 'today', label: '오늘', ico: 'sun' },
+      { id: 'hanja', label: '한자', ico: 'pencil' },
+      { id: 'idioms', label: '사자성어', ico: 'book' },
+      { id: 'review', label: '복습', ico: 'repeat', badge: wrongTotal }
+    ];
+    var inner = tabs.map(function (t) {
+      return '<button class="tab' + (t.id === current ? ' is-on' : '') + '" type="button" data-tab="' + t.id + '"' + (t.id === current ? ' aria-current="page"' : '') + '>' +
+        glyph(t.ico) + '<span>' + t.label + '</span>' +
+        (t.badge ? '<span class="tab-badge">' + t.badge + '</span>' : '') +
+        '</button>';
+    }).join('');
+    return '<nav class="tabbar" aria-label="메뉴"><div class="tabbar-in">' + inner + '</div></nav>';
+  }
+
+  /* ---------- render & events ---------- */
+  function bind() {
+    function one(sel, fn) { var el = document.querySelector(sel); if (el) el.addEventListener('click', fn); }
+    function many(sel, fn) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+        el.addEventListener('click', function () { fn(el); });
+      });
+    }
+    one('#dailyBtn', startDaily);
+    one('#altBtn', startAlt);
+    one('#hQuizBtn', startHanjaQuiz);
+    one('#iQuizBtn', startIdiomQuiz);
+    one('#hWrongBtn', function () { startWrongReview('h'); });
+    one('#iWrongBtn', function () { startWrongReview('i'); });
+    one('#wAllBtn', function () { startWrongReview('all'); });
+    one('#backBtn', backFromDetail);
+    one('#prevBtn', function () { pagerStep(-1); });
+    one('#nextBtn', function () { pagerStep(1); });
+    one('#cardQuizBtn', function () { startCardQuiz(screen.i); });
+    one('#idiomQuizBtn', function () { startIdiomOne(screen.i); });
+    one('#qNextBtn', onNext);
+    one('#quizBack', quizBack);
+    many('[data-tab]', function (el) { go(el.getAttribute('data-tab')); });
+    many('[data-go]', function (el) { go(el.getAttribute('data-go')); });
+    many('[data-card]', function (el) { openCard(Number(el.getAttribute('data-card')), el.getAttribute('data-from') || 'hanja'); });
+    many('[data-idiom]', function (el) { openIdiom(Number(el.getAttribute('data-idiom')), el.getAttribute('data-from') || 'idioms'); });
+    many('.opt', function (el) { onAnswer(Number(el.getAttribute('data-key'))); });
+    many('[data-act]', function (el) { var a = resultActions[Number(el.getAttribute('data-act'))]; if (a && a.fn) a.fn(); });
+  }
+
+  function render() {
+    var n = screen.name;
+    var html = '';
+    if (n === 'today') html = viewToday();
+    else if (n === 'hanja') html = viewHanja();
+    else if (n === 'idioms') html = viewIdioms();
+    else if (n === 'review') html = viewReview();
+    else if (n === 'card') html = viewCard(screen.i);
+    else if (n === 'idiom') html = viewIdiom(screen.i);
+    else if (n === 'quiz') html = viewQuiz();
+    else if (n === 'result') html = viewResult();
+    appEl.innerHTML = html + tabbarHtml(n);
+    bind();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
