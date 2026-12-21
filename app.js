@@ -575,8 +575,13 @@
     const m = findMission(id);
     if (!m) return;
     if (statusOf(m.id).state === 'todo') {
-      // 사진 첨부 없이 누르면 바로 완료 요청(pending)
-      requestDone(m);
+      if (GO_LINKS[m.id]) {
+        // 한자·한국사처럼 풀러 가기 링크가 있는 미션은 먼저 풀 수 있게 모달을 연다
+        openSheet(m.id);
+      } else {
+        // 사진 첨부 없이 누르면 바로 완료 요청(pending)
+        requestDone(m);
+      }
     } else {
       openSheet(m.id);
     }
@@ -638,6 +643,14 @@
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
         </div>`;
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
+    } else if (go) {
+      body.innerHTML = `
+        ${goHtml}
+        <p class="sheet-lead">먼저 다 풀고 나서 완료 요청해 주세요!</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
+        </div>`;
+      document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
     } else {
       closeSheet();
     }
