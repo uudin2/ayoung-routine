@@ -38,7 +38,7 @@
   let lastChatCount = -1;
 
   let sheetMission = null;
-  let sheetPhoto = null;
+  const requesting = new Set();
 
   /* ───────────── 시간/날짜 (한국 시간 기준) ───────────── */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -159,10 +159,9 @@
   function statusOf(id) {
     const day = state.days[todayStr];
     const st = day && day.statuses && day.statuses[id];
-    if (!st || typeof st !== 'object') return { state: 'todo', photo: '', updatedAt: 0 };
+    if (!st || typeof st !== 'object') return { state: 'todo', updatedAt: 0 };
     return {
       state: ['todo', 'pending', 'approved'].includes(st.state) ? st.state : 'todo',
-      photo: typeof st.photo === 'string' ? st.photo : '',
       updatedAt: Number(st.updatedAt) || 0,
     };
   }
@@ -500,7 +499,7 @@
       : [...tm.evening.map((m) => withTag(m)), ...tm.weekendToday.map((m) => withTag(m, '주말'))];
 
     if (!items.length) {
-      grid.innerHTML = '<div class="nophoto-note" style="grid-column: 1 / -1">아직 이 시간대에 등록된 미션이 없어요.</div>';
+      grid.innerHTML = '<div class="empty-note" style="grid-column: 1 / -1">아직 이 시간대에 등록된 미션이 없어요.</div>';
       return;
     }
 
@@ -571,12 +570,22 @@
     renderGrid();
   }
 
-  /* ───────────── 미션 모달 ───────────── */
+  /* ───────────── 미션 누르기 / 상태 모달 ───────────── */
+  function handleMissionTap(id) {
+    const m = findMission(id);
+    if (!m) return;
+    if (statusOf(m.id).state === 'todo') {
+      // 사진 첨부 없이 누르면 바로 완료 요청(pending)
+      requestDone(m);
+    } else {
+      openSheet(m.id);
+    }
+  }
+
   function openSheet(id) {
     const m = findMission(id);
     if (!m) return;
     sheetMission = m;
-    sheetPhoto = null;
     const sheet = document.getElementById('sheet');
     const back = document.getElementById('sheetBackdrop');
     if (back) back.hidden = false;
@@ -587,7 +596,6 @@
 
   function closeSheet() {
     sheetMission = null;
-    sheetPhoto = null;
     const sheet = document.getElementById('sheet');
     const back = document.getElementById('sheetBackdrop');
     if (sheet) sheet.hidden = true;
@@ -614,118 +622,32 @@
     const go = GO_LINKS[m.id];
     const goHtml = go ? `<a class="sheet-link" href="${go.href}">${go.label} <span aria-hidden="true">→</span></a>` : '';
 
-    if (st.state === 'todo') {
-      if (sheetPhoto) {
-        body.innerHTML = `
-          ${goHtml}
-          <p class="sheet-lead">이 사진으로 엄마에게 인증할까요?</p>
-          <img class="photo-preview" src="${sheetPhoto}" alt="인증 사진 미리보기">
-          <div class="btn-row">
-            <button type="button" class="btn btn-ghost" id="btnRepick">다시 고르기</button>
-            <button type="button" class="btn btn-primary" id="btnSendPhoto">이 사진으로 요청하기</button>
-          </div>`;
-        document.getElementById('btnRepick').addEventListener('click', () => { sheetPhoto = null; renderSheet(); });
-        document.getElementById('btnSendPhoto').addEventListener('click', () => requestDone(m, sheetPhoto));
-      } else {
-        body.innerHTML = `
-          ${goHtml}
-          <p class="sheet-lead">다 했나요? 엄마에게 알려 주세요!</p>
-          <div class="warn-box">
-            <div class="warn-title">⚠️ 신체 사진 금지 안내</div>
-            <p>얼굴이나 몸 등 <b>신체 사진</b>이 나오지 않도록 해 주세요.<br>물건만 보이게 찍어 주세요!</p>
-          </div>
-          <div class="btn-row btn-col">
-            <button type="button" class="btn btn-primary" id="btnCamera">📷 사진 찍어 인증하기</button>
-            <button type="button" class="btn btn-ghost" id="btnAlbum">🖼️ 앨범에서 고르기</button>
-            <button type="button" class="btn btn-plain" id="btnNoPhoto">사진 없이 완료 요청하기</button>
-          </div>`;
-        document.getElementById('btnCamera').addEventListener('click', () => triggerPick('camInput'));
-        document.getElementById('btnAlbum').addEventListener('click', () => triggerPick('galInput'));
-        document.getElementById('btnNoPhoto').addEventListener('click', () => requestDone(m, null));
-      }
-    } else if (st.state === 'pending') {
+    if (st.state === 'pending') {
       body.innerHTML = `
         ${goHtml}
         <p class="sheet-lead">엄마가 확인하고 있어요! 조금만 기다려 주세요 ⏳</p>
-        ${st.photo
-          ? `<img class="photo-preview" src="${st.photo}" alt="보낸 인증 사진">`
-          : '<div class="nophoto-note">📨 사진 없이 완료 요청을 보냈어요</div>'}
         <div class="btn-row">
           <button type="button" class="btn btn-danger-ghost" id="btnCancelReq">요청 취소하기</button>
         </div>`;
       document.getElementById('btnCancelReq').addEventListener('click', () => cancelRequest(m));
-    } else {
+    } else if (st.state === 'approved') {
       body.innerHTML = `
         ${goHtml}
         <p class="sheet-lead approved-lead">🎉 엄마가 확인해 주셨어요! 칭찬 스탬프 +1</p>
-        ${st.photo
-          ? `<img class="photo-preview" src="${st.photo}" alt="인증 사진">`
-          : '<div class="nophoto-note">✨ 멋지게 해냈어요!</div>'}
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
         </div>`;
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
+    } else {
+      closeSheet();
     }
   }
 
-  function triggerPick(inputId) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    input.value = '';
-    input.click();
-  }
-
-  function compressImage(file) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        try {
-          const iw = img.naturalWidth || img.width;
-          const ih = img.naturalHeight || img.height;
-          const maxSide0 = Math.max(iw, ih);
-          const draw = (limit, quality) => {
-            const scale = Math.min(1, limit / maxSide0);
-            const w = Math.max(1, Math.round(iw * scale));
-            const h = Math.max(1, Math.round(ih * scale));
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            return c.toDataURL('image/jpeg', quality);
-          };
-          let out = draw(480, 0.72);
-          if (out.length > 130000) out = draw(420, 0.62);
-          if (out.length > 130000) out = draw(340, 0.55);
-          if (out.length > 160000) out = draw(300, 0.45);
-          resolve(out);
-        } catch (err) { reject(err); }
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
-      img.src = url;
-    });
-  }
-
-  async function onPickPhoto(e) {
-    const input = e.target;
-    const file = input.files && input.files[0];
-    input.value = '';
-    if (!file || !sheetMission) return;
-    try {
-      sheetPhoto = await compressImage(file);
-      renderSheet();
-    } catch (err) {
-      showToast('사진을 불러오지 못했어요. 다른 사진으로 해 주세요.', true);
-    }
-  }
-
-  async function requestDone(mission, photo) {
+  async function requestDone(mission) {
+    if (requesting.has(mission.id)) return;
+    requesting.add(mission.id);
     const now = Date.now();
     const next = { state: 'pending', updatedAt: now };
-    if (photo) next.photo = photo;
     try {
       await fbPut(`/routine/days/${todayStr}/statuses/${mission.id}`, next);
       if (!raw.days || typeof raw.days !== 'object') raw.days = {};
@@ -735,9 +657,11 @@
       normalizeAll(raw);
       render();
       closeSheet();
-      showToast(photo ? '사진과 함께 완료를 알렸어요! 💌' : '완료를 알렸어요! 엄마 확인을 기다려요 💌');
+      showToast('완료를 알렸어요! 엄마 확인을 기다려요 💌');
     } catch (err) {
       showToast('요청을 보내지 못했어요. 다시 시도해 주세요.', true);
+    } finally {
+      requesting.delete(mission.id);
     }
   }
 
@@ -815,14 +739,11 @@
 
     document.getElementById('missionGrid').addEventListener('click', (e) => {
       const card = e.target.closest('.mission-card');
-      if (card) openSheet(card.dataset.id);
+      if (card) handleMissionTap(card.dataset.id);
     });
 
     document.getElementById('sheetClose').addEventListener('click', closeSheet);
     document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
-
-    document.getElementById('camInput').addEventListener('change', onPickPhoto);
-    document.getElementById('galInput').addEventListener('change', onPickPhoto);
 
     document.getElementById('chatForm').addEventListener('submit', sendChat);
 

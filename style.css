@@ -297,12 +297,7 @@ img { max-width: 100%; }
 .sheet-lead { font-size: 15px; font-weight: 700; color: var(--text); margin: 4px 0 12px; }
 .sheet-lead.approved-lead { color: var(--green-deep); }
 
-.warn-box { background: #fff2f2; border: 1.5px solid #f4c7c7; border-radius: 16px; padding: 12px 14px; color: #852929; margin-bottom: 14px; }
-.warn-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
-.warn-box p { margin: 0; font-size: 13px; line-height: 1.55; }
-
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn-col { flex-direction: column; }
 .btn {
   flex: 1 1 auto;
   min-height: 48px;
@@ -317,7 +312,6 @@ img { max-width: 100%; }
 .btn:active { transform: scale(.97); }
 .btn-primary { background: linear-gradient(180deg, #6faef0, #4f93e2); color: #fff; box-shadow: 0 3px 0 #3d7cc4; }
 .btn-ghost { background: #eef4fd; color: #2c5485; border: 1.5px solid #cfdff6; }
-.btn-plain { background: transparent; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; min-height: 44px; box-shadow: none; }
 .btn-danger-ghost { background: #fff1f1; color: var(--red); border: 1.5px solid #f2c6c6; }
 
 .sheet-link {
@@ -329,8 +323,7 @@ img { max-width: 100%; }
 }
 .sheet-link:active { transform: scale(.97); }
 
-.photo-preview { display: block; width: 100%; max-height: 270px; object-fit: contain; background: #f5f8fd; border-radius: 16px; border: 1.5px solid var(--line); margin-bottom: 12px; }
-.nophoto-note { background: #f3f8ff; border: 1.5px dashed #c7dbf5; border-radius: 16px; padding: 14px; text-align: center; color: var(--quiet); font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+.empty-note { background: #f3f8ff; border: 1.5px dashed #c7dbf5; border-radius: 16px; padding: 14px; text-align: center; color: var(--quiet); font-weight: 700; font-size: 14px; margin-bottom: 12px; }
 
 /* ── 채팅 ───────────────────────────────────────────── */
 .chat-card { padding: 14px; }
