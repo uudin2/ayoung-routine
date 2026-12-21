@@ -1147,6 +1147,9 @@
     daily: 'ay_hj_daily_',
     stamp: 'ay_hj_stamp_'
   };
+  var DAILY_HANJA = 10;   // 오늘의 아침 세트: 한자 10문제
+  var DAILY_IDIOM = 5;    // 오늘의 아침 세트: 사자성어 5문제
+  var DAILY_TOTAL = DAILY_HANJA + DAILY_IDIOM; // 15문제
   // 예전 ‘기초 한자’ 40자의 순서 (예전 저장 키 ay_hj_seen_h11 같은 번호를 찾기 위해)
   var LEGACY_OLD_HANJA = ['大', '小', '山', '川', '火', '水', '木', '金', '土', '日', '月', '人', '口', '目', '手', '足', '心', '學', '校', '先', '生', '父', '母', '兄', '弟', '友', '愛', '春', '夏', '秋', '冬', '東', '西', '南', '北', '白', '靑', '紅', '王', '國'];
   var LEGACY_IDX = {};
@@ -1268,7 +1271,7 @@
     if (!v || typeof v !== 'object') return null;
     return {
       done: v.done === true,
-      best: typeof v.best === 'number' && isFinite(v.best) ? Math.max(0, Math.min(5, Math.floor(v.best))) : 0,
+      best: typeof v.best === 'number' && isFinite(v.best) ? Math.max(0, Math.min(DAILY_TOTAL, Math.floor(v.best))) : 0,
       tries: typeof v.tries === 'number' && isFinite(v.tries) ? Math.floor(v.tries) : 0
     };
   }
@@ -1438,26 +1441,45 @@
     var unmem = [];
     var mem = [];
     for (var i = 0; i < HANJA.length; i++) { if (getMemH(i)) mem.push(i); else unmem.push(i); }
-    if (!unmem.length) return shuffle(range(HANJA.length), rng).slice(0, n);
+    if (!unmem.length) return shuffle(range(HANJA.length), rng).slice(0, n); // 전부 외웠어도 중복 없이 n개
     var curLvl = HANJA[unmem[0]].lvl; // HANJA는 급수 순서라 가장 앞선 급수가 먼저 나와요
     var cur = shuffle(unmem.filter(function (i) { return HANJA[i].lvl === curLvl; }), rng);
     var others = shuffle(unmem.filter(function (i) { return HANJA[i].lvl !== curLvl; }), rng);
     var review = shuffle(mem, rng);
     var out = [];
-    if (cur.length) out.push(cur.shift());               // 지금 급수에서 새 한자
-    if (review.length && n > 2) out.push(review.shift()); // 외운 한자 누적 복습 1개
-    while (out.length < n) {
-      if (cur.length) out.push(cur.shift());
-      else if (others.length) out.push(others.shift());
-      else if (review.length) out.push(review.shift());
-      else break;
+    // 지금 급수에서 안 외운 한자 최대 7문제 + 외운 한자 누적 복습 3문제
+    var reviewWant = Math.min(review.length, Math.floor(n * 0.3));
+    var newWant = n - reviewWant;
+    while (out.length < newWant && cur.length) out.push(cur.shift());      // 지금 급수 새 한자 먼저
+    while (out.length < newWant && others.length) out.push(others.shift()); // 부족하면 다른 급수에서 보충
+    while (out.length < n && review.length) out.push(review.shift());      // 외운 한자 누적 복습
+    while (out.length < n && cur.length) out.push(cur.shift());
+    while (out.length < n && others.length) out.push(others.shift());
+    return out;
+  }
+
+  function pickDailyIdioms(rng, n) {
+    var fresh = [];
+    var review = [];
+    for (var i = 0; i < IDIOMS.length; i++) {
+      if (!getSeenI(i) || getWrongI(i)) fresh.push(i); // 아직 안 본 사자성어 · 틀린 사자성어
+      else review.push(i);                             // 이미 본 사자성어 복습
     }
+    fresh = shuffle(fresh, rng);
+    review = shuffle(review, rng);
+    var out = [];
+    // 아직 안 본/오답 사자성어 4문제 + 복습 1문제 (한쪽이 부족하면 서로 채워 항상 n문제)
+    var reviewWant = Math.min(review.length, Math.max(1, Math.floor(n * 0.3)));
+    var freshWant = n - reviewWant;
+    while (out.length < freshWant && fresh.length) out.push(fresh.shift());
+    while (out.length < n && review.length) out.push(review.shift());
+    while (out.length < n && fresh.length) out.push(fresh.shift());
     return out;
   }
 
   function buildMixedSet(rng, nh, ni) {
     var hIdx = pickDailyHanja(rng, nh);
-    var iIdx = shuffle(range(IDIOMS.length), rng).slice(0, ni);
+    var iIdx = pickDailyIdioms(rng, ni);
     var items = [];
     hIdx.forEach(function (i) { items.push({ cat: 'h', i: i, t: pickOne(HT, rng) }); });
     iIdx.forEach(function (i) { items.push({ cat: 'i', i: i, t: pickOne(IT, rng) }); });
@@ -1466,7 +1488,7 @@
 
   function buildDailyItems(dstr) {
     var rng = mulberry32(hashStr('ay-hj-daily|' + dstr));
-    return { rng: rng, items: buildMixedSet(rng, 3, 2) };
+    return { rng: rng, items: buildMixedSet(rng, DAILY_HANJA, DAILY_IDIOM) };
   }
 
   /* ---------- session control ---------- */
@@ -1489,7 +1511,7 @@
   }
   function startAlt() {
     var rng = mulberry32((Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0);
-    startSession('alt', buildMixedSet(rng, 3, 2), { label: '다른 문제 세트', rng: rng, returnTo: 'today' });
+    startSession('alt', buildMixedSet(rng, DAILY_HANJA, DAILY_IDIOM), { label: '다른 문제 세트', rng: rng, returnTo: 'today' });
   }
   function startHanjaQuiz(level) {
     var rng = Math.random;
@@ -1701,21 +1723,21 @@
     if (!done) {
       hero =
         '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
-        '<div class="hero-nums"><span class="hero-done">5</span><span class="hero-unit">문제</span></div>' +
-        '<p class="hero-sub">한자 3문제 + 사자성어 2문제. 밥 먹으면서 톡톡 풀어 봐요!</p>' +
-        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('play') + '<span>아침 세트 시작하기</span><span class="hero-btn-count">5문제</span></button>';
+        '<div class="hero-nums"><span class="hero-done">' + DAILY_TOTAL + '</span><span class="hero-unit">문제</span></div>' +
+        '<p class="hero-sub">한자 ' + DAILY_HANJA + '문제 + 사자성어 ' + DAILY_IDIOM + '문제. 밥 먹으면서 톡톡 풀어 봐요!</p>' +
+        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('play') + '<span>아침 세트 시작하기</span><span class="hero-btn-count">' + DAILY_TOTAL + '문제</span></button>';
     } else {
-      var pct = Math.max(0, Math.min(1, rec.best / 5));
+      var pct = Math.max(0, Math.min(1, rec.best / DAILY_TOTAL));
       hero =
         '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
-        '<div class="hero-nums"><span class="hero-done">' + rec.best + '</span><span class="hero-of">/ 5</span><span class="hero-unit">문제 맞힘</span></div>' +
-        '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="' + rec.best + '" aria-label="오늘 맞힌 문제"><div class="bar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
+        '<div class="hero-nums"><span class="hero-done">' + rec.best + '</span><span class="hero-of">/ ' + DAILY_TOTAL + '</span><span class="hero-unit">문제 맞힘</span></div>' +
+        '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + DAILY_TOTAL + '" aria-valuenow="' + rec.best + '" aria-label="오늘 맞힌 문제"><div class="bar-fill" style="transform:scaleX(' + pct + ')"></div></div>' +
         (stamped
           ? '<div class="hero-stamp-row"><span class="hero-stamp" aria-hidden="true">' + glyph('star') + '</span><span>오늘의 칭찬 도장을 받았어요!</span></div>'
           : '<p class="hero-sub">오늘의 아침 세트를 끝냈어요.</p>') +
-        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('rotate-ccw') + '<span>한 번 더 풀기</span><span class="hero-btn-count">5문제</span></button>';
+        '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('rotate-ccw') + '<span>한 번 더 풀기</span><span class="hero-btn-count">' + DAILY_TOTAL + '문제</span></button>';
     }
-    hero += '<button class="hero-btn ghost" id="altBtn" type="button">' + glyph('repeat') + '<span>다른 세트 풀기</span><span class="hero-btn-count">5문제</span></button>';
+    hero += '<button class="hero-btn ghost" id="altBtn" type="button">' + glyph('repeat') + '<span>다른 세트 풀기</span><span class="hero-btn-count">' + DAILY_TOTAL + '문제</span></button>';
 
     var seenH = countMemH();
     var seenI = countSeenI();
@@ -1741,7 +1763,7 @@
       '</div>';
 
     return '<div class="view today-view">' +
-      '<header class="head"><h1>아영이 한자·사자성어</h1><p class="head-sub">' + esc(t.label) + ' 아침 · 한자와 사자성어 5문제</p></header>' +
+      '<header class="head"><h1>아영이 한자·사자성어</h1><p class="head-sub">' + esc(t.label) + ' 아침 · 한자 ' + DAILY_HANJA + '문제 + 사자성어 ' + DAILY_IDIOM + '문제</p></header>' +
       '<section class="hero" aria-label="오늘의 아침 세트">' + hero + '</section>' +
       '<section class="group">' +
         '<div class="group-head"><h2 class="group-title">칭찬 도장</h2><span class="group-count">모은 도장 ' + countStamps() + '개</span></div>' +
@@ -2016,8 +2038,8 @@
   }
 
   function koCount(n) {
-    var words = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
-    return (n >= 1 && n <= 10) ? words[n] : String(n);
+    var words = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯'];
+    return (n >= 1 && n <= 15) ? words[n] : String(n);
   }
   function praise(correct, total) {
     if (total === 1) {
