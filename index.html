@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261222d">
+<link rel="stylesheet" href="style.css?v=20261222e">
 </head>
 <body>
 <div class="app">
@@ -30,7 +30,10 @@
   <main>
     <!-- 할 일 탭 -->
     <section id="panelTasks" class="panel">
-      <div class="penalty-banner" role="note">⚠️ <b>루틴 약속</b> · 완료하지 않은 항목이 3일 이상이면 칭찬 스티커 <b>-1개</b></div>
+      <div class="penalty-banner" role="note">
+        <div class="penalty-rule">⚠️ <b>루틴 약속</b> · 완료하지 않은 항목이 3일 이상이면 칭찬 스티커 <b>-1개</b></div>
+        <div class="penalty-watch" id="penaltyWatch" hidden></div>
+      </div>
       <div class="chips" role="group" aria-label="아침 저녁 전환">
         <button type="button" class="chip" id="chipMorning" data-sec="morning">🌅 아침</button>
         <button type="button" class="chip" id="chipEvening" data-sec="evening">🌙 저녁</button>
@@ -100,6 +103,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=20261222d"></script>
+<script src="app.js?v=20261222e"></script>
 </body>
 </html>

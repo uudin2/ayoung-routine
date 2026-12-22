@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222c';
+  const CACHE_V = '20261222e';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
@@ -245,6 +245,124 @@
     return allMissionsFlat().find((m) => m.id === id) || null;
   }
 
+  /* ───────────── 연속 미완료 일수 (엄마 미니앱과 같은 규칙) ─────────────
+     - confirmedStreak: 어제부터 거슬러 올라가며 연속 미완료였던 '활성 요일' 일수
+     - displayStreak: 오늘이 활성 요일이고 오늘 아직 approved가 아니면 confirmedStreak + 1,
+       오늘 이미 approved이거나 오늘이 비활성 요일이면 0
+     - 비활성 요일은 세지도 않고, 연속을 끊지도 않는다. todo/pending/미기록은 모두 미완료
+     - 이 웹앱은 스탬프를 깎지 않고 표시만 한다(차감은 엄마 미니앱 백엔드에서만). */
+  function ymdToUtc(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  }
+
+  function utcYmd(d) {
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+  }
+
+  function utcDow(s) {
+    const d = ymdToUtc(s);
+    return d ? d.getUTCDay() : -1;
+  }
+
+  function addDaysStr(s, delta) {
+    const d = ymdToUtc(s);
+    if (!d) return '';
+    d.setUTCDate(d.getUTCDate() + delta);
+    return utcYmd(d);
+  }
+
+  function missionStateOn(dateStrKey, mid) {
+    const node = state.days[dateStrKey];
+    const st = node && node.statuses && node.statuses[mid];
+    if (st && typeof st === 'object') {
+      if (st.state === 'approved') return 'approved';
+      if (st.state === 'pending') return 'pending';
+    }
+    return 'todo';
+  }
+
+  function computeStreaks() {
+    const today = todayStr || dateStr(kstNow());
+    const dayKeys = Object.keys(state.days || {}).filter((k) => ymdToUtc(k)).sort();
+    let earliest = dayKeys.length ? dayKeys[0] : today;
+    if (earliest > today) earliest = today;
+
+    const out = {};
+    const list = [
+      ...state.missions.morning.map((m) => ({ m, sec: 'morning' })),
+      ...state.missions.evening.map((m) => ({ m, sec: 'evening' })),
+      ...state.missions.weekend.map((m) => ({
+        m: (m.days && m.days.length) ? m : { ...m, days: [5, 6, 0] },
+        sec: 'weekend',
+      })),
+    ];
+    for (const { m, sec } of list) {
+      if (out[m.id]) continue;
+      const dayset = m.days && m.days.length ? new Set(m.days.map(Number)) : null;
+      const isActive = (ds) => !dayset || dayset.has(utcDow(ds));
+      let confirmed = 0;
+      let streakStart = '';
+      let cur = addDaysStr(today, -1);
+      while (cur && cur >= earliest) {
+        if (isActive(cur)) {
+          if (missionStateOn(cur, m.id) === 'approved') break;
+          confirmed += 1;
+          streakStart = cur;
+        }
+        cur = addDaysStr(cur, -1);
+      }
+      const activeToday = isActive(today);
+      const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
+      let display = 0;
+      if (activeToday && todayState !== 'approved') {
+        display = confirmed + 1;
+        if (confirmed === 0) streakStart = today;
+      } else {
+        streakStart = '';
+      }
+      out[m.id] = {
+        missionId: m.id,
+        title: m.title,
+        section: sec,
+        activeToday,
+        todayState,
+        confirmedStreak: confirmed,
+        displayStreak: display,
+        streakStart,
+      };
+    }
+    return out;
+  }
+
+  function renderPenaltyWatch(streaks) {
+    const el = document.getElementById('penaltyWatch');
+    if (!el) return;
+    const order = [...state.missions.morning, ...state.missions.evening, ...state.missions.weekend];
+    const seen = new Set();
+    const two = [];
+    const three = [];
+    for (const m of order) {
+      if (seen.has(m.id)) continue;
+      seen.add(m.id);
+      const s = streaks[m.id];
+      if (!s || !s.activeToday || s.todayState === 'approved') continue;
+      if (s.displayStreak >= 3) three.push(m.title);
+      else if (s.displayStreak === 2) two.push(m.title);
+    }
+    const lines = [];
+    if (three.length) lines.push(`🚨 3일+ 미완료 (-1): ${three.join(', ')}`);
+    if (two.length) lines.push(`지금 2일째 안 한 미션: ${two.join(', ')}`);
+    if (!lines.length) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = lines.map((l) => `<div class="pw-line">${esc(l)}</div>`).join('');
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -424,7 +542,9 @@
     if (!todayStr) todayStr = dateStr(kstNow());
     updateChips();
     renderStamps();
-    renderGrid();
+    const streaks = computeStreaks();
+    renderPenaltyWatch(streaks);
+    renderGrid(streaks);
     renderCountdown();
     renderChat(false);
     if (sheetMission && !document.getElementById('sheet').hidden) {
@@ -565,9 +685,10 @@
     }
   }
 
-  function renderGrid() {
+  function renderGrid(streaks) {
     const grid = document.getElementById('missionGrid');
     if (!grid) return;
+    const sk = streaks || computeStreaks();
     const tm = todayMissions();
     const withTag = (m, fallbackTag) => ({ m, tag: m.days && m.days.length ? daysLabel(m.days) : (fallbackTag || '') });
     const items = activeSection === 'morning'
@@ -585,11 +706,24 @@
         ? '<span class="badge badge-ok">✓</span>'
         : `<span class="badge">${i + 1}</span>`;
       const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
-      return `<button type="button" class="mission-card state-${st.state}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
+      const s = sk[m.id];
+      let streakCls = '';
+      let streakHtml = '';
+      if (s && s.activeToday && s.todayState !== 'approved') {
+        if (s.displayStreak >= 3) {
+          streakCls = ' streak-3plus';
+          streakHtml = '<span class="streak-badge streak-danger">🚨 3일+ 미완료 (-1)</span>';
+        } else if (s.displayStreak === 2) {
+          streakCls = ' streak-2';
+          streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료</span>';
+        }
+      }
+      return `<button type="button" class="mission-card state-${st.state}${streakCls}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
         ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}
         <img class="mission-img" src="${IMG_BASE}${m.img}${IMG_VER}" alt="" loading="lazy">
         <span class="mission-title">${esc(m.title)}</span>
         <span class="status-pill">${label}</span>
+        ${streakHtml}
       </button>`;
     }).join('');
   }

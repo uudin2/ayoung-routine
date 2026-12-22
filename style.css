@@ -208,6 +208,16 @@ img { max-width: 100%; }
   margin: 0 0 12px;
   line-height: 1.4;
 }
+.penalty-watch {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1.5px dashed #efb3b3;
+  font-size: 13px;
+  font-weight: 800;
+  color: #8f1f1f;
+  line-height: 1.45;
+}
+.penalty-watch .pw-line + .pw-line { margin-top: 2px; }
 
 .weekend-note {
   text-align: center;
@@ -279,6 +289,17 @@ img { max-width: 100%; }
 .state-pending .status-pill { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .state-approved { background: #e9f7ef; border-color: var(--green-line); box-shadow: 0 5px 0 rgba(143, 211, 171, .5); }
 .state-approved .status-pill { background: #4aa774; color: #fff; }
+
+/* ── 연속 미완료 배지 ───────────────────────────────── */
+.mission-card.streak-2 { border-color: var(--amber-line); box-shadow: 0 5px 0 rgba(242, 209, 130, .45); }
+.mission-card.streak-3plus { border-color: #e79c9c; box-shadow: 0 5px 0 rgba(231, 156, 156, .5); }
+.streak-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+}
+.streak-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+.streak-danger { background: #ffe1e1; color: var(--red); border: 1px solid #f0b3b3; }
 
 /* ── 바텀 시트(모달) ────────────────────────────────── */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(31, 48, 78, .38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 40; }
