@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222f';
+  const CACHE_V = '20261222g';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
@@ -338,34 +338,55 @@
     return out;
   }
 
-  /* 2일 패널티 기준 배지 단계:
-     - danger: 어제까지 2일+ 연속 미완료(확정) → 오늘 활성·미승인이면 이미 스탬프 -1 대상
-     - warn: 어제까지 1일 확정 + 오늘 포함 2일째 → 오늘 안 하면 내일 -1
+  /* 패널티 기준일: 2026-12-23까지는 3일, 2026-12-24부터는 2일 (엄마 미니앱과 같은 규칙) */
+  const PENALTY_SWITCH_DATE = '2026-12-23';
+  function penaltyThresholdForDate(dateKey) {
+    const d = String(dateKey || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= PENALTY_SWITCH_DATE) return 3;
+    return 2;
+  }
+
+  function penaltyThreshold() {
+    return penaltyThresholdForDate(todayStr || dateStr(kstNow()));
+  }
+
+  /* 기준(threshold)별 배지 단계:
+     - danger: 어제까지 기준일+ 연속 미완료(확정) → 오늘 활성·미승인이면 이미 스탬프 -1 대상
+     - warn: 어제까지 기준일-1일 확정 + 오늘 포함 기준일째 → 오늘 안 하면 내일 -1
+     - early(기준 3일일 때): 2일째 미완료 → 아직 차감 대상 아님
      - displayStreak === 1 (오늘만 미완료)은 경고 없음 */
-  function streakLevel(s) {
+  function streakLevel(s, threshold) {
     if (!s || !s.activeToday || s.todayState === 'approved') return '';
-    if (Number(s.confirmedStreak) >= 2) return 'danger';
-    if (Number(s.confirmedStreak) >= 1 && Number(s.displayStreak) >= 2) return 'warn';
+    const T = Number(threshold) || penaltyThreshold();
+    const c = Number(s.confirmedStreak) || 0;
+    const d = Number(s.displayStreak) || 0;
+    if (c >= T) return 'danger';
+    if (c >= T - 1 && d >= T) return 'warn';
+    if (T >= 3 && c >= 1 && d >= 2) return 'early';
     return '';
   }
 
   function renderPenaltyWatch(streaks) {
     const el = document.getElementById('penaltyWatch');
     if (!el) return;
+    const T = penaltyThreshold();
     const order = [...state.missions.morning, ...state.missions.evening, ...state.missions.weekend];
     const seen = new Set();
-    const warn = [];
     const danger = [];
+    const warn = [];
+    const early = [];
     for (const m of order) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
-      const level = streakLevel(streaks[m.id]);
+      const level = streakLevel(streaks[m.id], T);
       if (level === 'danger') danger.push(m.title);
       else if (level === 'warn') warn.push(m.title);
+      else if (level === 'early') early.push(m.title);
     }
     const lines = [];
-    if (danger.length) lines.push(`🚨 2일+ 미완료 (-1): ${danger.join(', ')}`);
-    if (warn.length) lines.push(`⚠️ 2일째 미완료 (오늘 안 하면 -1): ${warn.join(', ')}`);
+    if (danger.length) lines.push(`🚨 ${T}일+ 미완료 (-1): ${danger.join(', ')}`);
+    if (warn.length) lines.push(`⚠️ ${T}일째 미완료 (오늘 안 하면 -1): ${warn.join(', ')}`);
+    if (early.length) lines.push(`⚠️ 2일째 미완료 (아직 차감 대상 아님): ${early.join(', ')}`);
     if (!lines.length) {
       el.hidden = true;
       el.innerHTML = '';
@@ -373,6 +394,20 @@
     }
     el.hidden = false;
     el.innerHTML = lines.map((l) => `<div class="pw-line">${esc(l)}</div>`).join('');
+  }
+
+  function penaltyRuleHtml(todayKey, threshold) {
+    if (Number(threshold) >= 3) {
+      const until = todayKey === PENALTY_SWITCH_DATE ? '오늘(12/23)' : '12/23(내일)';
+      return `⚠️ <b>루틴 약속</b> · ${until}까지 <b>3일</b> · 12/24부터는 <b>2일</b> 지나면 스티커 <b>-1개</b> (자동 차감)`;
+    }
+    return '⚠️ <b>루틴 약속</b> · 완료하지 않은 항목이 <b>2일</b> 지나면 칭찬 스티커 <b>-1개</b> (자동 차감)';
+  }
+
+  function updatePenaltyBanner() {
+    const el = document.getElementById('penaltyRule');
+    if (!el) return;
+    el.innerHTML = penaltyRuleHtml(todayStr || dateStr(kstNow()), penaltyThreshold());
   }
 
   function esc(s) {
@@ -554,6 +589,7 @@
     if (!todayStr) todayStr = dateStr(kstNow());
     updateChips();
     renderStamps();
+    updatePenaltyBanner();
     const streaks = computeStreaks();
     renderPenaltyWatch(streaks);
     renderGrid(streaks);
@@ -734,15 +770,19 @@
         : `<span class="badge">${i + 1}</span>`;
       const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
       const s = sk[m.id];
-      const level = streakLevel(s);
+      const T = penaltyThreshold();
+      const level = streakLevel(s, T);
       let streakCls = '';
       let streakHtml = '';
       if (level === 'danger') {
         streakCls = ' streak-danger';
-        streakHtml = '<span class="streak-badge streak-danger">🚨 2일+ 미완료 (-1)</span>';
+        streakHtml = `<span class="streak-badge streak-danger">🚨 ${T}일+ 미완료 (-1)</span>`;
       } else if (level === 'warn') {
         streakCls = ' streak-warn';
-        streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료 (오늘 안 하면 -1)</span>';
+        streakHtml = `<span class="streak-badge streak-warn">⚠️ ${T}일째 미완료 (오늘 안 하면 -1)</span>`;
+      } else if (level === 'early') {
+        streakCls = ' streak-warn';
+        streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료</span>';
       }
       return `<button type="button" class="mission-card state-${st.state}${streakCls}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
         ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}
