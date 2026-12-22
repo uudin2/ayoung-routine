@@ -2185,6 +2185,45 @@
     }
   }
 
+  /* ---------- 한국 시간 날짜 · 루틴 앱 연동 ---------- */
+  var KST_OFFSET_MIN = 9 * 60;
+  var FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function kstNow() {
+    var d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + KST_OFFSET_MIN) * 60000);
+  }
+  function todayStr() {
+    var d = kstNow();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  // 오늘 완료(첫 도전 + 오답 복습까지)를 달성한 단원의 결과를 루틴 앱에 전한다.
+  function saveQuizResult(rec) {
+    var url = FB + '/routine/days/' + todayStr() + '/quizResults/history_quiz.json';
+    var payload = {
+      completed: true,
+      total: rec.total,
+      firstCorrect: rec.firstCorrect,
+      wrongCount: rec.wrongCount,
+      retryCleared: true,
+      completedAt: Date.now(),
+      label: rec.label || ''
+    };
+    try {
+      fetch(url, { cache: 'no-store' })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (cur) {
+          if (cur && cur.completed === true) return null; // 이미 오늘 완료 기록이 있으면 그대로 유지
+          return fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        })
+        .catch(function () { /* 저장에 실패해도 학습 화면은 그대로 동작 */ });
+    } catch (e) {}
+  }
+
   /* ---------- storage (keys: ayoung_h1_c1..12, ayoung_h1_w1..12) ---------- */
   function cKey(n) { return 'ayoung_h1_c' + n; }
   function wKey(n) { return 'ayoung_h1_w' + n; }
@@ -2203,14 +2242,21 @@
   }
   function getProgress(n) {
     var c = readJSON(cKey(n), null);
-    var best = 0, done = false;
+    var best = 0, done = false, pending = null;
     if (c && typeof c === 'object') {
       if (typeof c.best === 'number' && isFinite(c.best)) {
         best = Math.max(0, Math.min(UNITS[n - 1].questions.length, Math.floor(c.best)));
       }
       done = c.done === true;
+      if (c.pending && typeof c.pending === 'object' && typeof c.pending.firstCorrect === 'number' && isFinite(c.pending.firstCorrect)) {
+        pending = {
+          firstCorrect: Math.max(0, Math.floor(c.pending.firstCorrect)),
+          wrongCount: (typeof c.pending.wrongCount === 'number' && isFinite(c.pending.wrongCount)) ? Math.max(0, Math.floor(c.pending.wrongCount)) : 0,
+          ts: Number(c.pending.ts) || 0
+        };
+      }
     }
-    return { best: best, done: done };
+    return { best: best, done: done, pending: pending };
   }
   function getWrong(n) {
     var w = readJSON(wKey(n), null);
@@ -2364,6 +2410,8 @@
     if (p.done) {
       status = '<span class="unit-done">' + glyph('check-circle') + '완료</span>' +
         '<span class="unit-best">최고 ' + p.best + '/' + u.questions.length + '</span>';
+    } else if (p.pending) {
+      status = '<span class="unit-todo">오답 복습 남음</span>';
     } else {
       status = '<span class="unit-todo">아직 안 풀었어요</span>';
     }
@@ -2420,7 +2468,7 @@
     var kws = u.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('');
     var doneLine = p.done
       ? '<p class="unit-done-line"><span class="unit-done">' + glyph('check-circle') + '완료</span><span>지난 최고 점수 ' + p.best + ' / ' + u.questions.length + '</span></p>'
-      : '';
+      : (p.pending && w.length ? '<p class="unit-done-line"><span class="tag-red">' + glyph('repeat') + '오늘 복습 남음</span><span>틀린 문제 ' + w.length + '개를 개념 복습 후 다시 풀어 모두 맞히면 오늘 완료!</span></p>' : '');
     var startSub;
     if (w.length) startSub = '틀린 문제 ' + w.length + '개가 기다리고 있어요. 개념을 먼저 읽고 틀린 문제만 다시 풀 수도 있어요.';
     else if (p.done) startSub = '한 번 더 풀어 보면 머리에 더 오래 남아요. 틀려도 괜찮아요!';
@@ -2637,7 +2685,46 @@
       var n = quiz.n;
       var prev = getProgress(n);
       var best = Math.max(prev.best, quiz.correct);
-      writeJSON(cKey(n), { best: best, done: true });
+      var firstWrongItems = quiz.items.filter(function (it) { return it.firstWrong; });
+      if (firstWrongItems.length === 0) {
+        // 첫 도전에 모두 맞혔어요 → 오늘 완료!
+        writeJSON(cKey(n), { best: best, done: true });
+        quiz.dailyCompleted = true;
+        quiz.clearedUnits = {};
+        quiz.clearedUnits[n] = { firstCorrect: quiz.correct, wrongCount: 0 };
+        saveQuizResult({ total: quiz.items.length, firstCorrect: quiz.correct, wrongCount: 0, label: n + '단원 · ' + UNITS[n - 1].title });
+      } else {
+        // 첫 도전에 틀린 문제가 남아 있으면 개념 복습 후 다시 풀기로 모두 맞혀야 오늘 완료
+        writeJSON(cKey(n), {
+          best: best,
+          done: prev.done,
+          pending: { firstCorrect: quiz.correct, wrongCount: firstWrongItems.length, ts: Date.now() }
+        });
+        quiz.dailyCompleted = false;
+      }
+    } else if (quiz.kind === 'review') {
+      // 오답을 모두 다시 맞혀 오답 목록이 비워진 단원은 오늘 완료로 인정
+      var involved = {};
+      quiz.items.forEach(function (it) { involved[it.unit] = true; });
+      var cleared = {};
+      Object.keys(involved).forEach(function (k) {
+        var un = Number(k);
+        if (getWrong(un).length !== 0) return;
+        var p = getProgress(un);
+        var pend = p.pending;
+        var reviewCount = quiz.items.filter(function (it) { return it.unit === un; }).length;
+        var firstC = pend ? pend.firstCorrect : p.best;
+        var wrongC = pend ? pend.wrongCount : reviewCount;
+        writeJSON(cKey(un), { best: Math.max(p.best, firstC), done: true });
+        cleared[un] = { firstCorrect: firstC, wrongCount: wrongC };
+        saveQuizResult({
+          total: UNITS[un - 1].questions.length,
+          firstCorrect: firstC,
+          wrongCount: wrongC,
+          label: un + '단원 · ' + UNITS[un - 1].title
+        });
+      });
+      quiz.clearedUnits = cleared;
     }
     screen = { name: 'result' };
     render();
@@ -2677,13 +2764,18 @@
       var pr = praise(correct, total);
       title = pr[0];
       sub = pr[1];
+      if (firstWrongItems.length) {
+        title = '아쉬워요! 틀린 문제를 다시 풀어야 오늘 완료!';
+        sub = '첫 도전에 틀린 문제 ' + firstWrongItems.length + '개를 개념 복습 후 다시 풀기로 모두 맞혀야 오늘의 한국사가 끝나요. 다 맞히면 루틴 앱에 완료 요청하기 버튼이 생겨요!';
+      }
     } else {
       kicker = unitN ? (unitN + '단원 · 틀린 문제 개념 복습') : '오답 개념 복습 결과';
+      var anyCleared = !!(quiz.clearedUnits && Object.keys(quiz.clearedUnits).length);
       if (remainingWrong === 0) {
         title = '틀린 문제를 모두 이겼어요!';
         sub = unitN
-          ? '개념을 떠올리고 스스로 문제를 풀어 냈어요. 이제 이 단원은 자신 있게 말할 수 있어요!'
-          : '개념을 떠올리고 틀렸던 문제를 모두 풀어 냈어요. 정말 대단해요!';
+          ? '개념을 떠올리고 스스로 문제를 풀어 냈어요. 오늘의 한국사 완료! 루틴 앱에 완료 요청하기 버튼이 생겨요!'
+          : (anyCleared ? '개념을 떠올리고 틀렸던 문제를 모두 풀어 냈어요. 오늘의 한국사 완료! 루틴 앱에 완료 요청하기 버튼이 생겨요!' : '개념을 떠올리고 틀렸던 문제를 모두 풀어 냈어요. 정말 대단해요!');
       } else {
         title = '좋아요, 조금만 더!';
         sub = '아직 ' + remainingWrong + '문제가 기다리고 있어요. 개념을 한 번 더 읽고 다시 풀어 보면 꼭 기억할 수 있어요.';

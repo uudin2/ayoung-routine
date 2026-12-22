@@ -532,6 +532,8 @@
   }
   .stamp-big .glyph { width: 32px; height: 32px; }
   .stamp-big.pop { animation: stampIn 320ms cubic-bezier(.2, 1.4, .5, 1) both; }
+  .stamp-big.wait { background: var(--faint); color: var(--card); box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 6px var(--faint); }
+  .stamp-caption.wait { color: var(--quiet); }
   @keyframes stampIn {
     0% { transform: scale(1.7) rotate(-14deg); opacity: 0; }
     100% { transform: scale(1) rotate(0); opacity: 1; }
@@ -1269,10 +1271,23 @@
   function getDaily(dstr) {
     var v = readJSON(PREFIX.daily + dstr, null);
     if (!v || typeof v !== 'object') return null;
+    var pw = [];
+    if (Array.isArray(v.pendingWrong)) {
+      v.pendingWrong.forEach(function (w) {
+        if (!w || typeof w !== 'object') return;
+        if (w.cat === 'h' && HT.indexOf(w.t) !== -1 && HANJA[w.i]) pw.push({ cat: 'h', i: w.i, t: w.t });
+        else if (w.cat === 'i' && IT.indexOf(w.t) !== -1 && IDIOMS[w.i]) pw.push({ cat: 'i', i: w.i, t: w.t });
+      });
+    }
+    var num = function (x) { return (typeof x === 'number' && isFinite(x)) ? Math.floor(x) : null; };
     return {
       done: v.done === true,
       best: typeof v.best === 'number' && isFinite(v.best) ? Math.max(0, Math.min(DAILY_TOTAL, Math.floor(v.best))) : 0,
-      tries: typeof v.tries === 'number' && isFinite(v.tries) ? Math.floor(v.tries) : 0
+      tries: typeof v.tries === 'number' && isFinite(v.tries) ? Math.floor(v.tries) : 0,
+      firstCorrect: num(v.firstCorrect),
+      wrongCount: num(v.wrongCount),
+      retryCleared: v.retryCleared === true,
+      pendingWrong: pw
     };
   }
   function hasStamp(dstr) { return readRaw(PREFIX.stamp + dstr) === '1'; }
@@ -1287,15 +1302,49 @@
     return n;
   }
 
-  /* ---------- dates ---------- */
+  /* ---------- dates (한국 시간 기준 — 루틴 웹앱 app.js와 같은 계산) ---------- */
+  var KST_OFFSET_MIN = 9 * 60;
+  function kstNow() {
+    var d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + KST_OFFSET_MIN) * 60000);
+  }
   function dateStr(d) {
     var m = d.getMonth() + 1, dd = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
   }
   function todayInfo() {
-    var now = new Date();
+    var now = kstNow();
     var wd = WEEKDAYS[now.getDay()];
     return { now: now, dstr: dateStr(now), wd: wd, label: (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + wd + '요일' };
+  }
+
+  /* ---------- 루틴 앱 연동: 오늘 완료(오답 복습까지) 결과를 Firebase에 저장 ---------- */
+  var FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  function saveDailyResult(firstCorrect, wrongCount) {
+    var dstr = todayInfo().dstr;
+    var url = FB + '/routine/days/' + dstr + '/quizResults/hanja.json';
+    var payload = {
+      completed: true,
+      total: DAILY_TOTAL,
+      firstCorrect: firstCorrect,
+      wrongCount: wrongCount,
+      retryCleared: true,
+      completedAt: Date.now(),
+      label: '아침 세트'
+    };
+    try {
+      fetch(url, { cache: 'no-store' })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (cur) {
+          if (cur && cur.completed === true) return null; // 이미 오늘 완료 기록이 있으면 그대로 유지
+          return fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        })
+        .catch(function () { /* 저장에 실패해도 학습 화면은 그대로 동작 */ });
+    } catch (e) {}
   }
 
   /* ---------- random ---------- */
@@ -1564,6 +1613,11 @@
     var rng = Math.random;
     var m = { label: '틀린 문제 다시 풀기', rng: rng, returnTo: (meta && meta.returnTo) || 'today' };
     if (meta && typeof meta.idx === 'number') m.idx = meta.idx;
+    if (meta && meta.dailyDate) {
+      m.dailyDate = meta.dailyDate;
+      m.dailyFirstCorrect = meta.dailyFirstCorrect;
+      m.dailyWrongCount = meta.dailyWrongCount;
+    }
     startSession('retry', shuffle(items, rng), m);
   }
 
@@ -1677,13 +1731,76 @@
     }
     if (session.kind === 'daily') {
       var dstr = session.meta.date;
-      var prev = getDaily(dstr) || { done: false, best: 0, tries: 0 };
-      var best = Math.max(prev.best || 0, session.correct);
-      writeJSON(PREFIX.daily + dstr, { done: true, best: best, tries: (prev.tries || 0) + 1 });
-      if (!hasStamp(dstr)) {
-        if (writeRaw(PREFIX.stamp + dstr, '1')) session.newStamp = true;
+      var prev = getDaily(dstr) || { done: false, best: 0, tries: 0, pendingWrong: [] };
+      var wrongCount = session.wrongItems.length;
+      var firstCorrect = session.correct;
+      var best = Math.max(prev.best || 0, firstCorrect);
+      session.dailyDate = dstr;
+      session.dailyFirstCorrect = firstCorrect;
+      session.dailyWrongCount = wrongCount;
+      if (prev.done) {
+        // 오늘 이미 완료한 날의 '한 번 더 풀기' — 오늘 완료 기록은 그대로 둔다
+        writeJSON(PREFIX.daily + dstr, {
+          done: true, best: best, tries: (prev.tries || 0) + 1,
+          firstCorrect: prev.firstCorrect == null ? firstCorrect : prev.firstCorrect,
+          wrongCount: prev.wrongCount == null ? wrongCount : prev.wrongCount,
+          retryCleared: prev.retryCleared !== false,
+          pendingWrong: []
+        });
+        session.dailyCompleted = true;
+        session.best = best;
+      } else if (wrongCount === 0) {
+        // 오답이 0개면 바로 오늘의 아침 세트 완료!
+        writeJSON(PREFIX.daily + dstr, {
+          done: true, best: best, tries: (prev.tries || 0) + 1,
+          firstCorrect: firstCorrect, wrongCount: 0, retryCleared: true, pendingWrong: []
+        });
+        if (!hasStamp(dstr)) {
+          if (writeRaw(PREFIX.stamp + dstr, '1')) session.newStamp = true;
+        }
+        session.dailyCompleted = true;
+        session.best = best;
+        saveDailyResult(firstCorrect, 0);
+      } else {
+        // 틀린 문제가 있으면 오답을 모두 다시 맞힐 때까지 세트 완료로 치지 않는다
+        writeJSON(PREFIX.daily + dstr, {
+          done: false, best: best, tries: (prev.tries || 0) + 1,
+          firstCorrect: firstCorrect, wrongCount: wrongCount, retryCleared: false,
+          pendingWrong: session.wrongItems.map(function (w) { return { cat: w.cat, i: w.i, t: w.t }; })
+        });
+        session.dailyCompleted = false;
+        session.best = best;
       }
-      session.best = best;
+    } else if (session.kind === 'retry' && session.meta && session.meta.dailyDate) {
+      var rdstr = session.meta.dailyDate;
+      var rprev = getDaily(rdstr) || { done: false, best: 0, tries: 0, pendingWrong: [] };
+      var firstC = typeof session.meta.dailyFirstCorrect === 'number' ? session.meta.dailyFirstCorrect : (rprev.firstCorrect == null ? 0 : rprev.firstCorrect);
+      var firstW = typeof session.meta.dailyWrongCount === 'number' ? session.meta.dailyWrongCount : (rprev.wrongCount == null ? 0 : rprev.wrongCount);
+      if (rprev.done) {
+        session.dailyCompleted = true;
+        session.best = rprev.best || 0;
+      } else if (!session.wrongItems.length) {
+        // 오답을 모두 다시 맞혔다 → 오늘의 아침 세트 완료!
+        writeJSON(PREFIX.daily + rdstr, {
+          done: true, best: Math.max(rprev.best || 0, firstC), tries: Math.max(1, rprev.tries || 0),
+          firstCorrect: firstC, wrongCount: firstW, retryCleared: true, pendingWrong: []
+        });
+        if (!hasStamp(rdstr)) {
+          if (writeRaw(PREFIX.stamp + rdstr, '1')) session.newStamp = true;
+        }
+        session.dailyCompleted = true;
+        session.best = Math.max(rprev.best || 0, firstC);
+        saveDailyResult(firstC, firstW);
+      } else {
+        // 아직 틀린 문제가 남았다 — 남은 오답으로 다시 시도할 수 있게 저장
+        writeJSON(PREFIX.daily + rdstr, {
+          done: false, best: rprev.best || 0, tries: Math.max(1, rprev.tries || 0),
+          firstCorrect: firstC, wrongCount: firstW, retryCleared: false,
+          pendingWrong: session.wrongItems.map(function (w) { return { cat: w.cat, i: w.i, t: w.t }; })
+        });
+        session.dailyCompleted = false;
+        session.best = rprev.best || 0;
+      }
     }
     screen = { name: 'result' };
     render();
@@ -1719,12 +1836,20 @@
     var rec = getDaily(t.dstr);
     var stamped = hasStamp(t.dstr);
     var done = !!(rec && rec.done);
+    var pendingWrong = (!done && rec && rec.pendingWrong) ? rec.pendingWrong : [];
     var hero;
-    if (!done) {
+    if (!done && pendingWrong.length) {
+      hero =
+        '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
+        '<div class="hero-nums"><span class="hero-done">' + pendingWrong.length + '</span><span class="hero-unit">문제 남음</span></div>' +
+        '<p class="hero-sub">' + DAILY_TOTAL + '문제를 풀었어요. 틀린 문제 ' + pendingWrong.length + '개를 다시 풀어 모두 맞혀야 오늘의 아침 세트가 끝나요!</p>' +
+        '<button class="hero-btn" id="dailyRetryBtn" type="button">' + glyph('rotate-ccw') + '<span>틀린 문제 다시 풀기</span><span class="hero-btn-count">' + pendingWrong.length + '문제</span></button>' +
+        '<button class="hero-btn ghost" id="dailyBtn" type="button">' + glyph('play') + '<span>아침 세트 처음부터 다시 풀기</span><span class="hero-btn-count">' + DAILY_TOTAL + '문제</span></button>';
+    } else if (!done) {
       hero =
         '<div class="hero-top"><span class="hero-kicker">오늘의 아침 세트</span><span class="hero-total">' + esc(t.label) + '</span></div>' +
         '<div class="hero-nums"><span class="hero-done">' + DAILY_TOTAL + '</span><span class="hero-unit">문제</span></div>' +
-        '<p class="hero-sub">한자 ' + DAILY_HANJA + '문제 + 사자성어 ' + DAILY_IDIOM + '문제. 밥 먹으면서 톡톡 풀어 봐요!</p>' +
+        '<p class="hero-sub">한자 ' + DAILY_HANJA + '문제 + 사자성어 ' + DAILY_IDIOM + '문제. 밥 먹으면서 톡톡 풀어 봐요! 틀린 문제는 오답까지 다시 풀어야 완료돼요.</p>' +
         '<button class="hero-btn" id="dailyBtn" type="button">' + glyph('play') + '<span>아침 세트 시작하기</span><span class="hero-btn-count">' + DAILY_TOTAL + '문제</span></button>';
     } else {
       var pct = Math.max(0, Math.min(1, rec.best / DAILY_TOTAL));
@@ -2064,15 +2189,29 @@
     var kicker = '';
     var title = pr[0];
     var sub = pr[1];
-    if (kind === 'daily') kicker = '오늘의 아침 세트 결과';
-    else if (kind === 'alt') kicker = '다른 문제 세트 결과';
+    if (kind === 'daily') {
+      kicker = '오늘의 아침 세트 결과';
+      if (!session.dailyCompleted) {
+        title = '아쉬워요, 오답까지 풀어야 오늘 완료!';
+        sub = '틀린 문제 ' + wrongThis.length + '개를 모두 다시 맞혀야 오늘의 아침 세트가 끝나요. 오답 복습까지 마치면 칭찬 도장이 찍혀요!';
+      }
+    } else if (kind === 'retry' && meta.dailyDate) {
+      kicker = '오늘의 아침 세트 · 오답 복습 결과';
+      if (session.dailyCompleted) {
+        title = '틀린 문제를 모두 이겼어요!';
+        sub = '오답까지 하나도 빠짐없이 맞혔어요. 오늘의 아침 세트 완료! 정말 대단해요!';
+      } else {
+        title = '조금만 더! 아직 ' + wrongThis.length + '문제 남았어요.';
+        sub = '틀린 문제를 모두 다시 맞혀야 오늘의 아침 세트가 끝나요.';
+      }
+    } else if (kind === 'alt') kicker = '다른 문제 세트 결과';
     else if (kind === 'hanjaquiz') kicker = (meta.label || '한자 퀴즈') + ' 결과';
     else if (kind === 'idiomquiz') kicker = '사자성어 퀴즈 결과';
     else if (kind === 'hanjaOne') kicker = '한자 퀴즈 결과 · ' + HANJA[meta.idx].c + ' (' + HANJA[meta.idx].hun + ')';
     else if (kind === 'idiomOne') kicker = '사자성어 퀴즈 결과 · ' + IDIOMS[meta.idx].read;
     else kicker = (meta.label || '오답 복습') + ' 결과';
 
-    if (kind === 'wrong' || kind === 'retry') {
+    if (kind === 'wrong' || (kind === 'retry' && !meta.dailyDate)) {
       if (remaining === 0) {
         title = '틀린 문제를 모두 이겼어요!';
         sub = '틀렸던 문제를 하나도 빠짐없이 맞혔어요. 정말 대단해요!';
@@ -2083,18 +2222,31 @@
     }
 
     var stampHtml = '';
-    if (kind === 'daily') {
-      stampHtml = '<div class="stamp-big' + (session.newStamp ? ' pop' : '') + '" aria-hidden="true">' + glyph('star') + '</div>' +
-        '<p class="stamp-caption">' + (session.newStamp ? '오늘의 칭찬 도장을 받았어요!' : '오늘의 도장은 이미 받았어요') + '</p>';
+    if (kind === 'daily' || (kind === 'retry' && meta.dailyDate)) {
+      if (session.dailyCompleted) {
+        stampHtml = '<div class="stamp-big' + (session.newStamp ? ' pop' : '') + '" aria-hidden="true">' + glyph('star') + '</div>' +
+          '<p class="stamp-caption">' + (session.newStamp ? '오늘의 칭찬 도장을 받았어요!' : '오늘의 도장은 이미 받았어요') + '</p>';
+      } else {
+        stampHtml = '<div class="stamp-big wait" aria-hidden="true">' + glyph('repeat') + '</div>' +
+          '<p class="stamp-caption wait">틀린 문제를 모두 다시 맞히면 오늘의 칭찬 도장이 찍혀요!</p>';
+      }
     }
 
     var actions = [];
     function addAction(label, primary, fn) { actions.push({ label: label, primary: !!primary, fn: fn }); }
 
     if (kind === 'daily' || kind === 'alt') {
-      if (wrongThis.length) addAction('이번에 틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'today' }); });
-      addAction(kind === 'daily' ? '다른 세트 풀기' : '다른 세트 한 번 더', wrongThis.length === 0, startAlt);
-      addAction('홈으로', false, function () { go('today'); });
+      if (kind === 'daily' && !session.dailyCompleted) {
+        var dDate = session.dailyDate || session.meta.date;
+        var dFirst = typeof session.dailyFirstCorrect === 'number' ? session.dailyFirstCorrect : session.correct;
+        var dWrong = typeof session.dailyWrongCount === 'number' ? session.dailyWrongCount : wrongThis.length;
+        addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'today', dailyDate: dDate, dailyFirstCorrect: dFirst, dailyWrongCount: dWrong }); });
+        addAction('홈으로', false, function () { go('today'); });
+      } else {
+        if (wrongThis.length) addAction('이번에 틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'today' }); });
+        addAction(kind === 'daily' ? '다른 세트 풀기' : '다른 세트 한 번 더', wrongThis.length === 0, startAlt);
+        addAction('홈으로', false, function () { go('today'); });
+      }
     } else if (kind === 'hanjaquiz') {
       if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'hanja' }); });
       addAction('한자로 돌아가기', wrongThis.length === 0, function () { go('hanja'); });
@@ -2119,6 +2271,15 @@
       if (remaining > 0) addAction('남은 오답 다시 풀기 · ' + remaining + '문제', true, function () { startWrongReview('all'); });
       addAction('오답 복습으로', remaining === 0, function () { go('review'); });
       addAction('홈으로', false, function () { go('today'); });
+    } else if (kind === 'retry' && meta.dailyDate) {
+      if (wrongThis.length) {
+        var rDate = meta.dailyDate;
+        var rFirst = typeof meta.dailyFirstCorrect === 'number' ? meta.dailyFirstCorrect : correct;
+        var rWrong = typeof meta.dailyWrongCount === 'number' ? meta.dailyWrongCount : wrongThis.length;
+        addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: 'today', dailyDate: rDate, dailyFirstCorrect: rFirst, dailyWrongCount: rWrong }); });
+      }
+      if (session.dailyCompleted && wrongThis.length === 0) addAction('다른 세트 풀기', true, startAlt);
+      addAction('홈으로', wrongThis.length === 0 && !session.dailyCompleted, function () { go('today'); });
     } else if (kind === 'retry') {
       if (wrongThis.length) addAction('틀린 문제 다시 풀기 · ' + wrongThis.length + '문제', true, function () { retryItems(wrongThis, { returnTo: meta.returnTo, idx: meta.idx }); });
       else if (remaining > 0) addAction('남은 오답 다시 풀기 · ' + remaining + '문제', true, function () { startWrongReview('all'); });
@@ -2169,6 +2330,13 @@
       });
     }
     one('#dailyBtn', startDaily);
+    one('#dailyRetryBtn', function () {
+      var t = todayInfo();
+      var rec = getDaily(t.dstr);
+      if (rec && !rec.done && rec.pendingWrong && rec.pendingWrong.length) {
+        retryItems(rec.pendingWrong, { returnTo: 'today', dailyDate: t.dstr, dailyFirstCorrect: rec.firstCorrect == null ? 0 : rec.firstCorrect, dailyWrongCount: rec.wrongCount == null ? rec.pendingWrong.length : rec.wrongCount });
+      }
+    });
     one('#altBtn', startAlt);
     one('#iQuizBtn', startIdiomQuiz);
     one('#lvlQuizBtn', function () { startHanjaQuiz(hanjaLevel); });

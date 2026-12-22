@@ -40,6 +40,7 @@ body {
 h1, h2, h3 { font-family: Jua, Pretendard, sans-serif; font-weight: 400; margin: 0; letter-spacing: -0.01em; }
 button { font: inherit; color: inherit; }
 img { max-width: 100%; }
+[hidden] { display: none !important; }
 
 .app {
   max-width: 560px;
@@ -322,6 +323,36 @@ img { max-width: 100%; }
   transition: transform .12s ease-out;
 }
 .sheet-link:active { transform: scale(.97); }
+
+/* ── 퀴즈 완료 요약 배지 · 독서 기록 ──────────────────── */
+.quiz-badge {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 0 0 12px; padding: 11px 13px;
+  border-radius: 14px; background: var(--green-bg); border: 1.5px solid var(--green-line);
+  color: var(--green-deep); font-weight: 800; font-size: 14px; line-height: 1.4;
+}
+.quiz-badge-ico { flex: none; }
+.reading-log {
+  margin: 0 0 12px; padding: 12px 13px;
+  border-radius: 14px; background: #f7fbff; border: 1.5px solid var(--line);
+}
+.reading-log-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 17px; line-height: 1.35; color: var(--text); word-break: keep-all; }
+.reading-log-review { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
+.reading-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.read-label { margin-top: 6px; font-size: 14px; font-weight: 800; color: var(--text); }
+.read-sub { font-weight: 700; color: var(--quiet); font-size: 12.5px; }
+.read-input {
+  width: 100%; min-height: 48px; padding: 11px 13px;
+  border-radius: 14px; border: 1.5px solid var(--line);
+  background: #f7fbff; font: inherit; font-size: 15px; color: var(--text);
+  appearance: none; -webkit-appearance: none;
+}
+.read-input::placeholder { color: var(--faint); }
+.read-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(90, 155, 230, .25); background: #fff; }
+.read-textarea { min-height: 112px; resize: vertical; line-height: 1.55; }
+.read-hint { margin: 6px 0 2px; font-size: 13px; font-weight: 700; color: var(--amber); }
+.reading-form .btn-row { margin-top: 6px; }
+.reading-form .btn-row[hidden] { display: none !important; }
 
 .empty-note { background: #f3f8ff; border: 1.5px dashed #c7dbf5; border-radius: 16px; padding: 14px; text-align: center; color: var(--quiet); font-weight: 700; font-size: 14px; margin-bottom: 12px; }
 

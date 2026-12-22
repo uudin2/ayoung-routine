@@ -10,11 +10,14 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+  const CACHE_V = '20261222a';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
+  const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
-    hanja: { href: 'hanja/', label: '🀄 한자·사자성어 풀러 가기' },
-    history_quiz: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
-    history_ebs: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
-    history: { href: 'history/', label: '📚 스토리 한국사 1 풀러 가기' },
+    hanja: { href: 'hanja/?v=' + CACHE_V, label: '🀄 한자·사자성어 풀러 가기' },
+    history_quiz: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
+    history_ebs: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
+    history: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
   };
 
   let raw = {};
@@ -38,6 +41,8 @@
   let lastChatCount = -1;
 
   let sheetMission = null;
+  let sheetSig = '';
+  let readingDraft = { id: '', bookTitle: '', review: '' };
   const requesting = new Set();
 
   /* ───────────── 시간/날짜 (한국 시간 기준) ───────────── */
@@ -166,6 +171,49 @@
     };
   }
 
+  function quizResultOf(id) {
+    const day = state.days[todayStr];
+    const qr = day && day.quizResults && day.quizResults[id];
+    if (!qr || typeof qr !== 'object' || qr.completed !== true) return null;
+    return {
+      completed: true,
+      total: Math.max(0, Math.round(Number(qr.total) || 0)),
+      firstCorrect: Math.max(0, Math.round(Number(qr.firstCorrect) || 0)),
+      wrongCount: Math.max(0, Math.round(Number(qr.wrongCount) || 0)),
+      retryCleared: qr.retryCleared === true,
+      completedAt: Number(qr.completedAt) || 0,
+      label: String(qr.label || ''),
+    };
+  }
+
+  function readingLogOf(id) {
+    const day = state.days[todayStr];
+    const rl = day && day.readingLogs && day.readingLogs[id];
+    if (!rl || typeof rl !== 'object') return null;
+    const bookTitle = String(rl.bookTitle == null ? '' : rl.bookTitle).trim();
+    const review = String(rl.review == null ? '' : rl.review).trim();
+    if (!bookTitle && !review) return null;
+    return { bookTitle, review, submittedAt: Number(rl.submittedAt) || 0 };
+  }
+
+  function quizBadgeHtml(qr) {
+    if (!qr) return '';
+    const detail = qr.wrongCount > 0
+      ? `${qr.total}문제 중 첫 시도 ${qr.firstCorrect}개 정답 · 오답 ${qr.wrongCount}개 복습 끝`
+      : `${qr.total}문제 모두 첫 시도에 정답!`;
+    return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📝</span><span>${esc(detail)}</span></div>`;
+  }
+
+  function readingLogHtml(id) {
+    if (!READING_MISSIONS.includes(id)) return '';
+    const rl = readingLogOf(id);
+    if (!rl) return '';
+    return `<div class="reading-log">
+      <p class="reading-log-title">📖 《${esc(rl.bookTitle)}》</p>
+      ${rl.review ? `<p class="reading-log-review">${esc(rl.review)}</p>` : ''}
+    </div>`;
+  }
+
   function dayApplies(m, dow) {
     return !m.days || !m.days.length || m.days.includes(dow);
   }
@@ -291,6 +339,32 @@
     } catch (e) { /* 연결이 끊긴 동안은 조용히 넘어감 */ }
   }
 
+  function setDayField(field, value) {
+    if (!todayStr) return;
+    if (!raw.days || typeof raw.days !== 'object') raw.days = {};
+    if (!raw.days[todayStr] || typeof raw.days[todayStr] !== 'object') raw.days[todayStr] = {};
+    const cur = raw.days[todayStr][field];
+    const curStr = JSON.stringify(cur == null ? null : cur);
+    const nextStr = JSON.stringify(value == null ? null : value);
+    if (curStr === nextStr) return;
+    if (value == null) delete raw.days[todayStr][field];
+    else raw.days[todayStr][field] = value;
+    normalizeAll(raw);
+    schedRender();
+  }
+
+  // 오늘의 퀴즈 결과·독서 기록을 주기적으로 확인해 다른 탭에서 막 끝낸 경우에도 바로 반영
+  async function pollDayExtras() {
+    if (!todayStr) return;
+    try {
+      const r = await fetch(`${FB}/routine/days/${todayStr}.json`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const day = (await r.json()) || {};
+      setDayField('quizResults', day.quizResults || null);
+      setDayField('readingLogs', day.readingLogs || null);
+    } catch (e) { /* 연결이 끊긴 동안은 조용히 넘어감 */ }
+  }
+
   async function watchdog() {
     if (sseOk || fullBusy) return;
     if (Date.now() - lastSync < 2500) return;
@@ -353,7 +427,9 @@
     renderGrid();
     renderCountdown();
     renderChat(false);
-    if (sheetMission && !document.getElementById('sheet').hidden) renderSheet();
+    if (sheetMission && !document.getElementById('sheet').hidden) {
+      if (sheetSigOf(sheetMission.id) !== sheetSig) renderSheet();
+    }
   }
 
   function tickClock() {
@@ -575,8 +651,8 @@
     const m = findMission(id);
     if (!m) return;
     if (statusOf(m.id).state === 'todo') {
-      if (GO_LINKS[m.id]) {
-        // 한자·한국사처럼 풀러 가기 링크가 있는 미션은 먼저 풀 수 있게 모달을 연다
+      if (GO_LINKS[m.id] || READING_MISSIONS.includes(m.id)) {
+        // 한자·한국사처럼 풀러 가기 링크가 있는 미션과 책 읽기 기록은 먼저 모달을 연다
         openSheet(m.id);
       } else {
         // 사진 첨부 없이 누르면 바로 완료 요청(pending)
@@ -591,16 +667,23 @@
     const m = findMission(id);
     if (!m) return;
     sheetMission = m;
+    sheetSig = '';
+    if (READING_MISSIONS.includes(m.id)) {
+      const rl = readingLogOf(m.id);
+      readingDraft = { id: m.id, bookTitle: rl ? rl.bookTitle : '', review: rl ? rl.review : '' };
+    }
     const sheet = document.getElementById('sheet');
     const back = document.getElementById('sheetBackdrop');
     if (back) back.hidden = false;
     if (sheet) sheet.hidden = false;
     document.body.style.overflow = 'hidden';
     renderSheet();
+    pollDayExtras();
   }
 
   function closeSheet() {
     sheetMission = null;
+    sheetSig = '';
     const sheet = document.getElementById('sheet');
     const back = document.getElementById('sheetBackdrop');
     if (sheet) sheet.hidden = true;
@@ -608,9 +691,37 @@
     document.body.style.overflow = '';
   }
 
+  function sheetSigOf(id) {
+    return JSON.stringify([id, statusOf(id), quizResultOf(id), readingLogOf(id)]);
+  }
+
+  function bindReadingForm() {
+    const form = document.getElementById('readingForm');
+    const titleEl = document.getElementById('bookTitle');
+    const reviewEl = document.getElementById('bookReview');
+    const row = document.getElementById('readBtnRow');
+    const hint = document.getElementById('readHint');
+    if (!form || !titleEl || !reviewEl) return;
+    const sync = () => {
+      readingDraft.bookTitle = titleEl.value;
+      readingDraft.review = reviewEl.value;
+      const ok = !!(titleEl.value.trim() && reviewEl.value.trim());
+      if (row) row.hidden = !ok;
+      if (hint) hint.hidden = ok;
+    };
+    titleEl.addEventListener('input', sync);
+    reviewEl.addEventListener('input', sync);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (sheetMission) submitReading(sheetMission);
+    });
+    sync();
+  }
+
   function renderSheet() {
     const m = sheetMission;
     if (!m) return;
+    sheetSig = sheetSigOf(m.id);
     const st = statusOf(m.id);
     const img = document.getElementById('sheetImg');
     const title = document.getElementById('sheetTitle');
@@ -626,10 +737,15 @@
 
     const go = GO_LINKS[m.id];
     const goHtml = go ? `<a class="sheet-link" href="${go.href}">${go.label} <span aria-hidden="true">→</span></a>` : '';
+    const qr = quizResultOf(m.id);
+    const isQuiz = QUIZ_MISSIONS.includes(m.id);
+    const isReading = READING_MISSIONS.includes(m.id);
 
     if (st.state === 'pending') {
       body.innerHTML = `
         ${goHtml}
+        ${readingLogHtml(m.id)}
+        ${isQuiz ? quizBadgeHtml(qr) : ''}
         <p class="sheet-lead">엄마가 확인하고 있어요! 조금만 기다려 주세요 ⏳</p>
         <div class="btn-row">
           <button type="button" class="btn btn-danger-ghost" id="btnCancelReq">요청 취소하기</button>
@@ -638,21 +754,94 @@
     } else if (st.state === 'approved') {
       body.innerHTML = `
         ${goHtml}
+        ${readingLogHtml(m.id)}
+        ${isQuiz ? quizBadgeHtml(qr) : ''}
         <p class="sheet-lead approved-lead">🎉 엄마가 확인해 주셨어요! 칭찬 스탬프 +1</p>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
         </div>`;
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
-    } else if (go) {
+    } else if (isReading) {
       body.innerHTML = `
-        ${goHtml}
-        <p class="sheet-lead">먼저 다 풀고 나서 완료 요청해 주세요!</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
-        </div>`;
-      document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+        <p class="sheet-lead">오늘 읽은 책과 감상평을 써 주면 완료를 요청할 수 있어요!</p>
+        <form class="reading-form" id="readingForm" autocomplete="off" novalidate>
+          <label class="read-label" for="bookTitle">📖 무슨 책 읽었나요? <span class="read-sub">(책 제목)</span></label>
+          <input class="read-input" id="bookTitle" type="text" maxlength="80" placeholder="예: 빨간 머리 앤" aria-label="책 제목" enterkeyhint="next" value="${esc(readingDraft.bookTitle)}">
+          <label class="read-label" for="bookReview">✍️ 감상평</label>
+          <textarea class="read-input read-textarea" id="bookReview" rows="4" maxlength="600" placeholder="재미있었던 점, 기억에 남는 장면을 써 보세요!" aria-label="감상평">${esc(readingDraft.review)}</textarea>
+          <p class="read-hint" id="readHint">책 제목과 감상평을 모두 쓰면 완료 요청하기 버튼이 생겨요!</p>
+          <div class="btn-row" id="readBtnRow" hidden>
+            <button type="submit" class="btn btn-primary" id="btnReadingSubmit">완료 요청하기</button>
+          </div>
+        </form>`;
+      bindReadingForm();
+    } else if (go) {
+      if (isQuiz && !qr) {
+        body.innerHTML = `
+          ${goHtml}
+          <p class="sheet-lead">오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!</p>`;
+      } else if (isQuiz) {
+        body.innerHTML = `
+          ${goHtml}
+          ${quizBadgeHtml(qr)}
+          <p class="sheet-lead">문제를 모두 풀고 오답 복습까지 마쳤어요! 완료를 요청해 볼까요?</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
+          </div>`;
+        document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+      } else {
+        body.innerHTML = `
+          ${goHtml}
+          <p class="sheet-lead">먼저 다 풀고 나서 완료 요청해 주세요!</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
+          </div>`;
+        document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+      }
     } else {
       closeSheet();
+    }
+  }
+
+  function ensureDayNode() {
+    if (!raw.days || typeof raw.days !== 'object') raw.days = {};
+    if (!raw.days[todayStr] || typeof raw.days[todayStr] !== 'object') raw.days[todayStr] = {};
+    const day = raw.days[todayStr];
+    if (!day.statuses || typeof day.statuses !== 'object') day.statuses = {};
+    if (!day.quizResults || typeof day.quizResults !== 'object') day.quizResults = {};
+    if (!day.readingLogs || typeof day.readingLogs !== 'object') day.readingLogs = {};
+    return day;
+  }
+
+  async function submitReading(mission) {
+    if (!mission || !READING_MISSIONS.includes(mission.id)) return;
+    if (requesting.has(mission.id)) return;
+    const titleEl = document.getElementById('bookTitle');
+    const reviewEl = document.getElementById('bookReview');
+    const bookTitle = (titleEl ? titleEl.value : '').trim();
+    const review = (reviewEl ? reviewEl.value : '').trim();
+    if (!bookTitle || !review) return;
+    requesting.add(mission.id);
+    const btn = document.getElementById('btnReadingSubmit');
+    if (btn) btn.disabled = true;
+    const now = Date.now();
+    const log = { bookTitle, review, submittedAt: now };
+    const next = { state: 'pending', updatedAt: now };
+    try {
+      await fbPut(`/routine/days/${todayStr}/readingLogs/${mission.id}`, log);
+      await fbPut(`/routine/days/${todayStr}/statuses/${mission.id}`, next);
+      const day = ensureDayNode();
+      day.readingLogs[mission.id] = log;
+      day.statuses[mission.id] = next;
+      normalizeAll(raw);
+      render();
+      closeSheet();
+      showToast('책 기록을 보냈어요! 엄마 확인을 기다려요 💌');
+    } catch (err) {
+      if (btn) btn.disabled = false;
+      showToast('기록을 보내지 못했어요. 다시 시도해 주세요.', true);
+    } finally {
+      requesting.delete(mission.id);
     }
   }
 
@@ -663,10 +852,8 @@
     const next = { state: 'pending', updatedAt: now };
     try {
       await fbPut(`/routine/days/${todayStr}/statuses/${mission.id}`, next);
-      if (!raw.days || typeof raw.days !== 'object') raw.days = {};
-      if (!raw.days[todayStr] || typeof raw.days[todayStr] !== 'object') raw.days[todayStr] = {};
-      if (!raw.days[todayStr].statuses || typeof raw.days[todayStr].statuses !== 'object') raw.days[todayStr].statuses = {};
-      raw.days[todayStr].statuses[mission.id] = next;
+      const day = ensureDayNode();
+      day.statuses[mission.id] = next;
       normalizeAll(raw);
       render();
       closeSheet();
@@ -767,6 +954,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
       pollChat();
+      pollDayExtras();
       if (Date.now() - lastSync > 5000) watchdog();
       updateConn();
     });
@@ -779,9 +967,11 @@
     render();
     tickClock();
     try { await loadAll(); } catch (e) { /* 연결되면 SSE/폴링으로 채워짐 */ }
+    pollDayExtras();
     connectSSE();
     setInterval(tickClock, 500);
     setInterval(pollChat, 3000);
+    setInterval(pollDayExtras, 3000);
     setInterval(watchdog, 3000);
     setInterval(updateConn, 1000);
   }
