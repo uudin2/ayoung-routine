@@ -196,6 +196,19 @@ img { max-width: 100%; }
 .reward-sub.ready { color: #845500; font-weight: 800; }
 
 /* ── 주말 안내 ──────────────────────────────────────── */
+.penalty-banner {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9f2c2c;
+  background: #fff0f0;
+  border: 1.5px solid #f2b5b5;
+  border-radius: 14px;
+  padding: 9px 12px;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
 .weekend-note {
   text-align: center;
   font-size: 13px;
