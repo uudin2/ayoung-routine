@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222a';
+  const CACHE_V = '20261222b';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {

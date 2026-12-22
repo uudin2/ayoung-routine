@@ -2240,6 +2240,22 @@
   function removeKey(key) {
     try { localStorage.removeItem(key); } catch (e) {}
   }
+  // URL의 ?reset=N(1~12)이면 그 단원의 완료·오답 기록을 지우고 주소에서 reset 파라미터만 뺀다.
+  function consumeResetParam() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    var raw = params.get('reset');
+    if (raw == null || !/^[0-9]+$/.test(raw)) return;
+    var n = parseInt(raw, 10);
+    if (!(n >= 1 && n <= UNITS.length)) return;
+    removeKey(cKey(n));
+    removeKey(wKey(n));
+    try {
+      params.delete('reset');
+      var qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    } catch (e) {}
+  }
   function getProgress(n) {
     var c = readJSON(cKey(n), null);
     var best = 0, done = false, pending = null;
@@ -2852,6 +2868,7 @@
     });
   }
 
+  consumeResetParam();
   render();
 })();
 </script>
