@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222g';
+  const CACHE_V = '20261222h';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
@@ -43,7 +43,9 @@
 
   let sheetMission = null;
   let sheetSig = '';
-  let readingDraft = { id: '', bookTitle: '', review: '' };
+  let readingDraft = { id: '', date: '', bookTitle: '', photoData: '' };
+  let photoBusy = false;
+  let dayEtag = '';
   const requesting = new Set();
 
   /* ───────────── 시간/날짜 (한국 시간 기준) ───────────── */
@@ -168,7 +170,7 @@
     const st = day && day.statuses && day.statuses[id];
     if (!st || typeof st !== 'object') return { state: 'todo', updatedAt: 0 };
     return {
-      state: ['todo', 'pending', 'approved'].includes(st.state) ? st.state : 'todo',
+      state: ['todo', 'pending', 'approved', 'ai_reviewing', 'ai_reviewed'].includes(st.state) ? st.state : 'todo',
       updatedAt: Number(st.updatedAt) || 0,
     };
   }
@@ -188,14 +190,36 @@
     };
   }
 
+  function safePhotoData(v) {
+    const s = typeof v === 'string' ? v : '';
+    return /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+  }
+
+  function ymdLabel(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+    if (!m) return '';
+    return `${Number(m[2])}월 ${Number(m[3])}일`;
+  }
+
   function readingLogOf(id) {
     const day = state.days[todayStr];
     const rl = day && day.readingLogs && day.readingLogs[id];
     if (!rl || typeof rl !== 'object') return null;
     const bookTitle = String(rl.bookTitle == null ? '' : rl.bookTitle).trim();
     const review = String(rl.review == null ? '' : rl.review).trim();
-    if (!bookTitle && !review) return null;
-    return { bookTitle, review, submittedAt: Number(rl.submittedAt) || 0 };
+    const photoData = safePhotoData(rl.photoData);
+    const aiFeedback = String(rl.aiFeedback == null ? '' : rl.aiFeedback).trim();
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(rl.date || '')) ? String(rl.date) : '';
+    if (!bookTitle && !review && !photoData && !aiFeedback) return null;
+    return {
+      date,
+      bookTitle,
+      review,
+      photoData,
+      aiFeedback,
+      submittedAt: Number(rl.submittedAt) || 0,
+      reviewedAt: Number(rl.reviewedAt) || 0,
+    };
   }
 
   function quizBadgeHtml(qr) {
@@ -206,14 +230,25 @@
     return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📝</span><span>${esc(detail)}</span></div>`;
   }
 
+  function readingFeedbackHtml(rl) {
+    if (!rl || !rl.aiFeedback) return '';
+    return `<div class="ai-feedback">
+      <div class="ai-feedback-head">💌 봄순이의 첨삭</div>
+      <div class="ai-feedback-text">${esc(rl.aiFeedback)}</div>
+    </div>`;
+  }
+
   function readingLogHtml(id) {
     if (!READING_MISSIONS.includes(id)) return '';
     const rl = readingLogOf(id);
     if (!rl) return '';
+    const dateTxt = ymdLabel(rl.date);
     return `<div class="reading-log">
-      <p class="reading-log-title">📖 《${esc(rl.bookTitle)}》</p>
+      ${dateTxt ? `<p class="reading-log-date">📅 ${esc(dateTxt)}</p>` : ''}
+      ${rl.bookTitle ? `<p class="reading-log-title">📖 《${esc(rl.bookTitle)}》</p>` : ''}
+      ${rl.photoData ? `<div class="reading-photo-wrap"><img class="reading-photo" src="${rl.photoData}" alt="아영이가 찍은 독후감 사진"></div>` : ''}
       ${rl.review ? `<p class="reading-log-review">${esc(rl.review)}</p>` : ''}
-    </div>`;
+    </div>${readingFeedbackHtml(rl)}`;
   }
 
   function dayApplies(m, dow) {
@@ -519,11 +554,16 @@
   }
 
   // 오늘의 퀴즈 결과·독서 기록을 주기적으로 확인해 다른 탭에서 막 끝낸 경우에도 바로 반영
+  // (독후감 사진이 커질 수 있어 ETag로 변경된 때만 내려받는다)
   async function pollDayExtras() {
     if (!todayStr) return;
     try {
-      const r = await fetch(`${FB}/routine/days/${todayStr}.json`, { cache: 'no-store' });
+      const headers = { 'X-Firebase-ETag': 'true' };
+      if (dayEtag) headers['If-None-Match'] = dayEtag;
+      const r = await fetch(`${FB}/routine/days/${todayStr}.json`, { cache: 'no-store', headers });
+      if (r.status === 304) return;
       if (!r.ok) return;
+      dayEtag = r.headers.get('ETag') || dayEtag;
       const day = (await r.json()) || {};
       setDayField('quizResults', day.quizResults || null);
       setDayField('readingLogs', day.readingLogs || null);
@@ -701,6 +741,8 @@
         const s = sts[i];
         if (s.state === 'approved') return `<span class="stamp-dot ok" title="${esc(m.title)} 승인 완료"><img src="${IMG_BASE}${m.img}${IMG_VER}" alt=""></span>`;
         if (s.state === 'pending') return `<span class="stamp-dot wait" title="${esc(m.title)} 확인 중">⏳</span>`;
+        if (s.state === 'ai_reviewing') return `<span class="stamp-dot wait" title="${esc(m.title)} 봄순이 첨삭 중">📝</span>`;
+        if (s.state === 'ai_reviewed') return `<span class="stamp-dot ai-done" title="${esc(m.title)} 봄순이 첨삭 도착">💌</span>`;
         return `<span class="stamp-dot" title="${esc(m.title)} 대기 중">${i + 1}</span>`;
       }).join('');
     }
@@ -765,10 +807,23 @@
 
     grid.innerHTML = items.map(({ m, tag }, i) => {
       const st = statusOf(m.id);
-      const badge = st.state === 'approved'
-        ? '<span class="badge badge-ok">✓</span>'
-        : `<span class="badge">${i + 1}</span>`;
-      const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
+      let badge = `<span class="badge">${i + 1}</span>`;
+      let label = '대기 중';
+      let noteHtml = '';
+      if (st.state === 'approved') {
+        badge = '<span class="badge badge-ok">✓</span>';
+        label = '✓ 승인 완료!';
+      } else if (st.state === 'pending') {
+        label = '⏳ 엄마 확인 중';
+      } else if (st.state === 'ai_reviewing') {
+        badge = '<span class="badge badge-ai">📝</span>';
+        label = '📝 봄순이 첨삭 중';
+        noteHtml = '<span class="mission-note">봄순이가 독후감을 읽고 첨삭을 쓰는 중이에요! (최대 5분 정도 걸려요)</span>';
+      } else if (st.state === 'ai_reviewed') {
+        badge = '<span class="badge badge-ai-done">💌</span>';
+        label = '💌 봄순이 첨삭 도착!';
+        noteHtml = '<span class="mission-note note-done">눌러서 봄순이 첨삭을 확인해요!</span>';
+      }
       const s = sk[m.id];
       const T = penaltyThreshold();
       const level = streakLevel(s, T);
@@ -789,6 +844,7 @@
         <img class="mission-img" src="${IMG_BASE}${m.img}${IMG_VER}" alt="" loading="lazy">
         <span class="mission-title">${esc(m.title)}</span>
         <span class="status-pill">${label}</span>
+        ${noteHtml}
         ${streakHtml}
       </button>`;
     }).join('');
@@ -870,7 +926,12 @@
     sheetSig = '';
     if (READING_MISSIONS.includes(m.id)) {
       const rl = readingLogOf(m.id);
-      readingDraft = { id: m.id, bookTitle: rl ? rl.bookTitle : '', review: rl ? rl.review : '' };
+      readingDraft = {
+        id: m.id,
+        date: rl && rl.date ? rl.date : todayStr,
+        bookTitle: rl ? rl.bookTitle : '',
+        photoData: rl ? rl.photoData : '',
+      };
     }
     const sheet = document.getElementById('sheet');
     const back = document.getElementById('sheetBackdrop');
@@ -895,26 +956,105 @@
     return JSON.stringify([id, statusOf(id), quizResultOf(id), readingLogOf(id)]);
   }
 
+  function resizeReadingPhoto(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(String(file.type || ''))) {
+        reject(new Error('not_image'));
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          URL.revokeObjectURL(url);
+          const MAX = 1280;
+          let w = img.naturalWidth || img.width || 0;
+          let h = img.naturalHeight || img.height || 0;
+          if (!w || !h) { reject(new Error('empty_image')); return; }
+          const scale = Math.min(1, MAX / Math.max(w, h));
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { reject(new Error('no_canvas')); return; }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error('load_failed')); };
+      img.src = url;
+    });
+  }
+
   function bindReadingForm() {
     const form = document.getElementById('readingForm');
+    const dateEl = document.getElementById('bookDate');
     const titleEl = document.getElementById('bookTitle');
-    const reviewEl = document.getElementById('bookReview');
+    const fileEl = document.getElementById('bookPhoto');
+    const preview = document.getElementById('photoPreview');
+    const previewImg = document.getElementById('photoPreviewImg');
+    const statusEl = document.getElementById('photoStatus');
     const row = document.getElementById('readBtnRow');
     const hint = document.getElementById('readHint');
-    if (!form || !titleEl || !reviewEl) return;
+    const btnPick = document.getElementById('btnPhotoPick');
+    if (!form || !dateEl || !titleEl || !fileEl) return;
+
+    const setStatus = (msg) => {
+      if (!statusEl) return;
+      statusEl.textContent = msg || '';
+      statusEl.hidden = !msg;
+    };
+    const showPreview = () => {
+      const has = !!readingDraft.photoData;
+      if (preview) preview.hidden = !has;
+      if (previewImg) {
+        if (has) previewImg.src = readingDraft.photoData;
+        else previewImg.removeAttribute('src');
+      }
+    };
     const sync = () => {
+      readingDraft.date = dateEl.value || todayStr || '';
       readingDraft.bookTitle = titleEl.value;
-      readingDraft.review = reviewEl.value;
-      const ok = !!(titleEl.value.trim() && reviewEl.value.trim());
+      const ok = !!(dateEl.value && titleEl.value.trim() && readingDraft.photoData && !photoBusy);
       if (row) row.hidden = !ok;
       if (hint) hint.hidden = ok;
     };
+    dateEl.addEventListener('input', sync);
+    dateEl.addEventListener('change', sync);
     titleEl.addEventListener('input', sync);
-    reviewEl.addEventListener('input', sync);
+    if (btnPick) btnPick.addEventListener('click', () => fileEl.click());
+    fileEl.addEventListener('change', async () => {
+      const file = fileEl.files && fileEl.files[0];
+      if (!file) return;
+      photoBusy = true;
+      sync();
+      setStatus('사진을 준비하는 중…');
+      try {
+        const dataUrl = await resizeReadingPhoto(file);
+        if (!safePhotoData(dataUrl)) throw new Error('bad_photo');
+        readingDraft.photoData = dataUrl;
+        showPreview();
+        setStatus('');
+      } catch (err) {
+        readingDraft.photoData = '';
+        showPreview();
+        setStatus('사진을 불러오지 못했어요. 다른 사진으로 다시 해 보세요.');
+      } finally {
+        photoBusy = false;
+        fileEl.value = '';
+        sync();
+      }
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (sheetMission) submitReading(sheetMission);
     });
+    showPreview();
+    setStatus('');
     sync();
   }
 
@@ -931,8 +1071,13 @@
     if (img) img.src = IMG_BASE + m.img + IMG_VER;
     if (title) title.textContent = m.title;
     if (tag) {
-      tag.textContent = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '아직 안 했어요';
-      tag.className = 'sheet-eyebrow' + (st.state === 'pending' ? ' tag-pending' : st.state === 'approved' ? ' tag-approved' : '');
+      const tagInfo = st.state === 'approved' ? ['✓ 승인 완료!', ' tag-approved']
+        : st.state === 'pending' ? ['⏳ 엄마 확인 중', ' tag-pending']
+        : st.state === 'ai_reviewing' ? ['📝 봄순이 첨삭 중', ' tag-ai']
+        : st.state === 'ai_reviewed' ? ['💌 봄순이 첨삭 도착!', ' tag-ai-done']
+        : ['아직 안 했어요', ''];
+      tag.textContent = tagInfo[0];
+      tag.className = 'sheet-eyebrow' + tagInfo[1];
     }
 
     const go = GO_LINKS[m.id];
@@ -940,8 +1085,37 @@
     const qr = quizResultOf(m.id);
     const isQuiz = QUIZ_MISSIONS.includes(m.id);
     const isReading = READING_MISSIONS.includes(m.id);
+    const rl = isReading ? readingLogOf(m.id) : null;
 
-    if (st.state === 'pending') {
+    if (st.state === 'ai_reviewing') {
+      body.innerHTML = `
+        ${readingLogHtml(m.id)}
+        <p class="sheet-lead">봄순이가 독후감을 읽고 첨삭을 쓰는 중이에요! (최대 5분 정도 걸려요)</p>
+        <p class="sheet-sub">첨삭이 도착하면 카드에 💌 표시가 뜨고, 여기에서 바로 읽을 수 있어요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
+        </div>`;
+      document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
+    } else if (st.state === 'ai_reviewed') {
+      const hasFb = !!(rl && rl.aiFeedback);
+      body.innerHTML = hasFb
+        ? `
+        ${readingLogHtml(m.id)}
+        <p class="sheet-lead">첨삭을 다 읽었으면 엄마에게 완료를 부탁해요!</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnConfirmFeedback">첨삭 확인했어요 · 엄마에게 승인 요청하기</button>
+        </div>`
+        : `
+        ${readingLogHtml(m.id)}
+        <p class="sheet-lead">봄순이 첨삭을 불러오는 중이에요… 잠시 후 다시 열어 주세요!</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
+        </div>`;
+      const fbBtn = document.getElementById('btnConfirmFeedback');
+      if (fbBtn) fbBtn.addEventListener('click', () => confirmReadingFeedback(m));
+      const okBtn = document.getElementById('btnSheetOk');
+      if (okBtn) okBtn.addEventListener('click', closeSheet);
+    } else if (st.state === 'pending') {
       body.innerHTML = `
         ${goHtml}
         ${readingLogHtml(m.id)}
@@ -963,15 +1137,22 @@
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
     } else if (isReading) {
       body.innerHTML = `
-        <p class="sheet-lead">오늘 읽은 책과 감상평을 써 주면 완료를 요청할 수 있어요!</p>
+        <p class="sheet-lead">오늘 읽은 책의 독후감을 사진 찍어 올려 주세요! 봄순이가 읽고 첨삭을 써 줄 거예요 ✨</p>
         <form class="reading-form" id="readingForm" autocomplete="off" novalidate>
+          <label class="read-label" for="bookDate">📅 읽은 날짜</label>
+          <input class="read-input" id="bookDate" type="date" value="${esc(readingDraft.date || todayStr)}">
           <label class="read-label" for="bookTitle">📖 무슨 책 읽었나요? <span class="read-sub">(책 제목)</span></label>
           <input class="read-input" id="bookTitle" type="text" maxlength="80" placeholder="예: 빨간 머리 앤" aria-label="책 제목" enterkeyhint="next" value="${esc(readingDraft.bookTitle)}">
-          <label class="read-label" for="bookReview">✍️ 감상평</label>
-          <textarea class="read-input read-textarea" id="bookReview" rows="4" maxlength="600" placeholder="재미있었던 점, 기억에 남는 장면을 써 보세요!" aria-label="감상평">${esc(readingDraft.review)}</textarea>
-          <p class="read-hint" id="readHint">책 제목과 감상평을 모두 쓰면 완료 요청하기 버튼이 생겨요!</p>
+          <label class="read-label" for="bookPhoto">📷 독후감 사진 <span class="read-sub">(공책에 쓴 독후감을 찍어 주세요)</span></label>
+          <input class="read-file" id="bookPhoto" type="file" accept="image/*" aria-label="독후감 사진 선택">
+          <p class="read-photo-status" id="photoStatus" hidden></p>
+          <div class="read-photo-preview" id="photoPreview" hidden>
+            <img id="photoPreviewImg" alt="독후감 사진 미리보기">
+            <button type="button" class="mini-text-btn" id="btnPhotoPick">📷 사진 다시 고르기</button>
+          </div>
+          <p class="read-hint" id="readHint">날짜·책 제목·독후감 사진을 모두 넣으면 보내기 버튼이 생겨요!</p>
           <div class="btn-row" id="readBtnRow" hidden>
-            <button type="submit" class="btn btn-primary" id="btnReadingSubmit">완료 요청하기</button>
+            <button type="submit" class="btn btn-primary" id="btnReadingSubmit">봄순이에게 독후감 보내기</button>
           </div>
         </form>`;
       bindReadingForm();
@@ -1015,18 +1196,21 @@
 
   async function submitReading(mission) {
     if (!mission || !READING_MISSIONS.includes(mission.id)) return;
-    if (requesting.has(mission.id)) return;
+    if (requesting.has(mission.id) || photoBusy) return;
+    const dateEl = document.getElementById('bookDate');
     const titleEl = document.getElementById('bookTitle');
-    const reviewEl = document.getElementById('bookReview');
+    const date = (dateEl && dateEl.value) || readingDraft.date || todayStr;
     const bookTitle = (titleEl ? titleEl.value : '').trim();
-    const review = (reviewEl ? reviewEl.value : '').trim();
-    if (!bookTitle || !review) return;
+    const photoData = safePhotoData(readingDraft.photoData);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('읽은 날짜를 골라 주세요.', true); return; }
+    if (!bookTitle) { showToast('무슨 책을 읽었는지 써 주세요.', true); return; }
+    if (!photoData) { showToast('독후감 사진을 넣어 주세요.', true); return; }
     requesting.add(mission.id);
     const btn = document.getElementById('btnReadingSubmit');
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
     const now = Date.now();
-    const log = { bookTitle, review, submittedAt: now };
-    const next = { state: 'pending', updatedAt: now };
+    const log = { date, bookTitle, photoData, submittedAt: now };
+    const next = { state: 'ai_reviewing', updatedAt: now };
     try {
       await fbPut(`/routine/days/${todayStr}/readingLogs/${mission.id}`, log);
       await fbPut(`/routine/days/${todayStr}/statuses/${mission.id}`, next);
@@ -1036,10 +1220,33 @@
       normalizeAll(raw);
       render();
       closeSheet();
-      showToast('책 기록을 보냈어요! 엄마 확인을 기다려요 💌');
+      showToast('독후감을 보냈어요! 봄순이가 읽고 첨삭을 쓸 거예요 💌');
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = '봄순이에게 독후감 보내기'; }
+      showToast('독후감을 보내지 못했어요. 다시 시도해 주세요.', true);
+    } finally {
+      requesting.delete(mission.id);
+    }
+  }
+
+  async function confirmReadingFeedback(mission) {
+    if (!mission || requesting.has(mission.id)) return;
+    requesting.add(mission.id);
+    const btn = document.getElementById('btnConfirmFeedback');
+    if (btn) btn.disabled = true;
+    const now = Date.now();
+    const next = { state: 'pending', updatedAt: now };
+    try {
+      await fbPut(`/routine/days/${todayStr}/statuses/${mission.id}`, next);
+      const day = ensureDayNode();
+      day.statuses[mission.id] = next;
+      normalizeAll(raw);
+      render();
+      closeSheet();
+      showToast('엄마에게 승인 요청을 보냈어요! 💌');
     } catch (err) {
       if (btn) btn.disabled = false;
-      showToast('기록을 보내지 못했어요. 다시 시도해 주세요.', true);
+      showToast('승인 요청을 보내지 못했어요. 다시 시도해 주세요.', true);
     } finally {
       requesting.delete(mission.id);
     }

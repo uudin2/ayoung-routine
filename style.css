@@ -294,6 +294,25 @@ img { max-width: 100%; }
 .state-approved { background: #e9f7ef; border-color: var(--green-line); box-shadow: 0 5px 0 rgba(143, 211, 171, .5); }
 .state-approved .status-pill { background: #4aa774; color: #fff; }
 
+/* ── 독후감: 봄순이 첨삭 중 · 첨삭 도착 ─────────────────── */
+.state-ai_reviewing { background: #f4f8ff; border-color: #a9c6f2; box-shadow: 0 5px 0 rgba(169, 198, 242, .5); }
+.state-ai_reviewing .status-pill { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; white-space: normal; }
+.state-ai_reviewed { background: linear-gradient(180deg, #fff3f8 0%, #fff8fc 100%); border-color: #ff8fb8; box-shadow: 0 5px 0 rgba(255, 143, 184, .45); animation: aiDoneGlow 1.8s ease-in-out infinite; }
+.state-ai_reviewed .status-pill { background: #ff5c97; color: #fff; white-space: normal; }
+@keyframes aiDoneGlow {
+  0%, 100% { box-shadow: 0 5px 0 rgba(255, 143, 184, .45), 0 0 0 0 rgba(255, 92, 151, .35); }
+  50% { box-shadow: 0 5px 0 rgba(255, 143, 184, .45), 0 0 0 7px rgba(255, 92, 151, 0); }
+}
+.badge-ai { background: #dfeeff; border-color: #a9c6f2; color: #245a9b; }
+.badge-ai-done { background: #ff5c97; border-color: #f04683; color: #fff; }
+.stamp-dot.ai-done { border: 2px solid #ff8fb8; background: #fff0f6; color: #ff3d80; font-size: 18px; }
+.mission-note {
+  display: block; margin-top: 2px; padding: 0 2px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.4; color: #3c6aa8;
+  word-break: keep-all; text-wrap: balance;
+}
+.mission-note.note-done { color: #d6306f; font-weight: 800; }
+
 /* ── 연속 미완료 배지 ───────────────────────────────── */
 .mission-card.streak-warn { border-color: var(--amber-line); box-shadow: 0 5px 0 rgba(242, 209, 130, .45); }
 .mission-card.streak-danger { border-color: #e79c9c; box-shadow: 0 5px 0 rgba(231, 156, 156, .5); }
@@ -329,6 +348,8 @@ img { max-width: 100%; }
 .sheet-eyebrow { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #eef4fd; color: #3f5d88; margin-bottom: 4px; }
 .sheet-eyebrow.tag-pending { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .sheet-eyebrow.tag-approved { background: var(--green-bg); color: var(--green-deep); border: 1px solid var(--green-line); }
+.sheet-eyebrow.tag-ai { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; }
+.sheet-eyebrow.tag-ai-done { background: #ff5c97; color: #fff; border: 1px solid #f04683; }
 .sheet-head h3 { font-size: 20px; line-height: 1.25; color: var(--text); }
 .sheet-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; color: var(--quiet); font-size: 16px; cursor: pointer; }
 .sheet-close:active { transform: scale(.97); }
@@ -336,6 +357,7 @@ img { max-width: 100%; }
 .sheet-body { padding-top: 10px; }
 .sheet-lead { font-size: 15px; font-weight: 700; color: var(--text); margin: 4px 0 12px; }
 .sheet-lead.approved-lead { color: var(--green-deep); }
+.sheet-sub { font-size: 13px; font-weight: 600; color: var(--quiet); margin: -6px 0 12px; line-height: 1.5; }
 
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn {
@@ -375,8 +397,17 @@ img { max-width: 100%; }
   margin: 0 0 12px; padding: 12px 13px;
   border-radius: 14px; background: #f7fbff; border: 1.5px solid var(--line);
 }
+.reading-log-date { margin: 0 0 2px; font-size: 12.5px; font-weight: 800; color: var(--quiet); }
 .reading-log-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 17px; line-height: 1.35; color: var(--text); word-break: keep-all; }
 .reading-log-review { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
+.reading-photo-wrap { margin: 9px 0 0; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--line); background: #fff; }
+.reading-photo { display: block; width: 100%; max-height: 58vh; object-fit: contain; background: #fff; }
+.ai-feedback {
+  margin: 0 0 12px; padding: 12px 13px;
+  border-radius: 14px; background: #fff2f8; border: 1.5px solid #ffb3cf;
+}
+.ai-feedback-head { font-family: Jua, Pretendard, sans-serif; font-size: 16px; color: #d6306f; margin-bottom: 6px; }
+.ai-feedback-text { font-size: 14.5px; line-height: 1.65; color: #4a2c3c; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reading-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .read-label { margin-top: 6px; font-size: 14px; font-weight: 800; color: var(--text); }
 .read-sub { font-weight: 700; color: var(--quiet); font-size: 12.5px; }
@@ -389,6 +420,29 @@ img { max-width: 100%; }
 .read-input::placeholder { color: var(--faint); }
 .read-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(90, 155, 230, .25); background: #fff; }
 .read-textarea { min-height: 112px; resize: vertical; line-height: 1.55; }
+.read-file {
+  width: 100%; min-height: 48px; padding: 9px 11px;
+  border-radius: 14px; border: 1.5px dashed #9dc4f2;
+  background: #f7fbff; font: inherit; font-size: 13.5px; color: var(--quiet);
+}
+.read-file::file-selector-button {
+  margin-right: 10px; min-height: 34px; padding: 5px 11px;
+  border-radius: 10px; border: none; background: #5a9be6; color: #fff;
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.read-photo-status { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: var(--amber); }
+.read-photo-preview {
+  margin-top: 4px; padding: 8px; border-radius: 14px;
+  background: #f7fbff; border: 1.5px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.read-photo-preview img { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.mini-text-btn {
+  min-height: 40px; padding: 6px 13px; border-radius: 999px;
+  border: 1.5px solid #cfdff6; background: #fff; color: #2c5485;
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.mini-text-btn:active { transform: scale(.97); }
 .read-hint { margin: 6px 0 2px; font-size: 13px; font-weight: 700; color: var(--amber); }
 .reading-form .btn-row { margin-top: 6px; }
 .reading-form .btn-row[hidden] { display: none !important; }
