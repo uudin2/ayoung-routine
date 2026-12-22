@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222e';
+  const CACHE_V = '20261222f';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
@@ -25,6 +25,7 @@
     missions: { morning: [], evening: [], weekend: [] },
     days: {},
     stamps: { total: 0, goal: 100, rewardsClaimed: 0 },
+    bonuses: {},
     chat: [],
     settings: { ...DEFAULT_SETTINGS },
   };
@@ -156,6 +157,7 @@
       missions: normMissions(d.missions),
       days: d.days && typeof d.days === 'object' ? d.days : {},
       stamps: normStamps(d.stamps),
+      bonuses: d.bonuses && typeof d.bonuses === 'object' ? d.bonuses : {},
       chat: normChat(d.chat),
       settings: normSettings(d.settings),
     };
@@ -336,24 +338,34 @@
     return out;
   }
 
+  /* 2일 패널티 기준 배지 단계:
+     - danger: 어제까지 2일+ 연속 미완료(확정) → 오늘 활성·미승인이면 이미 스탬프 -1 대상
+     - warn: 어제까지 1일 확정 + 오늘 포함 2일째 → 오늘 안 하면 내일 -1
+     - displayStreak === 1 (오늘만 미완료)은 경고 없음 */
+  function streakLevel(s) {
+    if (!s || !s.activeToday || s.todayState === 'approved') return '';
+    if (Number(s.confirmedStreak) >= 2) return 'danger';
+    if (Number(s.confirmedStreak) >= 1 && Number(s.displayStreak) >= 2) return 'warn';
+    return '';
+  }
+
   function renderPenaltyWatch(streaks) {
     const el = document.getElementById('penaltyWatch');
     if (!el) return;
     const order = [...state.missions.morning, ...state.missions.evening, ...state.missions.weekend];
     const seen = new Set();
-    const two = [];
-    const three = [];
+    const warn = [];
+    const danger = [];
     for (const m of order) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
-      const s = streaks[m.id];
-      if (!s || !s.activeToday || s.todayState === 'approved') continue;
-      if (s.displayStreak >= 3) three.push(m.title);
-      else if (s.displayStreak === 2) two.push(m.title);
+      const level = streakLevel(streaks[m.id]);
+      if (level === 'danger') danger.push(m.title);
+      else if (level === 'warn') warn.push(m.title);
     }
     const lines = [];
-    if (three.length) lines.push(`🚨 3일+ 미완료 (-1): ${three.join(', ')}`);
-    if (two.length) lines.push(`지금 2일째 안 한 미션: ${two.join(', ')}`);
+    if (danger.length) lines.push(`🚨 2일+ 미완료 (-1): ${danger.join(', ')}`);
+    if (warn.length) lines.push(`⚠️ 2일째 미완료 (오늘 안 하면 -1): ${warn.join(', ')}`);
     if (!lines.length) {
       el.hidden = true;
       el.innerHTML = '';
@@ -683,6 +695,21 @@
         rsub.classList.remove('ready');
       }
     }
+
+    const bonusEl = document.getElementById('rewardBonus');
+    if (bonusEl) {
+      const has50 = !!(state.bonuses && state.bonuses.milestone_50);
+      if (has50) {
+        bonusEl.textContent = '🎁 스티커 50개 달성 보너스 +2개 지급 완료!';
+        bonusEl.classList.add('done');
+      } else {
+        const left50 = Math.max(0, 50 - total);
+        bonusEl.textContent = left50 > 0
+          ? `🎁 스티커 50개 모으면 보너스 +2개! (지금 ${total}개 · ${left50}개 남음)`
+          : '🎁 스티커 50개 달성! 보너스 +2개가 곧 추가돼요!';
+        bonusEl.classList.remove('done');
+      }
+    }
   }
 
   function renderGrid(streaks) {
@@ -707,16 +734,15 @@
         : `<span class="badge">${i + 1}</span>`;
       const label = st.state === 'approved' ? '✓ 승인 완료!' : st.state === 'pending' ? '⏳ 엄마 확인 중' : '대기 중';
       const s = sk[m.id];
+      const level = streakLevel(s);
       let streakCls = '';
       let streakHtml = '';
-      if (s && s.activeToday && s.todayState !== 'approved') {
-        if (s.displayStreak >= 3) {
-          streakCls = ' streak-3plus';
-          streakHtml = '<span class="streak-badge streak-danger">🚨 3일+ 미완료 (-1)</span>';
-        } else if (s.displayStreak === 2) {
-          streakCls = ' streak-2';
-          streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료</span>';
-        }
+      if (level === 'danger') {
+        streakCls = ' streak-danger';
+        streakHtml = '<span class="streak-badge streak-danger">🚨 2일+ 미완료 (-1)</span>';
+      } else if (level === 'warn') {
+        streakCls = ' streak-warn';
+        streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료 (오늘 안 하면 -1)</span>';
       }
       return `<button type="button" class="mission-card state-${st.state}${streakCls}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
         ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}

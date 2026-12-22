@@ -194,20 +194,24 @@ img { max-width: 100%; }
 .bar.ready .bar-fill { background: linear-gradient(90deg, #ffd06b, #f5a623); }
 .reward-sub { margin-top: 6px; font-size: 12.5px; color: var(--quiet); font-weight: 700; }
 .reward-sub.ready { color: #845500; font-weight: 800; }
+.reward-bonus { margin-top: 5px; font-size: 12.5px; color: #845500; font-weight: 800; line-height: 1.45; }
+.reward-bonus.done { color: #2f6f50; }
 
 /* ── 주말 안내 ──────────────────────────────────────── */
 .penalty-banner {
   text-align: center;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #9f2c2c;
   background: #fff0f0;
   border: 1.5px solid #f2b5b5;
   border-radius: 14px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   margin: 0 0 12px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
+.penalty-banner .penalty-rule-bonus { color: #845500; margin-top: 2px; }
+.penalty-banner b { font-weight: 800; }
 .penalty-watch {
   margin-top: 7px;
   padding-top: 7px;
@@ -291,12 +295,13 @@ img { max-width: 100%; }
 .state-approved .status-pill { background: #4aa774; color: #fff; }
 
 /* ── 연속 미완료 배지 ───────────────────────────────── */
-.mission-card.streak-2 { border-color: var(--amber-line); box-shadow: 0 5px 0 rgba(242, 209, 130, .45); }
-.mission-card.streak-3plus { border-color: #e79c9c; box-shadow: 0 5px 0 rgba(231, 156, 156, .5); }
+.mission-card.streak-warn { border-color: var(--amber-line); box-shadow: 0 5px 0 rgba(242, 209, 130, .45); }
+.mission-card.streak-danger { border-color: #e79c9c; box-shadow: 0 5px 0 rgba(231, 156, 156, .5); }
 .streak-badge {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 4px 9px; border-radius: 999px;
-  font-size: 12px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+  padding: 4px 8px; border-radius: 999px; max-width: 100%;
+  font-size: 11.5px; font-weight: 800; line-height: 1.3;
+  white-space: normal; text-wrap: balance;
 }
 .streak-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .streak-danger { background: #ffe1e1; color: var(--red); border: 1px solid #f0b3b3; }
