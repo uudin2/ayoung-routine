@@ -2241,13 +2241,14 @@
     try { localStorage.removeItem(key); } catch (e) {}
   }
   // URL의 ?reset=N(1~12)이면 그 단원의 완료·오답 기록을 지우고 주소에서 reset 파라미터만 뺀다.
+  // 초기화한 단원 번호를 돌려주고(없으면 null), 서버 기록은 startSync에서 clearedAt과 함께 지운다.
   function consumeResetParam() {
     var params;
-    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    try { params = new URLSearchParams(location.search); } catch (e) { return null; }
     var raw = params.get('reset');
-    if (raw == null || !/^[0-9]+$/.test(raw)) return;
+    if (raw == null || !/^[0-9]+$/.test(raw)) return null;
     var n = parseInt(raw, 10);
-    if (!(n >= 1 && n <= UNITS.length)) return;
+    if (!(n >= 1 && n <= UNITS.length)) return null;
     removeKey(cKey(n));
     removeKey(wKey(n));
     try {
@@ -2255,6 +2256,7 @@
       var qs = params.toString();
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
     } catch (e) {}
+    return n;
   }
   function getProgress(n) {
     var c = readJSON(cKey(n), null);
@@ -2293,6 +2295,148 @@
   function setWrong(n, arr) {
     if (!arr.length) removeKey(wKey(n));
     else writeJSON(wKey(n), arr.slice().sort(function (a, b) { return a - b; }));
+    uploadWrongs(n);
+  }
+
+  /* ---------- Firebase 동기화 (routine/historyProgress/u1..12) ---------- */
+  // 단원 n은 { c: 진행 기록(또는 null), w: 오답 배열, updatedAt: ms } 형태.
+  // ?reset=N으로 지운 단원은 c: null, w: [], clearedAt: ms, updatedAt: ms로 남겨 다른 기기에도 초기화를 전파한다.
+  var HP_URL = FB + '/routine/historyProgress';
+  var clearedAtMap = {};   // n -> clearedAt (c가 null인 기록을 올릴 때 초기화 표시를 잃지 않도록 보존)
+  var putChains = {};      // n -> Promise (같은 단원의 PUT 순서 보장)
+
+  function putUnit(n, payload) {
+    var prev = putChains[n] || Promise.resolve();
+    var next = prev.catch(function () {}).then(function () {
+      return fetch(HP_URL + '/u' + n + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+        return r.json();
+      });
+    });
+    putChains[n] = next;
+    return next;
+  }
+
+  // c가 있으면 updatedAt을 지금 시각으로 찍어 로컬 cKey(n)에도 저장하고, 서버에 올릴 값을 만든다.
+  function buildUnitPayload(n, c) {
+    var now = Date.now();
+    var w = getWrong(n);
+    if (c && typeof c === 'object') {
+      c.updatedAt = now;
+      writeJSON(cKey(n), c);
+      delete clearedAtMap[n];
+      return { c: c, w: w, updatedAt: now };
+    }
+    var payload = { c: null, w: w, updatedAt: now };
+    if (clearedAtMap[n]) payload.clearedAt = clearedAtMap[n];
+    return payload;
+  }
+
+  // 완료·오답 복습 완료·미완료(pending) 기록 저장: cKey(n)에 updatedAt을 기록하고 서버 u{n}에 PUT
+  function saveProgress(n, c) {
+    var payload = buildUnitPayload(n, c);
+    putUnit(n, payload).catch(function () {});
+    return payload;
+  }
+
+  // 오답 목록(wKey(n))이 바뀐 뒤 호출: 기존 c의 updatedAt을 갱신해 c·w를 함께 올린다.
+  function uploadWrongs(n) {
+    var c = readJSON(cKey(n), null);
+    if (!c || typeof c !== 'object') c = null;
+    putUnit(n, buildUnitPayload(n, c)).catch(function () {});
+  }
+
+  function uploadLocalNewer(n, localC) {
+    var c = null;
+    if (localC && typeof localC === 'object') {
+      c = {};
+      for (var k in localC) {
+        if (Object.prototype.hasOwnProperty.call(localC, k)) c[k] = localC[k];
+      }
+    }
+    return putUnit(n, buildUnitPayload(n, c));
+  }
+
+  // 페이지 로드 시 서버 기록과 양방향 동기화.
+  // resetGuard: 방금 이 기기에서 ?reset=N을 실행했는데 PUT이 실패한 경우 옛 서버 값으로 되살리지 않기 위한 표시.
+  function syncFromServer(resetGuard) {
+    fetch(HP_URL + '.json', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') data = {};
+        var changed = false;
+        var uploads = [];
+        UNITS.forEach(function (u) {
+          var n = u.n;
+          var s = data['u' + n];
+          if (!s || typeof s !== 'object') s = null;
+          if (resetGuard && resetGuard.n === n) {
+            if (!s || !s.clearedAt || s.clearedAt < resetGuard.ts) {
+              s = { c: null, w: [], clearedAt: resetGuard.ts, updatedAt: resetGuard.ts };
+            }
+          }
+          var localC = readJSON(cKey(n), null);
+          if (!localC || typeof localC !== 'object') localC = null;
+          var localW = readJSON(wKey(n), null);
+          var hasLocalW = Array.isArray(localW) && localW.length > 0;
+          var localTs = (localC && Number(localC.updatedAt)) || 0;
+
+          // 1) 다른 기기에서 초기화(clearedAt)한 단원
+          if (s && s.clearedAt && !s.c) {
+            var clearedAt = Number(s.clearedAt) || 0;
+            if (clearedAt) clearedAtMap[n] = clearedAt;
+            if ((localC || hasLocalW) && localTs < clearedAt) {
+              removeKey(cKey(n));
+              removeKey(wKey(n));
+              changed = true;
+            } else if (localC && localTs >= clearedAt) {
+              uploads.push(uploadLocalNewer(n, localC));
+            }
+            return;
+          }
+
+          // 2) 서버에 진행·완료 기록(c)이 있는 단원: 서버가 더 최신이면 내려받고, 로컬이 더 최신이면 올린다.
+          if (s && s.c) {
+            delete clearedAtMap[n];
+            var serverTs = Number(s.updatedAt) || 0;
+            if (!localC || serverTs > localTs) {
+              writeJSON(cKey(n), s.c);
+              if (Array.isArray(s.w) && s.w.length) writeJSON(wKey(n), s.w);
+              else removeKey(wKey(n));
+              changed = true;
+            } else if (localTs > serverTs) {
+              uploads.push(uploadLocalNewer(n, localC));
+            }
+            return;
+          }
+
+          // 3) 서버에 아직 기록이 없는 단원(예: 이 기능 전에 아영이 폰에 저장된 1·2·3단원)은 로컬 기록을 올린다.
+          if (localC) {
+            uploads.push(uploadLocalNewer(n, localC));
+          } else if (hasLocalW && !(s && Array.isArray(s.w) && s.w.length)) {
+            uploads.push(uploadLocalNewer(n, null));
+          }
+        });
+        if (changed) render();
+        uploads.forEach(function (p) { p.catch(function () {}); });
+      })
+      .catch(function () { /* 오프라인이어도 화면은 로컬 기록으로 동작 */ });
+  }
+
+  function startSync(resetN) {
+    if (!resetN) { syncFromServer(null); return; }
+    var ts = Date.now();
+    clearedAtMap[resetN] = ts;
+    putUnit(resetN, { c: null, w: [], clearedAt: ts, updatedAt: ts })
+      .then(function () { syncFromServer(null); })
+      .catch(function () { syncFromServer({ n: resetN, ts: ts }); });
   }
   function addWrong(n, qi) {
     var w = getWrong(n);
@@ -2704,14 +2848,14 @@
       var firstWrongItems = quiz.items.filter(function (it) { return it.firstWrong; });
       if (firstWrongItems.length === 0) {
         // 첫 도전에 모두 맞혔어요 → 오늘 완료!
-        writeJSON(cKey(n), { best: best, done: true });
+        saveProgress(n, { best: best, done: true });
         quiz.dailyCompleted = true;
         quiz.clearedUnits = {};
         quiz.clearedUnits[n] = { firstCorrect: quiz.correct, wrongCount: 0 };
         saveQuizResult({ total: quiz.items.length, firstCorrect: quiz.correct, wrongCount: 0, label: n + '단원 · ' + UNITS[n - 1].title });
       } else {
         // 첫 도전에 틀린 문제가 남아 있으면 개념 복습 후 다시 풀기로 모두 맞혀야 오늘 완료
-        writeJSON(cKey(n), {
+        saveProgress(n, {
           best: best,
           done: prev.done,
           pending: { firstCorrect: quiz.correct, wrongCount: firstWrongItems.length, ts: Date.now() }
@@ -2731,7 +2875,7 @@
         var reviewCount = quiz.items.filter(function (it) { return it.unit === un; }).length;
         var firstC = pend ? pend.firstCorrect : p.best;
         var wrongC = pend ? pend.wrongCount : reviewCount;
-        writeJSON(cKey(un), { best: Math.max(p.best, firstC), done: true });
+        saveProgress(un, { best: Math.max(p.best, firstC), done: true });
         cleared[un] = { firstCorrect: firstC, wrongCount: wrongC };
         saveQuizResult({
           total: UNITS[un - 1].questions.length,
@@ -2868,8 +3012,9 @@
     });
   }
 
-  consumeResetParam();
+  var resetN = consumeResetParam();
   render();
+  startSync(resetN);
 })();
 </script>
 </body>
