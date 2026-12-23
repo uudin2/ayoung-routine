@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261222h';
+  const CACHE_V = '20261223a';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
@@ -107,6 +107,15 @@
           img: sanitizeImg(m.img),
         };
         if (Array.isArray(m.days)) out.days = m.days.map(Number).filter((n) => n >= 0 && n <= 6);
+        // 기간 한정 미션(예: 12/24~12/27 영어보강 숙제하기): startDate/endDate(YYYY-MM-DD, 양끝 포함)
+        const sd = String(m.startDate == null ? '' : m.startDate).trim();
+        const ed = String(m.endDate == null ? '' : m.endDate).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(sd)) out.startDate = sd;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(ed)) out.endDate = ed;
+        if (out.startDate && out.endDate && out.startDate > out.endDate) {
+          delete out.startDate;
+          delete out.endDate;
+        }
         return out;
       });
     const m = rawM && typeof rawM === 'object' ? rawM : {};
@@ -255,6 +264,34 @@
     return !m.days || !m.days.length || m.days.includes(dow);
   }
 
+  /* 기간 한정 미션: startDate/endDate(YYYY-MM-DD, 양끝 포함)가 오늘 날짜에 들어 있을 때만 true */
+  function inDateRange(m, dateKey) {
+    const d = String(dateKey || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    if (m.startDate && d < m.startDate) return false;
+    if (m.endDate && d > m.endDate) return false;
+    return true;
+  }
+
+  /* 요일(days) + 기간(startDate/endDate) 모두 통과해야 그 날짜의 활성 미션 */
+  function missionAppliesOn(m, dateKey) {
+    if (!inDateRange(m, dateKey)) return false;
+    return dayApplies(m, utcDow(dateKey));
+  }
+
+  function rangeLabel(m) {
+    const short = (s) => {
+      const p = String(s || '').split('-').map(Number);
+      return (p.length === 3 && p[1] && p[2]) ? `${p[1]}/${p[2]}` : '';
+    };
+    const a = m.startDate ? short(m.startDate) : '';
+    const b = m.endDate ? short(m.endDate) : '';
+    if (a && b) return a === b ? a : `${a}~${b}`;
+    if (a) return `${a}~`;
+    if (b) return `~${b}`;
+    return '';
+  }
+
   function daysLabel(days) {
     const set = new Set(days || []);
     if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
@@ -263,13 +300,14 @@
   }
 
   function todayMissions() {
-    const dow = kstNow().getDay();
+    const dateKey = todayStr || dateStr(kstNow());
+    const dow = utcDow(dateKey);
     const m = state.missions;
     const weekendList = m.weekend.map((x) => (x.days && x.days.length ? x : { ...x, days: [5, 6, 0] }));
     return {
-      morning: m.morning.filter((x) => dayApplies(x, dow)),
-      evening: m.evening.filter((x) => dayApplies(x, dow)),
-      weekendToday: weekendList.filter((x) => dayApplies(x, dow)),
+      morning: m.morning.filter((x) => missionAppliesOn(x, dateKey)),
+      evening: m.evening.filter((x) => missionAppliesOn(x, dateKey)),
+      weekendToday: weekendList.filter((x) => missionAppliesOn(x, dateKey)),
       dow,
     };
   }
@@ -337,8 +375,8 @@
     ];
     for (const { m, sec } of list) {
       if (out[m.id]) continue;
-      const dayset = m.days && m.days.length ? new Set(m.days.map(Number)) : null;
-      const isActive = (ds) => !dayset || dayset.has(utcDow(ds));
+      // 요일(days)과 기간(startDate/endDate)을 모두 반영: 기간 밖 날짜는 비활성 요일처럼 세지도, 연속을 끊지도 않는다.
+      const isActive = (ds) => missionAppliesOn(m, ds);
       let confirmed = 0;
       let streakStart = '';
       let cur = addDaysStr(today, -1);
@@ -795,7 +833,15 @@
     if (!grid) return;
     const sk = streaks || computeStreaks();
     const tm = todayMissions();
-    const withTag = (m, fallbackTag) => ({ m, tag: m.days && m.days.length ? daysLabel(m.days) : (fallbackTag || '') });
+    const withTag = (m, fallbackTag) => {
+      if (m.days && m.days.length) {
+        const rl = rangeLabel(m);
+        return { m, tag: rl ? `${daysLabel(m.days)} · ${rl}` : daysLabel(m.days) };
+      }
+      const rl = rangeLabel(m);
+      if (rl) return { m, tag: rl };
+      return { m, tag: fallbackTag || '' };
+    };
     const items = activeSection === 'morning'
       ? tm.morning.map((m) => withTag(m))
       : [...tm.evening.map((m) => withTag(m)), ...tm.weekendToday.map((m) => withTag(m, '주말'))];
