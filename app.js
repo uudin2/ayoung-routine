@@ -43,8 +43,9 @@
 
   let sheetMission = null;
   let sheetSig = '';
-  let readingDraft = { id: '', date: '', bookTitle: '', photoData: '' };
+  let readingDraft = { id: '', date: '', coverPhotoData: '', photoData: '' };
   let photoBusy = false;
+  let coverPhotoBusy = false;
   let dayEtag = '';
   const requesting = new Set();
 
@@ -216,14 +217,16 @@
     if (!rl || typeof rl !== 'object') return null;
     const bookTitle = String(rl.bookTitle == null ? '' : rl.bookTitle).trim();
     const review = String(rl.review == null ? '' : rl.review).trim();
+    const coverPhotoData = safePhotoData(rl.coverPhotoData);
     const photoData = safePhotoData(rl.photoData);
     const aiFeedback = String(rl.aiFeedback == null ? '' : rl.aiFeedback).trim();
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(rl.date || '')) ? String(rl.date) : '';
-    if (!bookTitle && !review && !photoData && !aiFeedback) return null;
+    if (!bookTitle && !review && !coverPhotoData && !photoData && !aiFeedback) return null;
     return {
       date,
       bookTitle,
       review,
+      coverPhotoData,
       photoData,
       aiFeedback,
       submittedAt: Number(rl.submittedAt) || 0,
@@ -255,7 +258,8 @@
     return `<div class="reading-log">
       ${dateTxt ? `<p class="reading-log-date">📅 ${esc(dateTxt)}</p>` : ''}
       ${rl.bookTitle ? `<p class="reading-log-title">📖 《${esc(rl.bookTitle)}》</p>` : ''}
-      ${rl.photoData ? `<div class="reading-photo-wrap"><img class="reading-photo" src="${rl.photoData}" alt="아영이가 찍은 독후감 사진"></div>` : ''}
+      ${rl.coverPhotoData ? `<div class="reading-photo-wrap"><p class="reading-photo-cap">📕 책 표지</p><img class="reading-photo" src="${rl.coverPhotoData}" alt="아영이가 찍은 책 표지 사진"></div>` : ''}
+      ${rl.photoData ? `<div class="reading-photo-wrap">${rl.coverPhotoData ? '<p class="reading-photo-cap">📝 독후감</p>' : ''}<img class="reading-photo" src="${rl.photoData}" alt="아영이가 찍은 독후감 사진"></div>` : ''}
       ${rl.review ? `<p class="reading-log-review">${esc(rl.review)}</p>` : ''}
     </div>${readingFeedbackHtml(rl)}`;
   }
@@ -975,7 +979,7 @@
       readingDraft = {
         id: m.id,
         date: rl && rl.date ? rl.date : todayStr,
-        bookTitle: rl ? rl.bookTitle : '',
+        coverPhotoData: rl ? rl.coverPhotoData : '',
         photoData: rl ? rl.photoData : '',
       };
     }
@@ -1039,7 +1043,11 @@
   function bindReadingForm() {
     const form = document.getElementById('readingForm');
     const dateEl = document.getElementById('bookDate');
-    const titleEl = document.getElementById('bookTitle');
+    const coverFileEl = document.getElementById('bookCoverPhoto');
+    const coverPreview = document.getElementById('coverPhotoPreview');
+    const coverPreviewImg = document.getElementById('coverPhotoPreviewImg');
+    const coverStatusEl = document.getElementById('coverPhotoStatus');
+    const btnCoverPick = document.getElementById('btnCoverPhotoPick');
     const fileEl = document.getElementById('bookPhoto');
     const preview = document.getElementById('photoPreview');
     const previewImg = document.getElementById('photoPreviewImg');
@@ -1047,12 +1055,25 @@
     const row = document.getElementById('readBtnRow');
     const hint = document.getElementById('readHint');
     const btnPick = document.getElementById('btnPhotoPick');
-    if (!form || !dateEl || !titleEl || !fileEl) return;
+    if (!form || !dateEl || !coverFileEl || !fileEl) return;
 
+    const setCoverStatus = (msg) => {
+      if (!coverStatusEl) return;
+      coverStatusEl.textContent = msg || '';
+      coverStatusEl.hidden = !msg;
+    };
     const setStatus = (msg) => {
       if (!statusEl) return;
       statusEl.textContent = msg || '';
       statusEl.hidden = !msg;
+    };
+    const showCoverPreview = () => {
+      const has = !!readingDraft.coverPhotoData;
+      if (coverPreview) coverPreview.hidden = !has;
+      if (coverPreviewImg) {
+        if (has) coverPreviewImg.src = readingDraft.coverPhotoData;
+        else coverPreviewImg.removeAttribute('src');
+      }
     };
     const showPreview = () => {
       const has = !!readingDraft.photoData;
@@ -1064,14 +1085,35 @@
     };
     const sync = () => {
       readingDraft.date = dateEl.value || todayStr || '';
-      readingDraft.bookTitle = titleEl.value;
-      const ok = !!(dateEl.value && titleEl.value.trim() && readingDraft.photoData && !photoBusy);
+      const ok = !!(dateEl.value && readingDraft.coverPhotoData && readingDraft.photoData && !photoBusy && !coverPhotoBusy);
       if (row) row.hidden = !ok;
       if (hint) hint.hidden = ok;
     };
     dateEl.addEventListener('input', sync);
     dateEl.addEventListener('change', sync);
-    titleEl.addEventListener('input', sync);
+    if (btnCoverPick) btnCoverPick.addEventListener('click', () => coverFileEl.click());
+    coverFileEl.addEventListener('change', async () => {
+      const file = coverFileEl.files && coverFileEl.files[0];
+      if (!file) return;
+      coverPhotoBusy = true;
+      sync();
+      setCoverStatus('표지 사진을 준비하는 중…');
+      try {
+        const dataUrl = await resizeReadingPhoto(file);
+        if (!safePhotoData(dataUrl)) throw new Error('bad_photo');
+        readingDraft.coverPhotoData = dataUrl;
+        showCoverPreview();
+        setCoverStatus('');
+      } catch (err) {
+        readingDraft.coverPhotoData = '';
+        showCoverPreview();
+        setCoverStatus('사진을 불러오지 못했어요. 다른 사진으로 다시 해 보세요.');
+      } finally {
+        coverPhotoBusy = false;
+        coverFileEl.value = '';
+        sync();
+      }
+    });
     if (btnPick) btnPick.addEventListener('click', () => fileEl.click());
     fileEl.addEventListener('change', async () => {
       const file = fileEl.files && fileEl.files[0];
@@ -1099,7 +1141,9 @@
       e.preventDefault();
       if (sheetMission) submitReading(sheetMission);
     });
+    showCoverPreview();
     showPreview();
+    setCoverStatus('');
     setStatus('');
     sync();
   }
@@ -1183,20 +1227,25 @@
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
     } else if (isReading) {
       body.innerHTML = `
-        <p class="sheet-lead">오늘 읽은 책의 독후감을 사진 찍어 올려 주세요! 봄순이가 읽고 첨삭을 써 줄 거예요 ✨</p>
+        <p class="sheet-lead">오늘 읽은 책 표지와 독후감을 사진 찍어 올려 주세요! 봄순이가 읽고 첨삭을 써 줄 거예요 ✨</p>
         <form class="reading-form" id="readingForm" autocomplete="off" novalidate>
           <label class="read-label" for="bookDate">📅 읽은 날짜</label>
           <input class="read-input" id="bookDate" type="date" value="${esc(readingDraft.date || todayStr)}">
-          <label class="read-label" for="bookTitle">📖 무슨 책 읽었나요? <span class="read-sub">(책 제목)</span></label>
-          <input class="read-input" id="bookTitle" type="text" maxlength="80" placeholder="예: 빨간 머리 앤" aria-label="책 제목" enterkeyhint="next" value="${esc(readingDraft.bookTitle)}">
+          <label class="read-label" for="bookCoverPhoto">📕 책 표지 사진 <span class="read-sub">(읽은 책의 앞표지를 찍어 주세요)</span></label>
+          <input class="read-file" id="bookCoverPhoto" type="file" accept="image/*" aria-label="책 표지 사진 선택">
+          <p class="read-photo-status" id="coverPhotoStatus" hidden></p>
+          <div class="read-photo-preview" id="coverPhotoPreview" hidden>
+            <img id="coverPhotoPreviewImg" alt="책 표지 사진 미리보기">
+            <button type="button" class="mini-text-btn" id="btnCoverPhotoPick">📷 표지 다시 고르기</button>
+          </div>
           <label class="read-label" for="bookPhoto">📷 독후감 사진 <span class="read-sub">(공책에 쓴 독후감을 찍어 주세요)</span></label>
           <input class="read-file" id="bookPhoto" type="file" accept="image/*" aria-label="독후감 사진 선택">
           <p class="read-photo-status" id="photoStatus" hidden></p>
           <div class="read-photo-preview" id="photoPreview" hidden>
             <img id="photoPreviewImg" alt="독후감 사진 미리보기">
-            <button type="button" class="mini-text-btn" id="btnPhotoPick">📷 사진 다시 고르기</button>
+            <button type="button" class="mini-text-btn" id="btnPhotoPick">📷 독후감 다시 고르기</button>
           </div>
-          <p class="read-hint" id="readHint">날짜·책 제목·독후감 사진을 모두 넣으면 보내기 버튼이 생겨요!</p>
+          <p class="read-hint" id="readHint">날짜·책 표지 사진·독후감 사진을 모두 넣으면 보내기 버튼이 생겨요!</p>
           <div class="btn-row" id="readBtnRow" hidden>
             <button type="submit" class="btn btn-primary" id="btnReadingSubmit">봄순이에게 독후감 보내기</button>
           </div>
@@ -1242,20 +1291,19 @@
 
   async function submitReading(mission) {
     if (!mission || !READING_MISSIONS.includes(mission.id)) return;
-    if (requesting.has(mission.id) || photoBusy) return;
+    if (requesting.has(mission.id) || photoBusy || coverPhotoBusy) return;
     const dateEl = document.getElementById('bookDate');
-    const titleEl = document.getElementById('bookTitle');
     const date = (dateEl && dateEl.value) || readingDraft.date || todayStr;
-    const bookTitle = (titleEl ? titleEl.value : '').trim();
+    const coverPhotoData = safePhotoData(readingDraft.coverPhotoData);
     const photoData = safePhotoData(readingDraft.photoData);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('읽은 날짜를 골라 주세요.', true); return; }
-    if (!bookTitle) { showToast('무슨 책을 읽었는지 써 주세요.', true); return; }
+    if (!coverPhotoData) { showToast('책 표지 사진을 넣어 주세요.', true); return; }
     if (!photoData) { showToast('독후감 사진을 넣어 주세요.', true); return; }
     requesting.add(mission.id);
     const btn = document.getElementById('btnReadingSubmit');
     if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
     const now = Date.now();
-    const log = { date, bookTitle, photoData, submittedAt: now };
+    const log = { date, coverPhotoData, photoData, submittedAt: now };
     const next = { state: 'ai_reviewing', updatedAt: now };
     try {
       await fbPut(`/routine/days/${todayStr}/readingLogs/${mission.id}`, log);

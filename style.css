@@ -401,6 +401,7 @@ img { max-width: 100%; }
 .reading-log-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 17px; line-height: 1.35; color: var(--text); word-break: keep-all; }
 .reading-log-review { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
 .reading-photo-wrap { margin: 9px 0 0; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--line); background: #fff; }
+.reading-photo-cap { margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 800; color: var(--muted); background: #f8fbff; border-bottom: 1px solid var(--line); }
 .reading-photo { display: block; width: 100%; max-height: 58vh; object-fit: contain; background: #fff; }
 .ai-feedback {
   margin: 0 0 12px; padding: 12px 13px;
