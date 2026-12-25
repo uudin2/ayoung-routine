@@ -277,10 +277,35 @@
     return true;
   }
 
+  const KR_HOLIDAYS = new Set([
+    '2026-12-25',
+    '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09',
+    '2027-03-01', '2027-05-01', '2027-05-03', '2027-05-05', '2027-05-13',
+    '2027-06-06', '2027-07-17', '2027-07-19', '2027-08-15', '2027-08-16',
+    '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-04',
+    '2027-10-09', '2027-10-11', '2027-12-25', '2027-12-27',
+  ]);
+
+  function nextDateKey(dateKey) {
+    const p = String(dateKey || '').split('-').map(Number);
+    if (p.length !== 3 || !p[1] || !p[2]) return '';
+    const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function isSchoolDay(dateKey) {
+    if (!dateKey) return false;
+    const dow = utcDow(dateKey);
+    if (dow === 0 || dow === 6) return false;
+    return !KR_HOLIDAYS.has(dateKey);
+  }
+
   /* 요일(days) + 기간(startDate/endDate) 모두 통과해야 그 날짜의 활성 미션 */
   function missionAppliesOn(m, dateKey) {
     if (!inDateRange(m, dateKey)) return false;
-    return dayApplies(m, utcDow(dateKey));
+    if (!dayApplies(m, utcDow(dateKey))) return false;
+    if (m.id === 'desk' && !isSchoolDay(nextDateKey(dateKey))) return false;
+    return true;
   }
 
   function rangeLabel(m) {
@@ -298,6 +323,7 @@
 
   function daysLabel(days) {
     const set = new Set(days || []);
+    if (set.size === 5 && [0, 1, 2, 3, 4].every((d) => set.has(d))) return '학교 전날';
     if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
     return Array.from(set).map((d) => WEEKDAY[d]).join('·');
