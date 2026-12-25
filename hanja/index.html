@@ -1180,7 +1180,70 @@
     var old = LEGACY_IDX[c];
     return typeof old === 'number' && readRaw(PREFIX.legacySeenH + old) === '1';
   }
-  function setMemH(i, on) { writeRaw(PREFIX.memH + HANJA[i].c, on ? '1' : '0'); }
+  function setMemH(i, on) {
+    writeRaw(PREFIX.memH + HANJA[i].c, on ? '1' : '0');
+    var m = {};
+    m[HANJA[i].c] = !!on;
+    patchHanjaProgress('memH', m);
+  }
+  function patchHanjaProgress(sub, payload) {
+    try {
+      fetch(FB + '/routine/hanjaProgress/' + sub + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function syncHanjaFromServer() {
+    try {
+      fetch(FB + '/routine/hanjaProgress.json', { cache: 'no-store' })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (hp) {
+          var changed = false;
+          var upMem = {}, upSeen = {}, upStamps = {};
+          var hpMem = (hp && hp.memH) || {};
+          var hpSeen = (hp && hp.seenI) || {};
+          var hpStamps = (hp && hp.stamps) || {};
+          for (var i = 0; i < HANJA.length; i++) {
+            var ch = HANJA[i].c;
+            var loc = getMemH(i);
+            if (typeof hpMem[ch] === 'boolean') {
+              var sv = hpMem[ch] ? '1' : '0';
+              if (readRaw(PREFIX.memH + ch) !== sv) { writeRaw(PREFIX.memH + ch, sv); changed = true; }
+            } else if (loc) {
+              upMem[ch] = true;
+            }
+          }
+          for (var j = 0; j < IDIOMS.length; j++) {
+            var lseen = getSeenI(j);
+            if (hpSeen[String(j)]) {
+              if (!lseen) { writeRaw(seenKeyI(j), '1'); changed = true; }
+            } else if (lseen) {
+              upSeen[String(j)] = true;
+            }
+          }
+          Object.keys(hpStamps).forEach(function (dstr) {
+            if (hpStamps[dstr] && readRaw(PREFIX.stamp + dstr) !== '1') {
+              writeRaw(PREFIX.stamp + dstr, '1');
+              changed = true;
+            }
+          });
+          for (var k = 0; k < localStorage.length; k++) {
+            var key = localStorage.key(k);
+            if (key && key.indexOf(PREFIX.stamp) === 0 && localStorage.getItem(key) === '1') {
+              var ds = key.slice(PREFIX.stamp.length);
+              if (!hpStamps[ds]) upStamps[ds] = true;
+            }
+          }
+          if (Object.keys(upMem).length) patchHanjaProgress('memH', upMem);
+          if (Object.keys(upSeen).length) patchHanjaProgress('seenI', upSeen);
+          if (Object.keys(upStamps).length) patchHanjaProgress('stamps', upStamps);
+          if (changed && screen.name !== 'quiz') render();
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
   function countMemH(lvl) {
     var n = 0;
     for (var i = 0; i < HANJA.length; i++) {
@@ -1192,7 +1255,12 @@
   /* 사자성어: 기존 저장 키(ay_hj_seen_i<번호>) 그대로 */
   function seenKeyI(i) { return PREFIX.seenI + i; }
   function getSeenI(i) { return readRaw(seenKeyI(i)) === '1'; }
-  function markSeenI(i) { writeRaw(seenKeyI(i), '1'); }
+  function markSeenI(i) {
+    writeRaw(seenKeyI(i), '1');
+    var s = {};
+    s[String(i)] = true;
+    patchHanjaProgress('seenI', s);
+  }
   function countSeenI() {
     var n = 0;
     for (var i = 0; i < IDIOMS.length; i++) if (getSeenI(i)) n++;
@@ -2399,6 +2467,7 @@
   }
 
   render();
+  syncHanjaFromServer();
 })();
 </script>
 </body>
