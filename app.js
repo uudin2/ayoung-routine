@@ -305,6 +305,7 @@
     if (!inDateRange(m, dateKey)) return false;
     if (!dayApplies(m, utcDow(dateKey))) return false;
     if (m.id === 'desk' && !isSchoolDay(nextDateKey(dateKey))) return false;
+    if (m.id === 'lotion' && !isSchoolDay(dateKey)) return false;
     return true;
   }
 
@@ -324,6 +325,7 @@
   function daysLabel(days) {
     const set = new Set(days || []);
     if (set.size === 5 && [0, 1, 2, 3, 4].every((d) => set.has(d))) return '학교 전날';
+    if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return '학교 가는 날';
     if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
     return Array.from(set).map((d) => WEEKDAY[d]).join('·');
