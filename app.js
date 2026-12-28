@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228e';
+  const CACHE_V = '20261228f';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep'];
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
@@ -221,6 +221,11 @@
       count: Math.max(0, Math.round(Number(qr.count) || 0)),
       lectures: normLectureNums(qr.lectures),
       totalWatched: Math.max(0, Math.round(Number(qr.totalWatched) || 0)),
+      mode: String(qr.mode || ''),
+      unit: (qr.unit === undefined || qr.unit === null) ? -1 : Math.round(Number(qr.unit) || 0),
+      unitTitle: String(qr.unitTitle || ''),
+      firstTryCorrect: Math.max(0, Math.round(Number(qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect) || 0)),
+      reviewCompleted: qr.reviewCompleted === true,
     };
   }
 
@@ -274,6 +279,13 @@
     }
     if (id === 'history_ebs') {
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📺</span><span>${esc(historyEbsBadgeText(qr))}</span></div>`;
+    }
+    if (id === 'history_quiz' && (qr.mode === 'review' || qr.unit === 0)) {
+      const firstTry = Math.min(qr.total, qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect);
+      const reviewTxt = qr.wrongCount > 0
+        ? `배운 단원 랜덤 복습 완료 · 첫 시도 ${firstTry}/${qr.total} · 오답 ${qr.wrongCount}개 복습 끝`
+        : `배운 단원 랜덤 복습 완료 · 첫 시도 ${firstTry}/${qr.total}`;
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">🎲</span><span>${esc(reviewTxt)}</span></div>`;
     }
     const detail = qr.wrongCount > 0
       ? `${qr.total}문제 중 첫 시도 ${qr.firstCorrect}개 정답 · 오답 ${qr.wrongCount}개 복습 끝`
@@ -829,8 +841,7 @@
     const tm = todayMissions();
     const extraToday = [...tm.evening.filter((m) => m.days && m.days.length), ...tm.weekendToday];
     const hasExtra = extraToday.length > 0;
-    const extraLabel = extraToday.some((m) => m.title.includes('한국사')) ? '＋한국사' : '＋오늘 미션';
-    ce.innerHTML = hasExtra ? `🌙 저녁 <span class="chip-extra">${extraLabel}</span>` : '🌙 저녁';
+    ce.innerHTML = '🌙 오후';
     const note = document.getElementById('weekendNote');
     if (note) {
       note.hidden = !hasExtra;
