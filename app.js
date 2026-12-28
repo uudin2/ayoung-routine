@@ -10,8 +10,18 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228b';
-  const QUIZ_MISSIONS = ['hanja', 'history_quiz'];
+  const CACHE_V = '20261228c';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'english_prep'];
+  const QUIZ_SHEET_DEFAULT = {
+    locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
+    ready: '문제를 모두 풀고 오답 복습까지 마쳤어요! 완료를 요청해 볼까요?',
+  };
+  const QUIZ_SHEET_TEXT = {
+    english_prep: {
+      locked: '먼저 영어회화 예습을 끝까지 완료해 주세요! ‘영어회화 예습하러 가기’에서 표현 따라 읽기와 문장 퀴즈를 모두 끝내고 ‘오늘 예습 완료!’를 누르면 ‘완료 요청하기’ 버튼이 열려요.',
+      ready: '영어회화 예습을 끝까지 마쳤어요! 완료를 요청해 볼까요?',
+    },
+  };
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
     hanja: { href: 'hanja/?v=' + CACHE_V, label: '🀄 한자·사자성어 풀러 가기' },
@@ -235,8 +245,12 @@
     };
   }
 
-  function quizBadgeHtml(qr) {
+  function quizBadgeHtml(qr, id) {
     if (!qr) return '';
+    if (id === 'english_prep') {
+      const prepDetail = qr.label ? `영어회화 예습 완료 · ${qr.label}` : '영어회화 예습 완료!';
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">💬</span><span>${esc(prepDetail)}</span></div>`;
+    }
     const detail = qr.wrongCount > 0
       ? `${qr.total}문제 중 첫 시도 ${qr.firstCorrect}개 정답 · 오답 ${qr.wrongCount}개 복습 끝`
       : `${qr.total}문제 모두 첫 시도에 정답!`;
@@ -1249,7 +1263,7 @@
       body.innerHTML = `
         ${goHtml}
         ${readingLogHtml(m.id)}
-        ${isQuiz ? quizBadgeHtml(qr) : ''}
+        ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead">엄마가 확인하고 있어요! 조금만 기다려 주세요 ⏳</p>
         <div class="btn-row">
           <button type="button" class="btn btn-danger-ghost" id="btnCancelReq">요청 취소하기</button>
@@ -1259,7 +1273,7 @@
       body.innerHTML = `
         ${goHtml}
         ${readingLogHtml(m.id)}
-        ${isQuiz ? quizBadgeHtml(qr) : ''}
+        ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead checked-lead">✓ 엄마가 오늘은 확인만 하고 넘어갔어요. 스티커는 쌓이지 않아요.</p>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
@@ -1269,7 +1283,7 @@
       body.innerHTML = `
         ${goHtml}
         ${readingLogHtml(m.id)}
-        ${isQuiz ? quizBadgeHtml(qr) : ''}
+        ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead approved-lead">🎉 엄마가 확인해 주셨어요! 칭찬 스탬프 +1</p>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
@@ -1302,15 +1316,16 @@
         </form>`;
       bindReadingForm();
     } else if (go) {
+      const quizText = QUIZ_SHEET_TEXT[m.id] || QUIZ_SHEET_DEFAULT;
       if (isQuiz && !qr) {
         body.innerHTML = `
           ${goHtml}
-          <p class="sheet-lead">오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!</p>`;
+          <p class="sheet-lead">${esc(quizText.locked)}</p>`;
       } else if (isQuiz) {
         body.innerHTML = `
           ${goHtml}
-          ${quizBadgeHtml(qr)}
-          <p class="sheet-lead">문제를 모두 풀고 오답 복습까지 마쳤어요! 완료를 요청해 볼까요?</p>
+          ${quizBadgeHtml(qr, m.id)}
+          <p class="sheet-lead">${esc(quizText.ready)}</p>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
           </div>`;

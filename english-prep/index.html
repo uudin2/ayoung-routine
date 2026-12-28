@@ -1195,6 +1195,41 @@
   }
   function $(id) { return document.getElementById(id); }
 
+  /* ---------- 루틴 앱 연동: 오늘 예습 완료를 Firebase에 저장 (한자·한국사와 같은 형식) ---------- */
+  const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  const PREP_RESULT_URL = FB + '/routine/days/' + TODAY_LESSON.date + '/quizResults/english_prep.json';
+  function savePrepResult() {
+    const total = TODAY_LESSON.expressions.length + TODAY_LESSON.quiz.length;
+    const payload = {
+      completed: true,
+      total: total,
+      firstCorrect: total,
+      wrongCount: 0,
+      retryCleared: true,
+      completedAt: Date.now(),
+      label: '표현 ' + TODAY_LESSON.expressions.length + '개 · 문장 퀴즈 ' + TODAY_LESSON.quiz.length + '개'
+    };
+    try {
+      fetch(PREP_RESULT_URL, { cache: 'no-store' })
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((cur) => {
+          if (cur && cur.completed === true) return null; // 이미 오늘 완료 기록이 있으면 그대로 유지
+          return fetch(PREP_RESULT_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        })
+        .catch(() => { /* 저장에 실패해도 학습 화면은 그대로 동작 */ });
+    } catch (e) {}
+  }
+  function clearPrepResult() {
+    try {
+      fetch(PREP_RESULT_URL, { method: 'DELETE' })
+        .catch(() => { /* 무시 */ });
+    } catch (e) {}
+  }
+
   /* ---------- 상태 ---------- */
   const state = { expr: new Set(), reps: new Map(), quiz: new Set(), done: false };
   const exprCards = {};
@@ -1587,6 +1622,7 @@
       if (wasDone && state.done) {
         state.done = false;
         sDel(keyDone);
+        clearPrepResult();
         toast('따라 읽기가 풀려서 ‘오늘 예습 완료’도 풀렸어요. 다시 3번 채우면 체크돼요!');
       }
     }
@@ -1834,6 +1870,7 @@
     if (state.done) {
       state.done = false;
       sDel(keyDone);
+      clearPrepResult();
       updateAll();
       toast('완료 체크를 풀었어요. 준비되면 다시 눌러요!');
       return;
@@ -1852,6 +1889,7 @@
     }
     state.done = true;
     sSet(keyDone, '1');
+    savePrepResult();
     updateAll();
     celebrate(btn, 36);
     toast('오늘 예습 완료! 밤 9시 통화 준비 끝 🎉');
@@ -1883,6 +1921,7 @@
     $('speechWarn').hidden = allHaveAudio || speech.supported;
 
     loadState();
+    if (state.done) savePrepResult(); // 이미 완료한 날이면 서버 기록이 비어 있을 때 다시 올려요
 
     TODAY_LESSON.expressions.forEach(buildExprCard);
     TODAY_LESSON.quiz.forEach(buildQuizCard);
