@@ -10,8 +10,8 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261229a';
-  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun'];
+  const CACHE_V = '20261229b';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
     english_prep_am: 'english_prep',
@@ -31,8 +31,14 @@
       locked: 'EBS 강의 목차에서 오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요! ‘📺 EBS 강의 목차 보러 가기’에서 오늘 본 강의를 2개 이상 체크하면 ‘완료 요청하기’ 버튼이 열려요.',
       ready: '오늘 본 EBS 한국사 강의를 2강 이상 체크했어요! 완료를 요청해 볼까요?',
     },
+    korean_reading_vac: {
+      locked: '국어 독해 문제집 목차에서 오늘 푼 회차 1개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요! ‘📖 국어 독해 문제집 목차 보러 가기’에서 오늘 푼 회차를 1개 이상 체크하면 ‘완료 요청하기’ 버튼이 열려요.',
+      ready: '오늘 푼 국어 독해 회차를 체크했어요! 완료를 요청해 볼까요?',
+    },
   };
   const READING_MISSIONS = ['reading', 'reading_am'];
+  // 주 1회 미션: 월~일 한 주 동안 활성 요일 중 한 번만 완료해도 그 주는 미완료·패널티 없음
+  const WEEKLY_ONCE_MISSIONS = ['library'];
   const GO_LINKS = {
     hanja: { href: 'hanja/?v=' + CACHE_V, label: '🀄 한자·사자성어 풀러 가기' },
     history_quiz: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
@@ -42,6 +48,7 @@
     english_prep_am: { href: 'english-prep/?v=' + CACHE_V, label: '💬 영어회화 예습하러 가기' },
     history_ebs_vac: { href: 'ebs-history/?v=' + CACHE_V, label: '📺 EBS 강의 목차 보러 가기' },
     history_quiz_sun: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
+    korean_reading_vac: { href: 'korean-reading/?v=' + CACHE_V, label: '📖 국어 독해 문제집 목차 보러 가기' },
   };
 
   let raw = {};
@@ -221,6 +228,12 @@
     return [...new Set(nums)].sort((a, b) => a - b);
   }
 
+  function normRoundNums(v) {
+    const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+    const nums = arr.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n >= 1 && n <= 40);
+    return [...new Set(nums)].sort((a, b) => a - b);
+  }
+
   function quizResultOf(id) {
     const day = state.days[todayStr];
     const qr = day && day.quizResults && day.quizResults[quizKeyOf(id)];
@@ -241,6 +254,9 @@
       unitTitle: String(qr.unitTitle || ''),
       firstTryCorrect: Math.max(0, Math.round(Number(qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect) || 0)),
       reviewCompleted: qr.reviewCompleted === true,
+      rounds: normRoundNums(qr.rounds),
+      roundTitles: Array.isArray(qr.roundTitles) ? qr.roundTitles.map((s) => String(s)).slice(0, 40) : [],
+      totalDone: Math.max(0, Math.round(Number(qr.totalDone) || 0)),
     };
   }
 
@@ -297,6 +313,16 @@
     return `오늘 EBS 한국사 ${count}강 시청 완료${bits.length ? ` (${bits.join(' · ')})` : ''}`;
   }
 
+  function koreanReadingBadgeText(qr) {
+    const nums = qr.rounds || [];
+    const titles = qr.roundTitles || [];
+    const label = nums.map((n, i) => `${String(n).padStart(2, '0')}회${titles[i] ? ` 《${titles[i]}》` : ''}`).join(', ');
+    const bits = [];
+    bits.push(label ? `오늘 국어 독해 ${label} 완료` : `오늘 국어 독해 ${qr.count || 0}회 완료`);
+    if (qr.totalDone > 0) bits.push(`누적 ${qr.totalDone}/40회`);
+    return bits.join(' · ');
+  }
+
   function quizBadgeHtml(qr, id) {
     if (id === 'history_quiz_sun') {
       const hs = historySunStatus();
@@ -313,6 +339,9 @@
     }
     if (qid === 'history_ebs') {
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📺</span><span>${esc(historyEbsBadgeText(qr))}</span></div>`;
+    }
+    if (qid === 'korean_reading_vac') {
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📖</span><span>${esc(koreanReadingBadgeText(qr))}</span></div>`;
     }
     if (qid === 'history_quiz' && (qr.mode === 'review' || qr.unit === 0)) {
       const firstTry = Math.min(qr.total, qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect);
@@ -410,9 +439,10 @@
   function daysLabel(days, m) {
     const set = new Set(days || []);
     if (m && m.schoolEveOnly) return '학원 전날';
+    if (m && m.id === 'library') return '화·목 (주 1회)';
     if (set.size === 7) return '매일';
     if (set.size === 5 && [0, 1, 2, 3, 4].every((d) => set.has(d))) return '학교 전날';
-    if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return '학교 가는 날';
+    if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return (m && m.id === 'lotion') ? '학교 가는 날' : '월~금';
     if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
     if (set.size === 6 && [1, 2, 3, 4, 5, 6].every((d) => set.has(d))) return '월~토';
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
@@ -568,6 +598,57 @@
       if (out[m.id]) continue;
       // 요일(days)과 기간(startDate/endDate)을 모두 반영: 기간 밖 날짜는 비활성 요일처럼 세지도, 연속을 끊지도 않는다.
       const isActive = (ds) => missionAppliesOn(m, ds);
+      const activeToday = isActive(today);
+      const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
+      const penaltyAfterDays = (m.id === 'history_quiz_sun' || Number(m.penaltyAfterDays) === 1) ? 1 : 0;
+
+      /* 주 1회 미션(library): 월~일 한 주 기준으로 화·목 중 한 번이라도 완료하면 그 주는 목표 달성.
+         한 번도 안 했으면 화·목 미완료가 쌓여, 목요일이 지난 뒤(금요일부터) 그 주 실패로 본다. */
+      if (WEEKLY_ONCE_MISSIONS.includes(m.id)) {
+        const dow = utcDow(today);
+        const weekStart = addDaysStr(today, -((dow + 6) % 7)); // 이번 주 월요일
+        const weekEnd = addDaysStr(weekStart, 6);              // 이번 주 일요일
+        const activeDays = [];
+        for (let i = 0; i < 7; i++) {
+          const ds = addDaysStr(weekStart, i);
+          if (isActive(ds)) activeDays.push(ds);
+        }
+        const doneDays = activeDays.filter((ds) => isDoneState(missionStateOn(ds, m.id)));
+        const weekGoalMet = doneDays.length > 0;
+        const missedPast = activeDays.filter((ds) => ds < today && !isDoneState(missionStateOn(ds, m.id)));
+        let confirmed = 0;
+        let display = 0;
+        let streakStart = '';
+        const weekFailed = !weekGoalMet && activeDays.length > 0 && activeDays[activeDays.length - 1] < today;
+        if (!weekGoalMet) {
+          confirmed = missedPast.length;
+          if (activeToday && !isDoneState(todayState)) {
+            display = confirmed + 1;
+            streakStart = missedPast.length ? missedPast[0] : today;
+          } else if (missedPast.length) {
+            streakStart = missedPast[0];
+          }
+        }
+        out[m.id] = {
+          missionId: m.id,
+          title: m.title,
+          section: sec,
+          activeToday,
+          todayState,
+          confirmedStreak: confirmed,
+          displayStreak: display,
+          streakStart,
+          penaltyAfterDays,
+          weeklyOnce: true,
+          weekStart,
+          weekEnd,
+          weekGoalMet,
+          weekDoneDate: doneDays.length ? doneDays[0] : '',
+          weekFailed,
+        };
+        continue;
+      }
+
       let confirmed = 0;
       let streakStart = '';
       let cur = addDaysStr(today, -1);
@@ -579,9 +660,6 @@
         }
         cur = addDaysStr(cur, -1);
       }
-      const activeToday = isActive(today);
-      const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
-      const penaltyAfterDays = (m.id === 'history_quiz_sun' || Number(m.penaltyAfterDays) === 1) ? 1 : 0;
       let display = 0;
       if (activeToday && !isDoneState(todayState)) {
         display = confirmed + 1;
@@ -628,6 +706,11 @@
 
   function streakLevel(s, threshold) {
     if (!s) return '';
+    if (s.weeklyOnce) {
+      // 주 1회 미션: 이번 주에 한 번이라도 했으면 경고 없음, 화·목 둘 다 지나도록 안 했으면 -1 대상
+      if (s.weekGoalMet) return '';
+      if (s.weekFailed) return 'danger';
+    }
     const T = effectivePenaltyDays(s, threshold);
     if (T <= 1) {
       // 하루만 미완료여도 바로 -1 (예: history_quiz_sun — 일요일을 넘기면 월요일에 바로 차감)
@@ -665,9 +748,10 @@
       const sk = streaks[m.id];
       const mt = effectivePenaltyDays(sk, T);
       const level = streakLevel(sk, T);
-      if (level === 'danger') add(danger, mt, m.title);
-      else if (level === 'warn') add(warn, mt, m.title);
-      else if (level === 'early') add(early, mt, m.title);
+      const title = (sk && sk.weeklyOnce && level === 'danger') ? m.title + ' (이번 주 1회 미완료)' : m.title;
+      if (level === 'danger') add(danger, mt, title);
+      else if (level === 'warn') add(warn, mt, title);
+      else if (level === 'early') add(early, mt, title);
     }
     const lines = [];
     for (const [t, titles] of danger) lines.push(`🚨 ${t === 1 ? '1일 미완료' : `${t}일+ 미완료`} (-1): ${titles.join(', ')}`);
@@ -1099,6 +1183,13 @@
         noteHtml = '<span class="mission-note note-done">눌러서 봄순이 첨삭을 확인해요!</span>';
       }
       const s = sk[m.id];
+      const weekDoneToday = !!(s && s.weeklyOnce && s.weekGoalMet && st.state === 'todo');
+      if (weekDoneToday) {
+        badge = '<span class="badge badge-ok">🎉</span>';
+        label = '이번 주 1회 완료!';
+        const wd = s.weekDoneDate ? (WEEKDAY[utcDow(s.weekDoneDate)] + '요일에 다녀왔어요') : '이번 주에 다녀왔어요';
+        noteHtml = `<span class="mission-note note-done">${esc(wd)} · 이번 주는 더 안 가도 돼요!</span>`;
+      }
       const T = effectivePenaltyDays(s, penaltyThreshold());
       const level = streakLevel(s, T);
       let streakCls = '';
@@ -1115,7 +1206,7 @@
         streakCls = ' streak-warn';
         streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료</span>';
       }
-      return `<button type="button" class="mission-card state-${st.state}${streakCls}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
+      return `<button type="button" class="mission-card state-${st.state}${streakCls}${weekDoneToday ? ' week-done' : ''}" data-id="${esc(m.id)}" aria-label="${esc(m.title)} ${label}">
         ${badge}${tag ? `<span class="wk-tag">${esc(tag)}</span>` : ''}
         <img class="mission-img" src="${IMG_BASE}${m.img}${IMG_VER}" alt="" loading="lazy">
         <span class="mission-title">${esc(m.title)}</span>
@@ -1179,12 +1270,21 @@
   }
 
   /* ───────────── 미션 누르기 / 상태 모달 ───────────── */
+  function weeklyGoalMetStreak(id) {
+    if (!WEEKLY_ONCE_MISSIONS.includes(id)) return null;
+    const s = computeStreaks()[id];
+    return s && s.weeklyOnce && s.weekGoalMet ? s : null;
+  }
+
   function handleMissionTap(id) {
     const m = findMission(id);
     if (!m) return;
     if (statusOf(m.id).state === 'todo') {
       if (GO_LINKS[m.id] || READING_MISSIONS.includes(m.id)) {
         // 한자·한국사처럼 풀러 가기 링크가 있는 미션과 책 읽기 기록은 먼저 모달을 연다
+        openSheet(m.id);
+      } else if (weeklyGoalMetStreak(m.id)) {
+        // 주 1회 미션을 이번 주에 이미 완료했으면 오늘은 완료 요청 대신 안내 모달을 연다
         openSheet(m.id);
       } else {
         // 사진 첨부 없이 누르면 바로 완료 요청(pending)
@@ -1462,6 +1562,20 @@
           <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
         </div>`;
       document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
+    } else if (weeklyGoalMetStreak(m.id)) {
+      const ws = weeklyGoalMetStreak(m.id);
+      const doneTxt = ws.weekDoneDate ? `${ymdLabel(ws.weekDoneDate)} ${WEEKDAY[utcDow(ws.weekDoneDate)]}요일` : '이번 주';
+      body.innerHTML = `
+        <div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📚</span><span>${esc(`이번 주 도서관 1회 완료! (${doneTxt} 다녀옴)`)}</span></div>
+        <p class="sheet-lead">이번 주 도서관은 이미 다녀왔어요! 오늘은 안 가도 패널티가 없어요 🎉</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnDoneRequest">오늘도 다녀왔어요 · 완료 요청하기</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
+        </div>`;
+      document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+      document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
     } else if (isReading) {
       body.innerHTML = `
         <p class="sheet-lead">오늘 읽은 책 표지와 독후감을 사진 찍어 올려 주세요! 봄순이가 읽고 첨삭을 써 줄 거예요 ✨</p>
@@ -1523,6 +1637,8 @@
       } else if (isQuiz) {
         const doneBtnLabel = qid === 'history_ebs'
           ? `오늘 ${qr.count || (qr.lectures ? qr.lectures.length : 0)}강 시청 완료! · 완료 요청하기`
+          : qid === 'korean_reading_vac'
+          ? `오늘 ${qr.count || (qr.rounds ? qr.rounds.length : 0)}회 풀었어요! · 완료 요청하기`
           : '다 풀었어요 · 완료 요청하기';
         body.innerHTML = `
           ${goHtml}

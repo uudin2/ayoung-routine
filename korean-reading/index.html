@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>아영이 국어 독해 문제집</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* =====================================================================
+     아영이 국어 독해 문제집 — 목차 체크 페이지
+     마더텅 《뿌리깊은 초등국어 독해력 기본편 5단계》 · 8주 × 5회 = 총 40회
+     - 루틴·EBS 목차와 어울리는 파스텔 핑크·크림 카드 UI
+     - 회차를 누르면 체크/해제되고 Firebase koreanReadingProgress에 저장
+     - 오늘 1회 이상 체크하면 days/{오늘}/quizResults/korean_reading_vac 완료 기록
+     ===================================================================== */
+  :root {
+    --ground: #FFF3F7;
+    --card: #FFFFFF;
+    --ink: #46283A;
+    --quiet: #6E4B5E;
+    --line: #FFD6E6;
+    --line-strong: #F3A9C6;
+    --pink: #C22964;
+    --pink-text: #A11F54;
+    --pink-soft: #FFE4EE;
+    --pink-mist: #FFF7FA;
+    --pink-shadow: rgba(194, 41, 100, .28);
+    --cream: #FFF4DC;
+    --cream-line: #F1DFC2;
+    --cream-text: #6E4E20;
+    --note-bg: #FDF0F6;
+    --ok: #1F6B4A;
+    --ok-bg: #E4F6EC;
+    --ok-line: #9AD6B8;
+    --bar-bg: #FFE1ED;
+    --badge-bg: #FFF0B8;
+    --badge-text: #7A4A00;
+    --badge-line: #F2D477;
+    --toast-bg: #46283A;
+    --toast-text: #FFFFFF;
+    --focus: #C22964;
+    --shadow: 0 8px 22px rgba(194, 74, 122, .10);
+    --card-done: linear-gradient(180deg, #FFF0F7 0%, #FFFFFF 72%);
+    --hero-a: #FFFFFF;
+    --hero-b: #FFF3F8;
+    --hero-c: #FFF5E1;
+    --hero-glow: #FFDCEC;
+    --hero-dot: #FFD3E4;
+    --check-line: #D9A8BE;
+    --m-bg: #FFE1EE;
+    --m-fur: #FFFFFF;
+    --m-line: #F2A8C6;
+    --m-inner: #FFC4DC;
+    --m-eye: #5B3448;
+    --m-bow: #FF8FB8;
+    --m-bow-dark: #F06A9C;
+    --m-star: #FFD37A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #231620;
+      --card: #32222D;
+      --ink: #FCEDF4;
+      --quiet: #D9B6C7;
+      --line: #5B3A4D;
+      --line-strong: #A95E82;
+      --pink: #C22964;
+      --pink-text: #FF9EC2;
+      --pink-soft: #4C2B3D;
+      --pink-mist: #2A1C25;
+      --pink-shadow: rgba(0, 0, 0, .40);
+      --cream: #3F3024;
+      --cream-line: #6E5636;
+      --cream-text: #FFE7BD;
+      --note-bg: #3A2733;
+      --ok: #8ADBB4;
+      --ok-bg: #233A30;
+      --ok-line: #3F6E57;
+      --bar-bg: #4C2B3D;
+      --badge-bg: #4F3F1B;
+      --badge-text: #FFE7A3;
+      --badge-line: #876B2E;
+      --toast-bg: #FCEDF4;
+      --toast-text: #46283A;
+      --focus: #FF9EC2;
+      --shadow: 0 8px 22px rgba(0, 0, 0, .35);
+      --card-done: linear-gradient(180deg, #3D2736 0%, #32222D 72%);
+      --hero-a: #3A2633;
+      --hero-b: #34222E;
+      --hero-c: #3A2C22;
+      --hero-glow: #4A2C40;
+      --hero-dot: #5D3A4D;
+      --check-line: #7C4E65;
+      --m-bg: #4A2B3E;
+      --m-fur: #FFF7FB;
+      --m-line: #F2A8C6;
+      --m-inner: #FFC4DC;
+      --m-eye: #5B3448;
+      --m-bow: #FF8FB8;
+      --m-bow-dark: #F06A9C;
+      --m-star: #FFD37A;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--ground);
+    background-image:
+      radial-gradient(circle at 10% -4%, #FFE0EE 0, transparent 40%),
+      radial-gradient(circle at 92% 4%, #FFF0C9 0, transparent 36%),
+      radial-gradient(circle at 50% 100%, #FFE6F1 0, transparent 45%);
+    background-attachment: fixed;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        radial-gradient(circle at 10% -4%, #3B2233 0, transparent 42%),
+        radial-gradient(circle at 92% 4%, #3A2D22 0, transparent 36%),
+        radial-gradient(circle at 50% 100%, #34202E 0, transparent 45%);
+    }
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .nowrap { white-space: nowrap; }
+
+  .wrap {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 4px 14px calc(46px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 700px) {
+    .wrap { padding: 10px 24px calc(56px + env(safe-area-inset-bottom)); }
+  }
+
+  /* ---------- 뒤로 가기 ---------- */
+  .back-home {
+    display: flex; align-items: center; gap: 6px;
+    max-width: 940px; width: 100%; margin: 0 auto; padding: 12px 14px 0;
+    min-height: 44px;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+    text-decoration: none;
+  }
+  .back-home:active { opacity: .65; }
+  @media (min-width: 700px) {
+    .back-home { padding: 18px 24px 0; }
+  }
+
+  /* ---------- 상단 히어로 ---------- */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pills mascot"
+      "main  main";
+    column-gap: 10px;
+    overflow: hidden;
+    padding: 16px 16px 16px;
+    border-radius: 28px;
+    border: 2px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--hero-glow) 0%, transparent 58%),
+      linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(var(--hero-dot) 1.5px, transparent 1.7px);
+    background-size: 20px 20px;
+    opacity: .5;
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .hero-pills {
+    grid-area: pills;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--pink-text);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hero-side {
+    grid-area: mascot;
+    width: 78px;
+    margin: -10px -6px -8px 0;
+    align-self: start;
+  }
+  .hero-side svg { display: block; width: 100%; height: auto; }
+  .hero-main { grid-area: main; min-width: 0; }
+  .hero-title {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(25px, 6.4vw, 34px);
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 7px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .progress { margin-top: 14px; }
+  .progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .progress-text { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .progress-pct { font-size: 13.5px; font-weight: 800; color: var(--pink-text); }
+  .bar {
+    margin-top: 7px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bar-bg);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF8FB8, #C22964);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform .28s ease-out;
+  }
+  @media (min-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 136px;
+      grid-template-areas:
+        "pills mascot"
+        "main  mascot";
+      align-items: center;
+      column-gap: 22px;
+      padding: 24px 28px 22px;
+    }
+    .hero-side { width: 136px; margin: 0 -6px 0 0; align-self: center; }
+  }
+
+  /* ---------- 오늘의 1회 체크 배너 ---------- */
+  .today-card {
+    margin-top: 16px;
+    padding: 14px 15px 14px;
+    border-radius: 22px;
+    border: 2px solid var(--line-strong);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+  .today-card.is-ready {
+    border-color: #7BC49D;
+    background: linear-gradient(180deg, var(--ok-bg) 0%, var(--card) 90%);
+  }
+  .today-top { display: flex; align-items: flex-start; gap: 11px; }
+  .today-emoji {
+    flex: none;
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .today-card.is-ready .today-emoji { background: var(--ok-bg); }
+  .today-text { min-width: 0; flex: 1 1 auto; }
+  .today-count {
+    margin: 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(18px, 4.8vw, 22px);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .today-card.is-ready .today-count { color: var(--ok); }
+  .today-msg {
+    margin: 4px 0 0;
+    font-size: 13.8px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .today-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .today-dots .dot {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2px dashed var(--check-line);
+    background: var(--card);
+    color: var(--pink-text);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .today-dots .dot.on {
+    border-style: solid;
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+  }
+  .today-card.is-ready .today-dots .dot.on { border-color: #2E8A5D; background: #2E8A5D; }
+  .today-dots .dot.extra {
+    width: auto;
+    padding: 0 10px;
+    border-radius: 999px;
+    border-style: solid;
+    border-color: var(--line-strong);
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    font-size: 12.5px;
+  }
+  .today-dots .goal {
+    margin-left: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .today-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 16px var(--pink-shadow);
+    transition: transform .12s ease, opacity .15s ease;
+  }
+  .today-cta:active { transform: scale(.98); opacity: .9; }
+  @media (prefers-color-scheme: dark) {
+    .today-card.is-ready { border-color: #4E8F70; }
+    .today-cta { color: #fff; }
+  }
+
+  /* ---------- 주차 · 회차 목록 ---------- */
+  .week { margin-top: 26px; }
+  .week-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 2px 10px;
+  }
+  .week-num {
+    flex: none;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--pink);
+    color: #fff;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .week-head h2 {
+    margin: 0;
+    min-width: 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(20px, 5vw, 24px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .week-range {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .week-count {
+    margin-left: auto;
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--pink-mist);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .week-card {
+    min-width: 0;
+    padding: 13px 13px 12px;
+    border-radius: 22px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .week-card.is-done {
+    border-color: var(--line-strong);
+    background: var(--card-done);
+  }
+  .week-card.is-done .week-count {
+    border-color: var(--line-strong);
+    background: var(--pink-soft);
+    color: var(--pink-text);
+  }
+  .round-list { display: flex; flex-direction: column; gap: 8px; }
+  .round {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 11px 8px 10px;
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    background: var(--pink-mist);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform .12s ease, background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .round:active { transform: scale(.985); }
+  .round-check {
+    flex: none;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2.5px solid var(--line-strong);
+    background: var(--card);
+    color: transparent;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .round-no {
+    flex: none;
+    min-width: 40px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--pink-text);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .round-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .round-tag {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    border: 1px solid var(--badge-line);
+    color: var(--badge-text);
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .round-tag.date {
+    background: var(--pink-soft);
+    border-color: var(--line);
+    color: var(--pink-text);
+  }
+  .round.done {
+    border-color: var(--pink);
+    background: var(--pink-soft);
+    box-shadow: 0 4px 12px var(--pink-shadow);
+  }
+  .round.done .round-check {
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+    animation: stampPop .3s cubic-bezier(.2, 1.5, .4, 1);
+  }
+  .round.done .round-no {
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+  }
+  .round.done .round-title { color: var(--ink); }
+  .round.done.today { border-color: #2E8A5D; }
+  .round.done.today .round-check,
+  .round.done.today .round-no { border-color: #2E8A5D; background: #2E8A5D; }
+
+  /* ---------- 부록 ---------- */
+  .appendix {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--cream-line);
+    background: var(--cream);
+    color: var(--cream-text);
+    font-size: 12.8px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .appendix-tag {
+    flex: none;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--cream-line);
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .appendix-text { min-width: 0; }
+
+  .foot {
+    margin: 28px 8px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.6;
+  }
+
+  /* ---------- 로딩 · 토스트 ---------- */
+  .loading-note {
+    margin: 24px 0 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 70;
+    max-width: calc(100vw - 32px);
+    padding: 12px 18px;
+    border-radius: 22px;
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity .2s ease, transform .2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { background: #8E2A3A; color: #fff; }
+
+  @keyframes stampPop {
+    0% { transform: scale(.72); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="back-home" href="../?v=20261229b"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-pills">
+      <span class="pill" id="datePill">오늘</span>
+      <span class="pill">마더텅 · 총 40회</span>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <!-- 책을 읽는 리본 단 고양이 마스코트 -->
+      <svg viewBox="0 0 140 140" focusable="false">
+        <circle cx="70" cy="74" r="62" fill="var(--m-bg)"/>
+        <path d="M42 52 L40 30 L58 42 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M98 52 L100 30 L82 42 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M44 42 L43 33 L52 39 Z" fill="var(--m-inner)"/>
+        <path d="M96 42 L97 33 L88 39 Z" fill="var(--m-inner)"/>
+        <circle cx="70" cy="72" r="38" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4"/>
+        <ellipse cx="56" cy="66" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <ellipse cx="84" cy="66" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <circle cx="57.7" cy="64" r="1.7" fill="#fff"/>
+        <circle cx="85.7" cy="64" r="1.7" fill="#fff"/>
+        <path d="M66 75 q4 3.4 8 0" fill="none" stroke="var(--m-eye)" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="45" cy="75" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <ellipse cx="95" cy="75" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <g transform="translate(104 46) rotate(18)">
+          <path d="M0 0 L-15 -8 Q-20 0 -15 8 Z" fill="var(--m-bow)"/>
+          <path d="M0 0 L15 -8 Q20 0 15 8 Z" fill="var(--m-bow)"/>
+          <circle cx="0" cy="0" r="4.6" fill="var(--m-bow-dark)"/>
+        </g>
+        <g>
+          <path d="M34 92 Q52 86 70 94 Q88 86 106 92 L106 118 Q88 112 70 120 Q52 112 34 118 Z" fill="var(--mc-cover, #FFB3CF)" stroke="var(--m-line)" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M36 95 Q52 90 70 97 L70 117 Q52 110 36 116 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M104 95 Q88 90 70 97 L70 117 Q88 110 104 116 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M43 101 Q53 98 63 102 M43 107 Q53 104 63 108 M77 102 Q87 98 97 101 M77 108 Q87 104 97 107" fill="none" stroke="var(--m-inner)" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <path d="M22 74 l2.4 5.8 5.8 2.4 -5.8 2.4 -2.4 5.8 -2.4 -5.8 -5.8 -2.4 5.8 -2.4z" fill="var(--m-star)"/>
+        <path d="M118 68 l1.8 4.3 4.3 1.8 -4.3 1.8 -1.8 4.3 -1.8 -4.3 -4.3 -1.8 4.3 -1.8z" fill="var(--m-star)" opacity=".9"/>
+      </svg>
+    </div>
+    <div class="hero-main">
+      <h1 class="hero-title">뿌리깊은 초등국어 독해력 5단계</h1>
+      <p class="hero-sub">마더텅 《뿌리깊은 초등국어 독해력 기본편 5단계》 · 8주 · 총 40회. 오늘 푼 회차를 눌러서 체크해요!</p>
+      <div class="progress">
+        <div class="progress-head">
+          <span class="progress-text" id="progressText">불러오는 중…</span>
+          <span class="progress-pct" id="progressPct"></span>
+        </div>
+        <div class="bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" aria-label="국어 독해 문제집 전체 회차 진행률">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="today-card" id="todayCard" aria-live="polite" aria-label="오늘의 회차 체크 현황">
+    <div class="today-top">
+      <span class="today-emoji" aria-hidden="true">📖</span>
+      <div class="today-text">
+        <p class="today-count" id="todayCount">오늘 0/1회 체크</p>
+        <p class="today-msg" id="todayMsg">오늘 푼 회차 1개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요!</p>
+      </div>
+    </div>
+    <div class="today-dots" id="todayDots" aria-hidden="true"></div>
+    <a class="today-cta" id="todayCta" href="../?v=20261229b" hidden>루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+  </section>
+
+  <main id="weekList" aria-label="뿌리깊은 초등국어 독해력 5단계 목차">
+    <p class="loading-note" id="loadingNote">국어 독해 문제집 목차를 불러오는 중…</p>
+  </main>
+
+  <footer class="foot">오늘 푼 회차 1개를 체크하고, 루틴에서 승인 요청까지 챙겨요 🎀</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     마더텅 《뿌리깊은 초등국어 독해력 기본편 5단계》 — 1주 5회 × 8주 = 총 40회
+     주차마다 5회차 + 부록(어휘·관용표현·배경지식 등) 한 줄.
+     ===================================================================== */
+  const WEEKS = [
+    {
+      no: 1, range: '01~05회',
+      appendix: { kind: '독해 어휘력 한자', text: '펼 발, 평평할 평' },
+      rounds: [
+        { no: 1, title: '시치미를 떼다' },
+        { no: 2, title: '일기예보와 기상청' },
+        { no: 3, title: '일기예보' },
+        { no: 4, title: '검은 새끼 고양이를 얻다' },
+        { no: 5, title: '두 개의 탈무드' }
+      ]
+    },
+    {
+      no: 2, range: '06~10회',
+      appendix: { kind: '관용표현', text: '손을 빌리다' },
+      rounds: [
+        { no: 6, title: '한글날' },
+        { no: 7, title: '존 로스' },
+        { no: 8, title: '중세 미술과 르네상스 미술' },
+        { no: 9, title: '세렌디프의 세 왕자' },
+        { no: 10, title: '허생전' }
+      ]
+    },
+    {
+      no: 3, range: '11~15회',
+      appendix: { kind: '배경지식', text: '<걸리버 여행기> 줄거리' },
+      rounds: [
+        { no: 11, title: '기와집의 구조' },
+        { no: 12, title: '헬렌 켈러와 영화 <블랙>' },
+        { no: 13, title: '화폐의 변화' },
+        { no: 14, title: '걸리버 여행기 ①' },
+        { no: 15, title: '걸리버 여행기 ②' }
+      ]
+    },
+    {
+      no: 4, range: '16~20회',
+      appendix: { kind: '바른 국어 사용법', text: 'ㄹ걸 / ㄹ껄' },
+      rounds: [
+        { no: 16, title: '가격은 어떻게 정해질까요?' },
+        { no: 17, title: '꿀벌' },
+        { no: 18, title: '경제학교 안내문' },
+        { no: 19, title: '원이 아버지께, 버들가지 골라 꺾어' },
+        { no: 20, title: '마지막 잎새' }
+      ]
+    },
+    {
+      no: 5, range: '21~25회',
+      appendix: { kind: '관용표현', text: '간담이 서늘하다' },
+      rounds: [
+        { no: 21, title: '은행이 하는 일' },
+        { no: 22, title: '발레' },
+        { no: 23, title: '인제뉴어티' },
+        { no: 24, title: '경기 아리랑, 천만리 머나먼 길에' },
+        { no: 25, title: '원숭이 꽃신' }
+      ]
+    },
+    {
+      no: 6, range: '26~30회',
+      appendix: { kind: '바른 국어 사용법', text: '만듬 / 만듦' },
+      rounds: [
+        { no: 26, title: '자원의 희소성' },
+        { no: 27, title: '기행 대화문' },
+        { no: 28, title: '온도에 따른 기체 용해도 비교' },
+        { no: 29, title: '난중일기' },
+        { no: 30, title: '사랑손님과 어머니' }
+      ]
+    },
+    {
+      no: 7, range: '31~35회',
+      appendix: { kind: '배경지식', text: '도산 안창호' },
+      rounds: [
+        { no: 31, title: '갯벌' },
+        { no: 32, title: '신사임당의 그림' },
+        { no: 33, title: '음정의 두 가지 이름' },
+        { no: 34, title: '조개껍데기' },
+        { no: 35, title: '사랑하는 젊은이들에게' }
+      ]
+    },
+    {
+      no: 8, range: '36~40회',
+      appendix: { kind: '독해 어휘력 한자', text: '근본 본, 중요할 요' },
+      rounds: [
+        { no: 36, title: '사마천의 사기' },
+        { no: 37, title: '관포지교' },
+        { no: 38, title: '독도' },
+        { no: 39, title: '훈민가' },
+        { no: 40, title: '주몽신화' }
+      ]
+    }
+  ];
+
+  const ROUNDS = [];
+  WEEKS.forEach((w) => {
+    w.rounds.forEach((r) => { r.week = w.no; ROUNDS.push(r); });
+  });
+  const TOTAL = ROUNDS.length; // 40
+  const GOAL_PER_DAY = 1;
+  const MISSION_ID = 'korean_reading_vac';
+  const WEEKDAY = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+  function titleOf(no) {
+    const r = ROUNDS.find((x) => x.no === no);
+    return r ? r.title : '';
+  }
+
+  /* ---------- Firebase (루틴 앱과 같은 RTDB) ---------- */
+  const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  const PROGRESS_URL = FB + '/routine/koreanReadingProgress.json';
+  const ROUNDS_BASE = FB + '/routine/koreanReadingProgress/rounds';
+  const KST_OFFSET_MIN = 9 * 60;
+
+  let todayKey = '';
+  let doneMap = {};       // { r1: { done:true, date:'YYYY-MM-DD', updatedAt:ms }, ... }
+  let quizResult = null;  // 오늘 quizResults/korean_reading_vac (완료된 것만)
+  let loaded = false;
+  let pendingOps = 0;     // 아직 저장 중인 체크/해제 수
+  let opChain = Promise.resolve();
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function kstNow() {
+    const d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + KST_OFFSET_MIN) * 60000);
+  }
+  function kstTodayKey() {
+    const d = kstNow();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayLabel() {
+    const d = kstNow();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY[d.getDay()];
+  }
+  function shortDate(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : '';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function $(id) { return document.getElementById(id); }
+  function quizUrl() {
+    return FB + '/routine/days/' + todayKey + '/quizResults/' + MISSION_ID + '.json';
+  }
+
+  /* ---------- 상태 계산 ---------- */
+  function keyOf(no) { return 'r' + no; }
+
+  function parseProgress(raw) {
+    const out = {};
+    const r = raw && typeof raw === 'object' && raw.rounds && typeof raw.rounds === 'object' ? raw.rounds : {};
+    Object.keys(r).forEach((k) => {
+      let no = 0;
+      const m = /^r(\d{1,2})$/.exec(k);
+      if (m) no = Number(m[1]);
+      else if (/^\d{1,2}$/.test(k)) no = Number(k);
+      if (!no || no < 1 || no > TOTAL) return;
+      const v = r[k];
+      if (!v || typeof v !== 'object') return;
+      if (v.done !== true && v.done !== 1) return;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '')) ? String(v.date) : '';
+      out[keyOf(no)] = { done: true, date: date, updatedAt: Number(v.updatedAt) || 0 };
+    });
+    return out;
+  }
+
+  /* 키 순서를 r1..r40으로 고정해 객체 비교를 안정적으로 */
+  function stableRounds(map) {
+    const out = {};
+    for (let no = 1; no <= TOTAL; no++) {
+      const k = keyOf(no);
+      if (map && map[k]) out[k] = { done: true, date: map[k].date || '', updatedAt: Number(map[k].updatedAt) || 0 };
+    }
+    return out;
+  }
+
+  function totalDone() {
+    let n = 0;
+    for (let no = 1; no <= TOTAL; no++) if (doneMap[keyOf(no)]) n++;
+    return n;
+  }
+  function todayRounds() {
+    const list = [];
+    for (let no = 1; no <= TOTAL; no++) {
+      const w = doneMap[keyOf(no)];
+      if (w && w.done === true && w.date === todayKey) list.push(no);
+    }
+    return list;
+  }
+  function roundsLabel(list) {
+    return list.map((n) => pad2(n) + '회').join(', ');
+  }
+  function roundsTitleLabel(list) {
+    return list.map((n) => pad2(n) + '회 《' + titleOf(n) + '》').join(', ');
+  }
+  function normRoundList(v) {
+    const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+    const nums = arr.map((x) => Number(x)).filter((n) => Number.isFinite(n) && n >= 1 && n <= TOTAL);
+    return [...new Set(nums)].sort((a, b) => a - b);
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderStatic() {
+    const list = $('weekList');
+    if (!list) return;
+    list.innerHTML = WEEKS.map((w) => `
+      <section class="week" aria-labelledby="weekTitle${w.no}">
+        <div class="week-head">
+          <span class="week-num" aria-hidden="true">${w.no}</span>
+          <h2 id="weekTitle${w.no}">${w.no}주차</h2>
+          <span class="week-range">${esc(w.range)}</span>
+          <span class="week-count" data-week-count="${w.no}">0/${w.rounds.length}</span>
+        </div>
+        <article class="week-card" data-week="${w.no}">
+          <div class="round-list">
+            ${w.rounds.map((r) => `
+              <button type="button" class="round" data-no="${r.no}" aria-pressed="false">
+                <span class="round-check" aria-hidden="true">✓</span>
+                <span class="round-no">${pad2(r.no)}회</span>
+                <span class="round-title">${esc(r.title)}</span>
+              </button>`).join('')}
+          </div>
+          <div class="appendix">
+            <span class="appendix-tag">부록 · ${esc(w.appendix.kind)}</span>
+            <span class="appendix-text">${esc(w.appendix.text)}</span>
+          </div>
+        </article>
+      </section>`).join('');
+  }
+
+  function render() {
+    const datePill = $('datePill');
+    if (datePill) datePill.textContent = '📅 ' + todayLabel();
+
+    const total = totalDone();
+    const todayList = todayRounds();
+    const count = todayList.length;
+    const pct = Math.round((total / TOTAL) * 100);
+
+    const progressText = $('progressText');
+    if (progressText) progressText.textContent = loaded ? `${total} / ${TOTAL}회 완료` : '불러오는 중…';
+    const progressPct = $('progressPct');
+    if (progressPct) progressPct.textContent = loaded ? pct + '%' : '';
+    const bar = $('progressBar');
+    if (bar) bar.setAttribute('aria-valuenow', String(total));
+    const fill = $('barFill');
+    if (fill) fill.style.transform = 'scaleX(' + (loaded ? total / TOTAL : 0) + ')';
+
+    /* 오늘의 1회 배너 */
+    const card = $('todayCard');
+    const ready = count >= GOAL_PER_DAY;
+    if (card) card.classList.toggle('is-ready', ready);
+    const countEl = $('todayCount');
+    const msgEl = $('todayMsg');
+    const dotsEl = $('todayDots');
+    const cta = $('todayCta');
+    if (countEl) countEl.textContent = ready ? `오늘 ${count}/${GOAL_PER_DAY}회 체크 완료!` : `오늘 ${count}/${GOAL_PER_DAY}회 체크`;
+    if (msgEl) {
+      if (!loaded || count === 0) {
+        msgEl.textContent = '오늘 푼 회차 1개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요!';
+      } else {
+        msgEl.textContent = `오늘 푼 회차: ${roundsTitleLabel(todayList)}. 이제 루틴으로 돌아가 ‘국어 독해 문제집 1회 풀기’에서 승인 요청을 눌러 주세요!`;
+      }
+    }
+    if (dotsEl) {
+      let html = '';
+      for (let i = 1; i <= GOAL_PER_DAY; i++) {
+        html += `<span class="dot${count >= i ? ' on' : ''}">${count >= i ? '✓' : i}</span>`;
+      }
+      if (count > GOAL_PER_DAY) html += `<span class="dot extra">+${count - GOAL_PER_DAY}회</span>`;
+      html += `<span class="goal">오늘의 목표 ${GOAL_PER_DAY}회</span>`;
+      dotsEl.innerHTML = html;
+    }
+    if (cta) cta.hidden = !ready;
+
+    /* 주차 카드 · 회차 버튼 */
+    WEEKS.forEach((w) => {
+      const cardEl = document.querySelector(`.week-card[data-week="${w.no}"]`);
+      if (!cardEl) return;
+      let weekDone = 0;
+      w.rounds.forEach((r) => {
+        const doneEntry = doneMap[keyOf(r.no)] || null;
+        const done = !!doneEntry;
+        if (done) weekDone++;
+        const btn = cardEl.querySelector(`.round[data-no="${r.no}"]`);
+        if (!btn) return;
+        const isToday = done && doneEntry.date === todayKey;
+        btn.classList.toggle('done', done);
+        btn.classList.toggle('today', isToday);
+        btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+        btn.setAttribute('aria-label', `${pad2(r.no)}회 ${r.title}${done ? ' 체크됨' : ' 체크 안 함'}`);
+        let tag = btn.querySelector('.round-tag');
+        let tagText = '';
+        let isDate = false;
+        if (isToday) tagText = '오늘';
+        else if (done && doneEntry.date) { tagText = shortDate(doneEntry.date); isDate = true; }
+        if (tagText) {
+          if (!tag) {
+            tag = document.createElement('span');
+            tag.className = 'round-tag';
+            btn.appendChild(tag);
+          }
+          tag.textContent = tagText;
+          tag.classList.toggle('date', isDate);
+        } else if (tag) {
+          tag.remove();
+        }
+      });
+      cardEl.classList.toggle('is-done', weekDone === w.rounds.length);
+      const wc = document.querySelector(`[data-week-count="${w.no}"]`);
+      if (wc) wc.textContent = weekDone + '/' + w.rounds.length;
+    });
+  }
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = 0;
+  function toast(msg, isErr) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast' + (isErr ? ' err' : ''); }, 2800);
+  }
+
+  /* ---------- Firebase 저장 ---------- */
+  async function writeToggle(no, wasDone, entry) {
+    const url = ROUNDS_BASE + '/' + keyOf(no) + '.json';
+    if (wasDone) {
+      const r = await fetch(url, { method: 'DELETE' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } else {
+      const r = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    }
+    await fetch(PROGRESS_URL, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updatedAt: entry.updatedAt })
+    }).catch(() => {});
+  }
+
+  /* 오늘 1회 이상 → quizResults/korean_reading_vac 완료 기록, 0회 → 기록 삭제 */
+  async function reconcile() {
+    const list = todayRounds();
+    const count = list.length;
+    const total = totalDone();
+    const has = !!(quizResult && quizResult.completed === true);
+    const prevList = has ? normRoundList(quizResult.rounds) : [];
+    const sameList = JSON.stringify(prevList) === JSON.stringify(list);
+    const sameTotal = has && Number(quizResult.totalDone) === total;
+    const sameCount = has && Number(quizResult.count) === count;
+
+    if (count >= GOAL_PER_DAY) {
+      if (has && sameList && sameTotal && sameCount) return;
+      const completedAt = has && Number(quizResult.completedAt) ? Number(quizResult.completedAt) : Date.now();
+      const payload = {
+        completed: true,
+        count: count,
+        rounds: list,
+        roundTitles: list.map((n) => titleOf(n)),
+        totalDone: total,
+        completedAt: completedAt
+      };
+      const r = await fetch(quizUrl(), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      quizResult = Object.assign({}, quizResult || {}, payload);
+    } else if (has) {
+      const r = await fetch(quizUrl(), { method: 'DELETE' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      quizResult = null;
+    }
+  }
+
+  function enqueue(fn) {
+    const run = opChain.then(fn, fn);
+    opChain = run.catch(() => {});
+    return run;
+  }
+
+  function onRoundTap(no) {
+    const round = ROUNDS.find((r) => r.no === no);
+    if (!round) return;
+    const key = keyOf(no);
+    const prev = doneMap[key] ? { done: true, date: doneMap[key].date, updatedAt: doneMap[key].updatedAt } : null;
+    const wasDone = !!prev;
+    const now = Date.now();
+    const entry = { done: true, date: todayKey, updatedAt: now };
+    if (wasDone) delete doneMap[key];
+    else doneMap[key] = entry;
+    render();
+
+    if (!wasDone) {
+      const c = todayRounds().length;
+      if (c === GOAL_PER_DAY) toast('오늘 국어 독해 1회 체크 완료! 루틴에서 승인 요청을 눌러 주세요 🎀');
+      else if (c > GOAL_PER_DAY) toast(`오늘 ${c}회째 체크! 루틴에서 승인 요청을 눌러 주세요 🎀`);
+    } else if (prev && prev.date === todayKey) {
+      toast('오늘 체크를 풀었어요. 오늘 푼 회차가 없으면 완료 요청이 잠겨요.');
+    }
+
+    pendingOps++;
+    enqueue(async () => {
+      let failed = false;
+      try {
+        await writeToggle(no, wasDone, entry);
+      } catch (e) {
+        failed = true;
+        if (wasDone) {
+          if (prev) doneMap[key] = prev;
+        } else {
+          delete doneMap[key];
+        }
+        render();
+        toast('저장하지 못했어요. 잠시 후 다시 눌러 주세요.', true);
+      }
+      try {
+        await reconcile();
+      } catch (e2) {
+        if (!failed) toast('완료 기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    }).finally(() => { pendingOps--; });
+  }
+
+  /* ---------- 다른 기기와 맞추기 ---------- */
+  async function pollRemote(force) {
+    if (pendingOps > 0) return;
+    if (!force && document.visibilityState === 'hidden') return;
+    const newKey = kstTodayKey();
+    if (newKey !== todayKey) {
+      todayKey = newKey;
+      render();
+    }
+    try {
+      const r = await fetch(PROGRESS_URL, { cache: 'no-store' });
+      if (!r.ok) return;
+      const remote = parseProgress(await r.json());
+      if (pendingOps > 0) return;
+      if (JSON.stringify(stableRounds(remote)) !== JSON.stringify(stableRounds(doneMap))) {
+        doneMap = remote;
+        render();
+      }
+      const q = await fetch(quizUrl(), { cache: 'no-store' });
+      if (q.ok) {
+        const j = await q.json();
+        quizResult = j && typeof j === 'object' && j.completed === true ? j : null;
+      }
+      if (pendingOps > 0) return;
+      await reconcile();
+      render();
+    } catch (e) { /* 연결이 끊긴 동안은 조용히 넘어감 */ }
+  }
+
+  /* ---------- 시작 ---------- */
+  async function init() {
+    todayKey = kstTodayKey();
+    renderStatic();
+    render();
+
+    let pOk = false, qOk = false;
+    try {
+      const r = await fetch(PROGRESS_URL, { cache: 'no-store' });
+      if (r.ok) {
+        doneMap = parseProgress(await r.json());
+        pOk = true;
+      }
+    } catch (e) {}
+    try {
+      const r = await fetch(quizUrl(), { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        quizResult = j && typeof j === 'object' && j.completed === true ? j : null;
+        qOk = true;
+      }
+    } catch (e) {}
+
+    loaded = true;
+    render();
+    if (!pOk && !qOk) toast('기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.', true);
+    else if (pOk && qOk) {
+      try { await reconcile(); render(); } catch (e) {}
+    }
+
+    $('weekList').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.round');
+      if (!btn) return;
+      onRoundTap(Number(btn.dataset.no));
+    });
+
+    setInterval(() => pollRemote(false), 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pollRemote(true);
+    });
+    window.addEventListener('focus', () => pollRemote(true));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

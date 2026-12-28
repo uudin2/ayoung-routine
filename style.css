@@ -293,6 +293,9 @@ img { max-width: 100%; }
 .state-pending .status-pill { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .state-approved { background: #e9f7ef; border-color: var(--green-line); box-shadow: 0 5px 0 rgba(143, 211, 171, .5); }
 .state-approved .status-pill { background: #4aa774; color: #fff; }
+/* 주 1회 미션(library): 이번 주에 이미 완료했을 때 카드 */
+.mission-card.week-done { background: #e9f7ef; border-color: var(--green-line); box-shadow: 0 5px 0 rgba(143, 211, 171, .5); }
+.mission-card.week-done .status-pill { background: #4aa774; color: #fff; white-space: normal; }
 /* 엄마 확인(스티커 없음, checked): 완료로 인정하되 차분한 파란 계열 */
 .state-checked { background: #f3f8ff; border-color: #a9c6f2; box-shadow: 0 5px 0 rgba(169, 198, 242, .5); }
 .state-checked .status-pill { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; white-space: normal; }
