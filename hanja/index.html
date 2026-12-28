@@ -1468,6 +1468,32 @@
   }
 
   /* ---------- question factory ---------- */
+  // 오답일 때 보여 줄 힌트 — 정답 글자/뜻을 그대로 말하지 않도록 만든다.
+  function hanjaH2mHint(h) {
+    var safe = (h.words || []).map(function (w) { return w.r; }).filter(function (r) { return r && r.indexOf(h.mean) === -1; });
+    var parts = [];
+    if (safe.length) parts.push('‘' + safe.slice(0, 2).join('’, ‘') + '’ 같은 낱말에 쓰여.');
+    var eumSafe = h.eum && h.mean.indexOf(h.eum) === -1 && h.eum.indexOf(h.mean) === -1;
+    if (eumSafe) parts.push('‘' + h.eum + '’ 소리로 읽어.');
+    if (!parts.length) {
+      var shape = String(h.tip || '').split(h.mean).join('□');
+      return shape + ' 이 모양을 떠올리며 보기에서 뜻을 골라 봐.';
+    }
+    return parts.join(' ') + ' 보기에서 이 한자의 뜻을 골라 봐.';
+  }
+  function hanjaM2hHint(h) {
+    var w0 = (h.words && h.words[0]) ? h.words[0].r : '';
+    return '‘' + h.hun + '’라고 읽는 한자야.' + (w0 ? ' ‘' + w0 + '’ 같은 낱말에 들어가는 글자를 보기에서 찾아봐.' : ' 보기에서 알맞은 글자를 찾아봐.');
+  }
+  function hanjaW2hHint(w) {
+    return '‘' + w.r + '’은 ' + w.m + '이라는 뜻이야. 글자 모양을 떠올리며 보기에서 알맞은 한자를 골라 봐.';
+  }
+  function idiomHint(d, t) {
+    if (t === 'i2m') return '이야기를 떠올려 봐: ' + d.story + ' 이 이야기에 어울리는 뜻을 보기에서 골라 봐.';
+    if (t === 'm2i') return '이야기를 떠올려 봐: ' + d.story + ' 이 이야기에 어울리는 사자성어를 보기에서 골라 봐.';
+    return '‘' + d.read + '’은 ‘' + d.short + '’이라는 뜻이야. 네 글자의 한자 모양을 떠올리며 보기에서 알맞은 한자를 골라 봐.';
+  }
+
   function makeHanjaQ(i, t, rng) {
     var h = HANJA[i];
     if (t === 'h2m') {
@@ -1478,6 +1504,7 @@
         cat: 'h', i: i, t: t, label: '한자 뜻 맞히기',
         focus: h.c, prompt: '이 한자는 무슨 뜻일까요?',
         options: opts, answer: opts.indexOf(correct), answerText: correct,
+        hint: hanjaH2mHint(h),
         explain: h.tip + ' ‘' + h.c + '’ = ' + h.hun
       };
     }
@@ -1492,6 +1519,7 @@
         cat: 'h', i: i, t: t, label: '훈음 보고 한자 찾기',
         focus: h.hun, prompt: '이 훈음에 맞는 한자는 무엇일까요?',
         options: opts2, answer: opts2.indexOf(correct2), answerText: correct2,
+        hint: hanjaM2hHint(h),
         explain: '정답은 ‘' + h.c + '’(' + h.hun + ')' + eyo(h.hun) + '. ' + h.tip
       };
     }
@@ -1506,6 +1534,7 @@
       cat: 'h', i: i, t: t, label: '낱말 보고 한자 찾기',
       focus: w.r, prompt: '이 낱말을 한자로 바르게 쓴 것은?',
       options: opts3, answer: opts3.indexOf(correct3), answerText: correct3,
+      hint: hanjaW2hHint(w),
       explain: '‘' + w.r + '’' + eunNeun(w.r) + ' 한자로 ' + w.h + rago(w.r) + ' 써요. ' + w.m + irago(w.m) + ' 뜻이지요.'
     };
   }
@@ -1520,6 +1549,7 @@
         cat: 'i', i: i, t: t, label: '사자성어 뜻',
         focus: d.hanja, prompt: '이 사자성어의 뜻으로 알맞은 것은?',
         options: opts, answer: opts.indexOf(correct), answerText: correct,
+        hint: idiomHint(d, t),
         explain: d.short + '. ' + d.story + ' 이럴 때 써요: ' + d.use
       };
     }
@@ -1532,6 +1562,7 @@
         cat: 'i', i: i, t: t, label: '뜻 보고 사자성어 찾기',
         focus: '', prompt: '‘' + d.short + '’이라는 뜻의 사자성어는 무엇일까요?',
         options: opts2, answer: opts2.indexOf(correct2), answerText: correct2,
+        hint: idiomHint(d, t),
         explain: '‘' + d.hanja + '’(' + d.read + ') — ' + d.short + '. 이럴 때 써요: ' + d.use
       };
     }
@@ -1544,6 +1575,7 @@
       cat: 'i', i: i, t: t, label: '독음 보고 한자 찾기',
       focus: d.read, prompt: '이 사자성어를 한자로 바르게 쓴 것은?',
       options: opts3, answer: opts3.indexOf(correct3), answerText: correct3,
+      hint: idiomHint(d, t),
       explain: '‘' + d.read + '’' + eunNeun(d.read) + ' 한자로 ' + d.hanja + rago(d.read) + ' 써요. 뜻은 ‘' + d.short + '’.'
     };
   }
@@ -1614,7 +1646,7 @@
     var qs = items.map(function (it) { return makeQuestion(it.cat, it.i, it.t, rng); });
     session = {
       kind: kind, items: items, qs: qs, meta: meta || {},
-      pos: 0, correct: 0, answered: false, chosen: null, wrongItems: [], newStamp: false
+      pos: 0, correct: 0, answered: false, chosen: null, wrongPicks: [], wrongItems: [], newStamp: false
     };
     screen = { name: 'quiz' };
     render();
@@ -1766,19 +1798,29 @@
   }
 
   /* ---------- answering ---------- */
+  // 오답이면 정답·해설을 숨기고 힌트만 보여 준 뒤, 틀린 보기만 막고 남은 보기에서 다시 고르게 한다.
+  // 첫 시도 결과(정답 수·오답 목록)는 첫 번째 선택으로만 기록한다.
   function onAnswer(key) {
     if (!session || session.answered) return;
+    if (session.wrongPicks.indexOf(key) !== -1) return;
     var it = session.items[session.pos];
     var q = session.qs[session.pos];
-    session.chosen = key;
-    session.answered = true;
+    var firstAttempt = session.wrongPicks.length === 0;
     if (key === q.answer) {
-      session.correct++;
-      clearWrong(it.cat, it.i);
+      if (firstAttempt) {
+        session.correct++;
+        clearWrong(it.cat, it.i);
+      }
+      session.chosen = key;
+      session.answered = true;
     } else {
-      setWrong(it);
-      var exists = session.wrongItems.some(function (w) { return w.cat === it.cat && w.i === it.i; });
-      if (!exists) session.wrongItems.push({ cat: it.cat, i: it.i, t: it.t });
+      if (firstAttempt) {
+        setWrong(it);
+        var exists = session.wrongItems.some(function (w) { return w.cat === it.cat && w.i === it.i; });
+        if (!exists) session.wrongItems.push({ cat: it.cat, i: it.i, t: it.t });
+      }
+      session.wrongPicks.push(key);
+      session.chosen = key;
     }
     render();
     var fb = appEl.querySelector('.fb');
@@ -1793,6 +1835,7 @@
       session.pos++;
       session.answered = false;
       session.chosen = null;
+      session.wrongPicks = [];
       render();
       scrollTop();
       return;
@@ -2187,26 +2230,35 @@
   function viewQuiz() {
     var q = session.qs[session.pos];
     var total = session.qs.length;
-    var answered = session.answered;
+    var solved = session.answered;
+    var wrongPicks = session.wrongPicks || [];
+    var hasWrong = wrongPicks.length > 0;
     var isLast = session.pos === total - 1;
     var opts = q.options.map(function (text, idx) {
       var cls = 'opt';
       var tag = '';
-      if (answered) {
+      var wasWrong = wrongPicks.indexOf(idx) !== -1;
+      if (solved) {
         if (idx === q.answer) { cls += ' correct'; tag = '<span class="opt-tag t-green">' + glyph('check') + '정답</span>'; }
-        else if (idx === session.chosen) { cls += ' wrong'; tag = '<span class="opt-tag t-red">' + glyph('x') + '내 선택</span>'; }
+        else if (wasWrong) { cls += ' wrong'; tag = '<span class="opt-tag t-red">' + glyph('x') + '내 선택</span>'; }
         else cls += ' dim';
+      } else if (wasWrong) {
+        cls += ' wrong'; tag = '<span class="opt-tag t-red">' + glyph('x') + '내 선택</span>';
       }
-      return '<button class="' + cls + '" type="button" data-key="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+      return '<button class="' + cls + '" type="button" data-key="' + idx + '"' + ((solved || wasWrong) ? ' disabled' : '') + '>' +
         '<span class="opt-main">' + esc(text) + '</span>' + tag + '</button>';
     }).join('');
     var fb = '';
-    if (answered) {
-      var ok = session.chosen === q.answer;
-      var title = ok ? '정답이에요!' : '아쉬워요! 정답은 ‘' + esc(q.answerText) + '’';
-      fb = '<div class="fb ' + (ok ? 'correct' : 'wrong') + '" role="status">' +
-        '<div class="fb-ico">' + glyph(ok ? 'check-circle' : 'alert-circle') + '</div>' +
+    if (solved) {
+      var title = hasWrong ? '정답이에요! 다시 골라서 맞혔어요.' : '정답이에요!';
+      fb = '<div class="fb correct" role="status">' +
+        '<div class="fb-ico">' + glyph('check-circle') + '</div>' +
         '<div class="fb-body"><p class="fb-title">' + title + '</p><p class="fb-text">' + esc(q.explain) + '</p></div></div>';
+    } else if (hasWrong) {
+      fb = '<div class="fb wrong hint" role="status">' +
+        '<div class="fb-ico">' + glyph('alert-circle') + '</div>' +
+        '<div class="fb-body"><p class="fb-title">아쉬워요! 정답은 아직 비밀이에요.</p>' +
+        '<p class="fb-text"><strong>💡 힌트</strong> ' + esc(q.hint) + '<br>남은 보기에서 다시 골라 봐요!</p></div></div>';
     }
     var focusHtml = '';
     if (q.focus) {
@@ -2225,7 +2277,7 @@
         '<h2 class="qtext">' + esc(q.prompt) + '</h2>' +
         '<div class="opts">' + opts + '</div>' +
         fb +
-        (answered ? '<button class="cta next-btn" id="qNextBtn" type="button">' + (isLast ? '결과 보기' : '다음 문제') + '</button>' : '') +
+        (solved ? '<button class="cta next-btn" id="qNextBtn" type="button">' + (isLast ? '결과 보기' : '다음 문제') + '</button>' : '') +
       '</section>' +
     '</div>';
   }

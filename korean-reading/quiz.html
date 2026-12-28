@@ -279,6 +279,21 @@
     background: var(--cream); border: 1.5px solid var(--cream-line);
     color: var(--cream-text); font-size: 13.5px; font-weight: 700; line-height: 1.5;
   }
+  .hint-box {
+    margin-top: 9px; padding: 10px 12px; border-radius: 14px;
+    background: var(--pink-mist); border: 1.5px dashed var(--line-strong);
+    color: var(--ink); font-size: 13.8px; font-weight: 700; line-height: 1.5;
+  }
+  .hint-box b { color: var(--pink-text); }
+  .review-tag {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: var(--ok-bg); color: var(--ok); font-size: 11.8px; font-weight: 800; line-height: 1.5;
+  }
+  .done-review { margin-top: 20px; }
+  .done-review-title {
+    margin: 0 4px 4px; font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+    font-size: 21px; color: var(--ink);
+  }
 
   /* ---------- 제출 · 결과 ---------- */
   .submit-bar { margin-top: 16px; }
@@ -343,7 +358,7 @@
 </style>
 </head>
 <body>
-<a class="back-home" href="../?v=20261229c"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<a class="back-home" href="../?v=20261229d"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
 <div class="wrap">
   <header class="hero">
     <div class="hero-pills">
@@ -399,7 +414,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="quiz-bank.js?v=20261229c"></script>
+<script src="quiz-bank.js?v=20261229d"></script>
 <script>
 (() => {
   'use strict';
@@ -477,9 +492,12 @@
   let questions = [];       // 준비된 문제(선택지 섞임)
   let answers = [];         // 1차 풀이: 선택 번호 or null
   let firstPass = null;     // { total, firstCorrect, wrongCount }
+  let firstWrong = [];      // 1차 제출에서 틀린 문제의 원래 index
   let attemptWrong = [];    // 현재 다시 풀 문제의 원래 index 목록
-  let retryAnswers = [];
-  let phase = 'loading';    // loading | quiz | result | retry | done | noquota | empty | error
+  let attemptPicks = [];    // 이번 재풀이에서 고른 번호 (attemptWrong과 같은 순서)
+  let wrongPicks = [];      // 직전에 골랐던 오답 번호 (표시용, attemptWrong과 같은 순서)
+  let retryRound = 0;       // 재풀이 시도 횟수 (0 = 1차 오답 직후)
+  let phase = 'loading';    // loading | quiz | retry | done | noquota | empty | error
 
   /* ---------- 선택지 섞기 ---------- */
   function mulberry32(a) {
@@ -507,13 +525,15 @@
       c: idx.map((i) => raw.c[i]),
       a: idx.indexOf(raw.a),
       ex: raw.ex,
+      hint: raw.hint || '질문을 다시 읽고, 이 회차에서 읽은 내용을 떠올려 보며 골라 봐.',
       tag: tag,
       kind: kind,
       roundNo: roundNo,
       week: week
     };
   }
-  function buildQuestions(roundNos) {
+  function buildQuestions(roundNos, modeOverride) {
+    const pickMode = (modeOverride === 'sat' || modeOverride === 'sun') ? modeOverride : mode;
     const out = [];
     const weekSeen = [];
     roundNos.forEach((no) => {
@@ -527,7 +547,7 @@
     weekSeen.forEach((w, wi) => {
       const aqs = B.appendix[String(w)] || [];
       if (!aqs.length) return;
-      const ai = (mode === 'sun' ? 1 + wi : wi) % aqs.length;
+      const ai = (pickMode === 'sun' ? 1 + wi : wi) % aqs.length;
       const raw = aqs[ai];
       const wk = weekInfo(w);
       out.push(prepare(raw, hashStr(todayKey + '|ap|' + w + '|' + ai + '|' + raw.q),
@@ -659,14 +679,14 @@
       <section class="card plan-card">
         <p class="plan-title">${esc(planSubText())}</p>
         ${roundChipsHtml(plan.rounds)}
-        <p class="plan-note">문제를 다 풀고 제출한 뒤, 틀린 문제가 있으면 다시 풀어 모두 맞히면 오늘 복습이 끝나요!</p>
+        <p class="plan-note">문제를 다 풀고 제출한 뒤, 틀린 문제는 힌트를 보고 다시 골라 봐요. 모두 맞히면 정답과 해설을 보여 줄게요!</p>
       </section>
       <div class="q-list" id="qList">${qHtml}</div>
       <div class="submit-bar">
         <p class="submit-hint" id="submitHint"></p>
         <button type="button" class="big-btn" id="btnSubmit" disabled>제출하기</button>
       </div>
-      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
     updateQuizProgress();
   }
 
@@ -704,95 +724,70 @@
       else wrong.push(i);
     });
     firstPass = { total: total, firstCorrect: correct, wrongCount: wrong.length };
+    firstWrong = wrong.slice();
     if (wrong.length === 0) {
       finalize(lastPayload(null));
       return;
     }
-    attemptWrong = wrong;
-    renderResultView(false);
+    attemptWrong = wrong.slice();
+    attemptPicks = attemptWrong.map(() => null);
+    wrongPicks = wrong.map((qi) => answers[qi]);
+    retryRound = 0;
+    renderRetryView(false);
   }
 
-  function renderResultView(isRetry) {
-    phase = 'result';
+  // 오답 재풀이: 정답/해설은 숨기고 힌트만 보여 주며, 틀린 문제만 다시 고르게 한다.
+  function renderRetryView(isAgain) {
+    phase = 'retry';
     const total = firstPass.total;
     const remaining = attemptWrong.length;
-    const rightCount = total - remaining;
-    setHero(planSubText(), '틀린 문제를 다시 풀어 볼까요?', remaining + '문제 남음', rightCount / total);
-    const main = $('main');
-    const items = attemptWrong.map((qi) => {
-      const q = questions[qi];
-      const picked = isRetry ? retryAnswers[attemptWrong.indexOf(qi)] : answers[qi];
-      const right = q.a;
-      return `<article class="q-card">
-        <div class="q-head">
-          <span class="q-no">${qi + 1}</span>
-          <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
-        </div>
-        <p class="q-text">${esc(q.q)}</p>
-        <p class="review-my">✗ 내가 고른 답: ${esc(q.c[picked])}</p>
-        <p class="review-ans">✓ 정답: ${esc(q.c[right])}</p>
-        <div class="explain">💡 ${esc(q.ex)}</div>
-      </article>`;
-    }).join('');
-    const title = !isRetry
-      ? `아쉬워요! ${firstPass.firstCorrect} / ${total}문제 맞혔어요`
-      : `아직 ${remaining}문제가 남았어요!`;
-    main.innerHTML = `
-      <section class="score-card">
-        <div class="score-emoji">${!isRetry ? '😅' : '💪'}</div>
-        <h2 class="score-title">${esc(title)}</h2>
-        <p class="score-sub">틀린 문제 ${remaining}개의 정답과 해설을 확인한 뒤, 다시 풀어 모두 맞히면 오늘 복습이 끝나요!</p>
-      </section>
-      <div class="q-list">${items}</div>
-      <div class="submit-bar">
-        <button type="button" class="big-btn" id="btnRetry">틀린 문제 다시 풀기 · ${remaining}문제</button>
-      </div>
-      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
-    const rb = $('btnRetry');
-    if (rb) rb.addEventListener('click', () => startRetry());
-  }
-
-  function startRetry() {
-    phase = 'retry';
-    retryAnswers = attemptWrong.map(() => null);
-    renderRetryView();
-  }
-
-  function renderRetryView() {
-    setHero(planSubText(), '틀린 문제 다시 풀기', `${retryAnswers.filter((a) => a !== null).length} / ${attemptWrong.length}문제`, 0);
+    const solvedCount = total - remaining;
+    setHero(planSubText(), isAgain ? '조금 더 생각해 볼까요?' : '틀린 문제를 다시 풀어 볼까요?', remaining + '문제 남음', total ? solvedCount / total : 0);
     const main = $('main');
     const cards = attemptWrong.map((qi, ri) => {
       const q = questions[qi];
-      const sel = retryAnswers[ri];
+      const wrong = wrongPicks[ri];
+      const sel = attemptPicks[ri];
       return `<article class="q-card" id="rq${ri}">
         <div class="q-head">
           <span class="q-no">${qi + 1}</span>
           <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
         </div>
         <p class="q-text">${esc(q.q)}</p>
+        <p class="review-my">✗ 지난번에 고른 답: ${esc(q.c[wrong])}</p>
+        <div class="hint-box"><b>💡 힌트</b> · ${esc(q.hint)}</div>
         <div class="q-choices">
           ${q.c.map((c, ci) => `<button type="button" class="choice${sel === ci ? ' selected' : ''}" data-ri="${ri}" data-ci="${ci}" aria-pressed="${sel === ci ? 'true' : 'false'}"><span class="choice-no">${['①', '②', '③', '④'][ci]}</span><span class="choice-text">${esc(c)}</span></button>`).join('')}
         </div>
       </article>`;
     }).join('');
+    const title = !isAgain
+      ? `아쉬워요! ${firstPass.firstCorrect} / ${total}문제 맞혔어요`
+      : '조금 더 생각해 볼까요?';
+    const emoji = !isAgain ? '😅' : '🤔';
+    const sub = !isAgain
+      ? `틀린 ${remaining}문제는 힌트를 보고 다시 골라 봐요. 모두 맞히면 정답과 해설을 보여 줄게요!`
+      : `아직 ${remaining}문제가 남았어요. 힌트를 다시 읽고, 보기에서 다시 골라 봐요!`;
     main.innerHTML = `
-      <section class="card plan-card">
-        <p class="plan-title">틀린 문제 다시 풀기</p>
-        <p class="plan-note">이번에는 모두 맞혀야 오늘 복습이 끝나요!</p>
+      <section class="score-card">
+        <div class="score-emoji">${emoji}</div>
+        <h2 class="score-title" id="retryTitle">${esc(title)}</h2>
+        <p class="score-sub">${esc(sub)}</p>
       </section>
       <div class="q-list" id="rqList">${cards}</div>
       <div class="submit-bar">
         <p class="submit-hint" id="retryHint"></p>
         <button type="button" class="big-btn" id="btnRetrySubmit" disabled>다시 제출하기</button>
       </div>
-      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
+      <div class="foot-links"><a href="../?v=20261229d">← 루틴으로 돌아가기</a></div>`;
     updateRetryProgress();
+    window.scrollTo(0, 0);
   }
 
   function updateRetryProgress() {
     const total = attemptWrong.length;
-    const done = retryAnswers.filter((a) => a !== null).length;
-    setHero(planSubText(), `${done} / ${total}문제 다시 풀었어요`, Math.round((done / total) * 100) + '%', total ? done / total : 0);
+    const done = attemptPicks.filter((a) => a !== null).length;
+    setHero(planSubText(), retryRound ? '조금 더 생각해 볼까요?' : '틀린 문제 다시 풀기', `${done} / ${total}문제 다시 골랐어요`, total ? done / total : 0);
     const hint = $('retryHint');
     const btn = $('btnRetrySubmit');
     if (hint) hint.textContent = done < total ? `아직 ${total - done}문제가 남았어요!` : '모두 골랐어요! 다시 제출해 볼까요?';
@@ -800,7 +795,7 @@
   }
 
   function onRetryChoiceTap(ri, ci) {
-    retryAnswers[ri] = ci;
+    attemptPicks[ri] = ci;
     const card = $('rq' + ri);
     if (card) {
       card.querySelectorAll('.choice').forEach((b) => {
@@ -814,15 +809,22 @@
 
   function submitRetry() {
     const stillWrong = [];
+    const stillPicks = [];
     attemptWrong.forEach((qi, ri) => {
-      if (retryAnswers[ri] !== questions[qi].a) stillWrong.push(qi);
+      if (attemptPicks[ri] !== questions[qi].a) {
+        stillWrong.push(qi);
+        stillPicks.push(attemptPicks[ri]);
+      }
     });
     if (stillWrong.length === 0) {
       finalize(lastPayload(null));
       return;
     }
     attemptWrong = stillWrong;
-    renderResultView(true);
+    wrongPicks = stillPicks;
+    attemptPicks = stillWrong.map(() => null);
+    retryRound += 1;
+    renderRetryView(true);
   }
 
   function lastPayload(override) {
@@ -839,6 +841,7 @@
       mode: mode,
       rounds: roundNos,
       roundTitles: roundNos.map(titleOf),
+      firstWrongNumbers: firstWrong.map((i) => i + 1),
       source: plan ? plan.source : 'week'
     };
     return Object.assign(payload, override || {});
@@ -888,6 +891,22 @@
     }
   }
 
+  function doneReviewHtml(qr) {
+    if (!questions.length) return '';
+    const retried = new Set(Array.isArray(qr.firstWrongNumbers) ? qr.firstWrongNumbers.map(Number) : []);
+    const cards = questions.map((q, i) => `<article class="q-card done-q" data-qi="${i}">
+        <div class="q-head">
+          <span class="q-no">${i + 1}</span>
+          <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
+          ${retried.has(i + 1) ? '<span class="review-tag">힌트 보고 다시 맞힘</span>' : ''}
+        </div>
+        <p class="q-text">${esc(q.q)}</p>
+        <p class="review-ans">✓ 정답: ${esc(q.c[q.a])}</p>
+        <div class="explain">💡 ${esc(q.ex)}</div>
+      </article>`).join('');
+    return `<section class="done-review" id="doneReview"><h3 class="done-review-title">📘 정답과 해설</h3><div class="q-list">${cards}</div></section>`;
+  }
+
   function renderDoneView(fresh) {
     phase = 'done';
     const qr = quizResult || {};
@@ -896,6 +915,13 @@
     const firstCorrect = Number(qr.firstCorrect) || 0;
     const wrongCount = Number(qr.wrongCount) || 0;
     const noQuota = total === 0 && rounds.length === 0;
+    // 완료 화면(이미 완료한 날 다시 열기 포함)에서 정답과 전체 해설을 보여 주려면 문제 세트가 필요하다
+    if (!noQuota && rounds.length && !questions.length) {
+      questions = buildQuestions(rounds, qr.mode);
+    }
+    if (!firstWrong.length && Array.isArray(qr.firstWrongNumbers)) {
+      firstWrong = qr.firstWrongNumbers.map((n) => Number(n) - 1).filter((i) => i >= 0 && i < questions.length);
+    }
     if (noQuota) {
       setHero(mode === 'sat' ? '이번 주에 푼 회차가 없어요' : '일요일 복습 분량이 없어요', '오늘 복습 완료!', '100%', 1);
     } else {
@@ -915,9 +941,10 @@
          ${rounds.length ? roundChipsHtml(rounds) : ''}`;
     main.innerHTML = `
       <section class="score-card is-done">${scoreHtml}</section>
-      <a class="cta" href="../?v=20261229c">루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+      ${noQuota ? '' : doneReviewHtml(qr)}
+      <a class="cta" href="../?v=20261229d">루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
       ${noQuota ? '' : `<div class="submit-bar"><button type="button" class="big-btn ghost" id="btnRetake">다시 풀기</button></div>`}
-      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
     const rt = $('btnRetake');
     if (rt) rt.addEventListener('click', () => {
       const rnos = (Array.isArray(qr.rounds) && qr.rounds.length) ? qr.rounds.map(Number) : (plan ? plan.rounds : []);
@@ -942,7 +969,7 @@
       <div class="submit-bar">
         <button type="button" class="big-btn" id="btnNoQuota">오늘은 복습할 회차 없음 · 완료 처리하기</button>
       </div>
-      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
     const b = $('btnNoQuota');
     if (b) b.addEventListener('click', () => finalizeNoQuota());
   }
@@ -967,8 +994,8 @@
         <h2 class="score-title">평일 목차에서 먼저 체크해 주세요</h2>
         <p class="score-sub">${esc(msg)}</p>
       </section>
-      <a class="cta" href="./?v=20261229c">📖 평일 목차로 가기 <span aria-hidden="true">→</span></a>
-      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
+      <a class="cta" href="./?v=20261229d">📖 평일 목차로 가기 <span aria-hidden="true">→</span></a>
+      <div class="foot-links"><a href="../?v=20261229d">← 루틴으로 돌아가기</a></div>`;
   }
 
   function renderErrorView() {
@@ -980,7 +1007,7 @@
         <h2 class="score-title">기록을 불러오지 못했어요</h2>
         <p class="score-sub">인터넷 연결을 확인하고 다시 열어 주세요.</p>
       </section>
-      <a class="cta" href="../?v=20261229c">← 루틴으로 돌아가기</a>`;
+      <a class="cta" href="../?v=20261229d">← 루틴으로 돌아가기</a>`;
   }
 
   function startQuiz(roundNos) {
@@ -988,8 +1015,11 @@
     questions = buildQuestions(roundNos);
     answers = questions.map(() => null);
     firstPass = null;
+    firstWrong = [];
     attemptWrong = [];
-    retryAnswers = [];
+    attemptPicks = [];
+    wrongPicks = [];
+    retryRound = 0;
     renderQuizView();
     window.scrollTo(0, 0);
   }
