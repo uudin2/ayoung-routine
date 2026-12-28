@@ -10,8 +10,8 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228d';
-  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'english_prep'];
+  const CACHE_V = '20261228e';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep'];
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
     ready: '문제를 모두 풀고 오답 복습까지 마쳤어요! 완료를 요청해 볼까요?',
@@ -21,12 +21,16 @@
       locked: '먼저 영어회화 예습을 끝까지 완료해 주세요! ‘영어회화 예습하러 가기’에서 표현 따라 읽기와 문장 퀴즈를 모두 끝내고 ‘오늘 예습 완료!’를 누르면 ‘완료 요청하기’ 버튼이 열려요.',
       ready: '영어회화 예습을 끝까지 마쳤어요! 완료를 요청해 볼까요?',
     },
+    history_ebs: {
+      locked: 'EBS 강의 목차에서 오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요! ‘📺 EBS 강의 목차 보러 가기’에서 오늘 본 강의를 2개 이상 체크하면 ‘완료 요청하기’ 버튼이 열려요.',
+      ready: '오늘 본 EBS 한국사 강의를 2강 이상 체크했어요! 완료를 요청해 볼까요?',
+    },
   };
   const READING_MISSIONS = ['reading'];
   const GO_LINKS = {
     hanja: { href: 'hanja/?v=' + CACHE_V, label: '🀄 한자·사자성어 풀러 가기' },
     history_quiz: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
-    history_ebs: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
+    history_ebs: { href: 'ebs-history/?v=' + CACHE_V, label: '📺 EBS 강의 목차 보러 가기' },
     history: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
     english_prep: { href: 'english-prep/?v=' + CACHE_V, label: '💬 영어회화 예습하러 가기' },
   };
@@ -196,6 +200,12 @@
     };
   }
 
+  function normLectureNums(v) {
+    const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+    const nums = arr.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n >= 1 && n <= 36);
+    return [...new Set(nums)].sort((a, b) => a - b);
+  }
+
   function quizResultOf(id) {
     const day = state.days[todayStr];
     const qr = day && day.quizResults && day.quizResults[id];
@@ -208,6 +218,9 @@
       retryCleared: qr.retryCleared === true,
       completedAt: Number(qr.completedAt) || 0,
       label: String(qr.label || ''),
+      count: Math.max(0, Math.round(Number(qr.count) || 0)),
+      lectures: normLectureNums(qr.lectures),
+      totalWatched: Math.max(0, Math.round(Number(qr.totalWatched) || 0)),
     };
   }
 
@@ -245,11 +258,22 @@
     };
   }
 
+  function historyEbsBadgeText(qr) {
+    const count = qr.count || (qr.lectures ? qr.lectures.length : 0);
+    const bits = [];
+    if (qr.lectures && qr.lectures.length) bits.push(qr.lectures.map((n) => `${n}강`).join(', '));
+    if (qr.totalWatched > 0) bits.push(`누적 ${qr.totalWatched}/36강`);
+    return `오늘 EBS 한국사 ${count}강 시청 완료${bits.length ? ` (${bits.join(' · ')})` : ''}`;
+  }
+
   function quizBadgeHtml(qr, id) {
     if (!qr) return '';
     if (id === 'english_prep') {
       const prepDetail = qr.label ? `영어회화 예습 완료 · ${qr.label}` : '영어회화 예습 완료!';
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">💬</span><span>${esc(prepDetail)}</span></div>`;
+    }
+    if (id === 'history_ebs') {
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📺</span><span>${esc(historyEbsBadgeText(qr))}</span></div>`;
     }
     const detail = qr.wrongCount > 0
       ? `${qr.total}문제 중 첫 시도 ${qr.firstCorrect}개 정답 · 오답 ${qr.wrongCount}개 복습 끝`
@@ -1322,12 +1346,15 @@
           ${goHtml}
           <p class="sheet-lead">${esc(quizText.locked)}</p>`;
       } else if (isQuiz) {
+        const doneBtnLabel = m.id === 'history_ebs'
+          ? `오늘 ${qr.count || (qr.lectures ? qr.lectures.length : 0)}강 시청 완료! · 완료 요청하기`
+          : '다 풀었어요 · 완료 요청하기';
         body.innerHTML = `
           ${goHtml}
           ${quizBadgeHtml(qr, m.id)}
           <p class="sheet-lead">${esc(quizText.ready)}</p>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btnDoneRequest">다 풀었어요 · 완료 요청하기</button>
+            <button type="button" class="btn btn-primary" id="btnDoneRequest">${esc(doneBtnLabel)}</button>
           </div>`;
         document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
       } else {

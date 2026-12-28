@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>아영이 EBS 스토리 한국사 1</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📺</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* =====================================================================
+     아영이 EBS 스토리 한국사 1 — 강의 목차 체크 페이지 (스토리 한국사① · 총 36강)
+     - 루틴·영어회화 예습과 어울리는 파스텔 핑크·크림 카드 UI
+     - 12단원 × (1)·(2)·(활동 북) = 36강
+     - 강의를 누르면 체크/해제되고 Firebase ebsHistoryProgress에 저장
+     - 오늘 2강 이상 체크하면 days/{오늘}/quizResults/history_ebs 완료 기록
+     ===================================================================== */
+  :root {
+    --ground: #FFF3F7;
+    --card: #FFFFFF;
+    --ink: #46283A;
+    --quiet: #6E4B5E;
+    --line: #FFD6E6;
+    --line-strong: #F3A9C6;
+    --pink: #C22964;
+    --pink-text: #A11F54;
+    --pink-soft: #FFE4EE;
+    --pink-mist: #FFF7FA;
+    --pink-shadow: rgba(194, 41, 100, .28);
+    --cream: #FFF4DC;
+    --cream-line: #F1DFC2;
+    --cream-text: #6E4E20;
+    --note-bg: #FDF0F6;
+    --ok: #1F6B4A;
+    --ok-bg: #E4F6EC;
+    --ok-line: #9AD6B8;
+    --bar-bg: #FFE1ED;
+    --badge-bg: #FFF0B8;
+    --badge-text: #7A4A00;
+    --badge-line: #F2D477;
+    --toast-bg: #46283A;
+    --toast-text: #FFFFFF;
+    --focus: #C22964;
+    --shadow: 0 8px 22px rgba(194, 74, 122, .10);
+    --card-done: linear-gradient(180deg, #FFF0F7 0%, #FFFFFF 72%);
+    --hero-a: #FFFFFF;
+    --hero-b: #FFF3F8;
+    --hero-c: #FFF5E1;
+    --hero-glow: #FFDCEC;
+    --hero-dot: #FFD3E4;
+    --check-line: #D9A8BE;
+    --m-bg: #FFE1EE;
+    --m-fur: #FFFFFF;
+    --m-line: #F2A8C6;
+    --m-inner: #FFC4DC;
+    --m-eye: #5B3448;
+    --m-bow: #FF8FB8;
+    --m-bow-dark: #F06A9C;
+    --m-star: #FFD37A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #231620;
+      --card: #32222D;
+      --ink: #FCEDF4;
+      --quiet: #D9B6C7;
+      --line: #5B3A4D;
+      --line-strong: #A95E82;
+      --pink: #C22964;
+      --pink-text: #FF9EC2;
+      --pink-soft: #4C2B3D;
+      --pink-mist: #2A1C25;
+      --pink-shadow: rgba(0, 0, 0, .40);
+      --cream: #3F3024;
+      --cream-line: #6E5636;
+      --cream-text: #FFE7BD;
+      --note-bg: #3A2733;
+      --ok: #8ADBB4;
+      --ok-bg: #233A30;
+      --ok-line: #3F6E57;
+      --bar-bg: #4C2B3D;
+      --badge-bg: #4F3F1B;
+      --badge-text: #FFE7A3;
+      --badge-line: #876B2E;
+      --toast-bg: #FCEDF4;
+      --toast-text: #46283A;
+      --focus: #FF9EC2;
+      --shadow: 0 8px 22px rgba(0, 0, 0, .35);
+      --card-done: linear-gradient(180deg, #3D2736 0%, #32222D 72%);
+      --hero-a: #3A2633;
+      --hero-b: #34222E;
+      --hero-c: #3A2C22;
+      --hero-glow: #4A2C40;
+      --hero-dot: #5D3A4D;
+      --check-line: #7C4E65;
+      --m-bg: #4A2B3E;
+      --m-fur: #FFF7FB;
+      --m-line: #F2A8C6;
+      --m-inner: #FFC4DC;
+      --m-eye: #5B3448;
+      --m-bow: #FF8FB8;
+      --m-bow-dark: #F06A9C;
+      --m-star: #FFD37A;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--ground);
+    background-image:
+      radial-gradient(circle at 10% -4%, #FFE0EE 0, transparent 40%),
+      radial-gradient(circle at 92% 4%, #FFF0C9 0, transparent 36%),
+      radial-gradient(circle at 50% 100%, #FFE6F1 0, transparent 45%);
+    background-attachment: fixed;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        radial-gradient(circle at 10% -4%, #3B2233 0, transparent 42%),
+        radial-gradient(circle at 92% 4%, #3A2D22 0, transparent 36%),
+        radial-gradient(circle at 50% 100%, #34202E 0, transparent 45%);
+    }
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .nowrap { white-space: nowrap; }
+
+  .wrap {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 4px 14px calc(46px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 700px) {
+    .wrap { padding: 10px 24px calc(56px + env(safe-area-inset-bottom)); }
+  }
+
+  /* ---------- 뒤로 가기 ---------- */
+  .back-home {
+    display: flex; align-items: center; gap: 6px;
+    max-width: 940px; width: 100%; margin: 0 auto; padding: 12px 14px 0;
+    min-height: 44px;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+    text-decoration: none;
+  }
+  .back-home:active { opacity: .65; }
+  @media (min-width: 700px) {
+    .back-home { padding: 18px 24px 0; }
+  }
+
+  /* ---------- 상단 히어로 ---------- */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pills mascot"
+      "main  main";
+    column-gap: 10px;
+    overflow: hidden;
+    padding: 16px 16px 16px;
+    border-radius: 28px;
+    border: 2px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--hero-glow) 0%, transparent 58%),
+      linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(var(--hero-dot) 1.5px, transparent 1.7px);
+    background-size: 20px 20px;
+    opacity: .5;
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .hero-pills {
+    grid-area: pills;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--pink-text);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hero-side {
+    grid-area: mascot;
+    width: 78px;
+    margin: -10px -6px -8px 0;
+    align-self: start;
+  }
+  .hero-side svg { display: block; width: 100%; height: auto; }
+  .hero-main { grid-area: main; min-width: 0; }
+  .hero-title {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(25px, 6.4vw, 34px);
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 7px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .progress { margin-top: 14px; }
+  .progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .progress-text { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .progress-pct { font-size: 13.5px; font-weight: 800; color: var(--pink-text); }
+  .bar {
+    margin-top: 7px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bar-bg);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF8FB8, #C22964);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform .28s ease-out;
+  }
+  @media (min-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 136px;
+      grid-template-areas:
+        "pills mascot"
+        "main  mascot";
+      align-items: center;
+      column-gap: 22px;
+      padding: 24px 28px 22px;
+    }
+    .hero-side { width: 136px; margin: 0 -6px 0 0; align-self: center; }
+  }
+
+  /* ---------- 오늘의 2강 체크 배너 ---------- */
+  .today-card {
+    margin-top: 16px;
+    padding: 14px 15px 14px;
+    border-radius: 22px;
+    border: 2px solid var(--line-strong);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+  .today-card.is-ready {
+    border-color: #7BC49D;
+    background: linear-gradient(180deg, var(--ok-bg) 0%, var(--card) 90%);
+  }
+  .today-top { display: flex; align-items: flex-start; gap: 11px; }
+  .today-emoji {
+    flex: none;
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .today-card.is-ready .today-emoji { background: var(--ok-bg); }
+  .today-text { min-width: 0; flex: 1 1 auto; }
+  .today-count {
+    margin: 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(18px, 4.8vw, 22px);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .today-card.is-ready .today-count { color: var(--ok); }
+  .today-msg {
+    margin: 4px 0 0;
+    font-size: 13.8px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .today-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .today-dots .dot {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2px dashed var(--check-line);
+    background: var(--card);
+    color: var(--pink-text);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .today-dots .dot.on {
+    border-style: solid;
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+  }
+  .today-card.is-ready .today-dots .dot.on { border-color: #2E8A5D; background: #2E8A5D; }
+  .today-dots .dot.extra {
+    width: auto;
+    padding: 0 10px;
+    border-radius: 999px;
+    border-style: solid;
+    border-color: var(--line-strong);
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    font-size: 12.5px;
+  }
+  .today-dots .goal {
+    margin-left: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .today-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 16px var(--pink-shadow);
+    transition: transform .12s ease, opacity .15s ease;
+  }
+  .today-cta:active { transform: scale(.98); opacity: .9; }
+  @media (prefers-color-scheme: dark) {
+    .today-card.is-ready { border-color: #4E8F70; }
+    .today-cta { color: #fff; }
+  }
+
+  /* ---------- EBS 강의 보기 링크 ---------- */
+  .ebs-row { margin-top: 12px; }
+  .ebs-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 9px 14px;
+    border-radius: 15px;
+    border: 2px solid var(--cream-line);
+    background: var(--cream);
+    color: var(--cream-text);
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ebs-link:active { opacity: .75; }
+
+  /* ---------- 시대 · 단원 · 강의 목록 ---------- */
+  .era { margin-top: 26px; }
+  .era-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 2px 10px;
+  }
+  .era-num {
+    flex: none;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--pink);
+    color: #fff;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .era-head h2 {
+    margin: 0;
+    min-width: 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(20px, 5vw, 24px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .era-range {
+    margin-left: auto;
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  }
+  .unit-card {
+    min-width: 0;
+    padding: 13px 13px 11px;
+    border-radius: 22px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .unit-card.is-done {
+    border-color: var(--line-strong);
+    background: var(--card-done);
+  }
+  .unit-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px 9px;
+  }
+  .unit-no {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink-text);
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .unit-title {
+    margin: 0;
+    min-width: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .unit-count {
+    margin-left: auto;
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--pink-mist);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .unit-card.is-done .unit-count {
+    border-color: var(--line-strong);
+    background: var(--pink-soft);
+    color: var(--pink-text);
+  }
+  .lec-list { display: flex; flex-direction: column; gap: 8px; }
+  .lec {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 11px 8px 10px;
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    background: var(--pink-mist);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform .12s ease, background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .lec:active { transform: scale(.985); }
+  .lec-check {
+    flex: none;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2.5px solid var(--line-strong);
+    background: var(--card);
+    color: transparent;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .lec-no {
+    flex: none;
+    min-width: 34px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--pink-text);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .lec-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .lec-tag {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    border: 1px solid var(--badge-line);
+    color: var(--badge-text);
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .lec-tag.date {
+    background: var(--pink-soft);
+    border-color: var(--line);
+    color: var(--pink-text);
+  }
+  .lec.done {
+    border-color: var(--pink);
+    background: var(--pink-soft);
+    box-shadow: 0 4px 12px var(--pink-shadow);
+  }
+  .lec.done .lec-check {
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+    animation: stampPop .3s cubic-bezier(.2, 1.5, .4, 1);
+  }
+  .lec.done .lec-no {
+    border-color: var(--pink);
+    background: var(--pink);
+    color: #fff;
+  }
+  .lec.done .lec-title { color: var(--ink); }
+  .lec.done.today { border-color: #2E8A5D; }
+  .lec.done.today .lec-check,
+  .lec.done.today .lec-no { border-color: #2E8A5D; background: #2E8A5D; }
+
+  .foot {
+    margin: 28px 8px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.6;
+  }
+
+  /* ---------- 로딩 · 토스트 ---------- */
+  .loading-note {
+    margin: 24px 0 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 70;
+    max-width: calc(100vw - 32px);
+    padding: 12px 18px;
+    border-radius: 22px;
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity .2s ease, transform .2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { background: #8E2A3A; color: #fff; }
+
+  @keyframes stampPop {
+    0% { transform: scale(.72); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="back-home" href="../?v=20261228e"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-pills">
+      <span class="pill" id="datePill">오늘</span>
+      <span class="pill">김보미 선생님 · 총 36강</span>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <!-- 리본 단 귀여운 텔레비전 마스코트 -->
+      <svg viewBox="0 0 140 140" focusable="false">
+        <circle cx="70" cy="74" r="62" fill="var(--m-bg)"/>
+        <path d="M48 32 L62 46 M92 32 L78 46" stroke="var(--m-line)" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle cx="48" cy="32" r="5" fill="var(--m-star)"/>
+        <circle cx="92" cy="32" r="5" fill="var(--m-star)"/>
+        <rect x="26" y="44" width="88" height="68" rx="20" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4"/>
+        <rect x="36" y="54" width="68" height="44" rx="13" fill="var(--m-inner)" opacity=".55"/>
+        <ellipse cx="55" cy="76" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <ellipse cx="85" cy="76" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <circle cx="56.7" cy="74" r="1.7" fill="#fff"/>
+        <circle cx="86.7" cy="74" r="1.7" fill="#fff"/>
+        <path d="M62 86 q8 7 16 0" fill="none" stroke="var(--m-eye)" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="43" cy="84" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <ellipse cx="97" cy="84" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <g transform="translate(104 44) rotate(18)">
+          <path d="M0 0 L-16 -9 Q-21 0 -16 9 Z" fill="var(--m-bow)"/>
+          <path d="M0 0 L16 -9 Q21 0 16 9 Z" fill="var(--m-bow)"/>
+          <circle cx="0" cy="0" r="5" fill="var(--m-bow-dark)"/>
+        </g>
+        <circle cx="41" cy="116" r="6" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3"/>
+        <circle cx="99" cy="116" r="6" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3"/>
+        <path d="M20 96 l2.4 5.8 5.8 2.4 -5.8 2.4 -2.4 5.8 -2.4 -5.8 -5.8 -2.4 5.8 -2.4z" fill="var(--m-star)"/>
+        <path d="M118 92 l1.7 4.1 4.1 1.7 -4.1 1.7 -1.7 4.1 -1.7 -4.1 -4.1 -1.7 4.1 -1.7z" fill="var(--m-star)" opacity=".9"/>
+      </svg>
+    </div>
+    <div class="hero-main">
+      <h1 class="hero-title">EBS 초등 스토리 한국사 1</h1>
+      <p class="hero-sub">선사 시대부터 조선 전기까지 12단원 · 강의를 본 날마다 눌러서 체크해요!</p>
+      <div class="progress">
+        <div class="progress-head">
+          <span class="progress-text" id="progressText">불러오는 중…</span>
+          <span class="progress-pct" id="progressPct"></span>
+        </div>
+        <div class="bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0" aria-label="EBS 한국사 전체 강의 진행률">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="today-card" id="todayCard" aria-live="polite" aria-label="오늘의 강의 체크 현황">
+    <div class="today-top">
+      <span class="today-emoji" aria-hidden="true">📺</span>
+      <div class="today-text">
+        <p class="today-count" id="todayCount">오늘 0/2강 체크</p>
+        <p class="today-msg" id="todayMsg">오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요!</p>
+      </div>
+    </div>
+    <div class="today-dots" id="todayDots" aria-hidden="true"></div>
+    <a class="today-cta" id="todayCta" href="../?v=20261228e" hidden>루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+  </section>
+
+  <div class="ebs-row">
+    <a class="ebs-link" href="https://primary.ebs.co.kr/course/view?courseId=100007165" target="_blank" rel="noopener">📺 EBS 초등에서 강의 보기 <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <main id="eraList" aria-label="EBS 초등 스토리 한국사 1 강의 목차">
+    <p class="loading-note" id="loadingNote">강의 목차를 불러오는 중…</p>
+  </main>
+
+  <footer class="foot">오늘 본 강의 2개를 체크하고, 루틴에서 승인 요청까지 챙겨요 🎀</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     EBS 스토리 한국사① — 김보미 선생님, 총 36강 (courseId=100007165)
+     12단원 × (1)·(2)·(활동 북) = 36강. 시대별로 Ⅰ·Ⅱ·Ⅲ 묶음.
+     강의 제목은 EBS 초등 강좌 페이지의 36강 목록 그대로.
+     ===================================================================== */
+  const ERAS = [
+    {
+      no: 1,
+      title: 'Ⅰ. 선사 시대와 고대',
+      range: '1~12강',
+      units: [
+        { no: 1, title: '선사 시대의 생활 모습' },
+        { no: 2, title: '우리 역사 최초의 나라 고조선과 여러 나라' },
+        { no: 3, title: '삼국과 가야의 발전' },
+        { no: 4, title: '삼국 통일과 발해' }
+      ]
+    },
+    {
+      no: 2,
+      title: 'Ⅱ. 고려 시대',
+      range: '13~27강',
+      units: [
+        { no: 5, title: '후삼국을 통일한 고려' },
+        { no: 6, title: '여러 나라와 교류한 고려' },
+        { no: 7, title: '흔들리는 고려' },
+        { no: 8, title: '원 간섭기와 공민왕의 개혁' },
+        { no: 9, title: '고려의 사회와 문화' }
+      ]
+    },
+    {
+      no: 3,
+      title: 'Ⅲ. 조선 전기',
+      range: '28~36강',
+      units: [
+        { no: 10, title: '새로운 왕조, 조선' },
+        { no: 11, title: '유교의 나라, 조선' },
+        { no: 12, title: '임진왜란과 병자호란' }
+      ]
+    }
+  ];
+
+  /* 1~36강: 단원마다 (1)·(2)·(활동 북) 3강 */
+  const LECTURES = [];
+  const PART_SUFFIX = ['(1)', '(2)', '(활동 북)'];
+  ERAS.forEach((era) => {
+    era.units.forEach((unit) => {
+      const first = (unit.no - 1) * 3 + 1;
+      unit.lecs = PART_SUFFIX.map((suffix, i) => ({
+        no: first + i,
+        unit: unit.no,
+        part: i + 1,
+        title: unit.title + ' ' + suffix
+      }));
+      unit.lecs.forEach((l) => LECTURES.push(l));
+    });
+  });
+  const TOTAL = LECTURES.length; // 36
+  const GOAL_PER_DAY = 2;
+  const WEEKDAY = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+  /* ---------- Firebase (루틴 앱과 같은 RTDB) ---------- */
+  const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  const PROGRESS_URL = FB + '/routine/ebsHistoryProgress.json';
+  const WATCHED_BASE = FB + '/routine/ebsHistoryProgress/watched';
+  const KST_OFFSET_MIN = 9 * 60;
+
+  let todayKey = '';
+  let watched = {};       // { l1: { done:true, date:'YYYY-MM-DD', updatedAt:ms }, ... }
+  let quizResult = null;  // 오늘 quizResults/history_ebs (완료된 것만)
+  let loaded = false;
+  let pendingOps = 0;     // 아직 저장 중인 체크/해제 수
+  let opChain = Promise.resolve();
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function kstNow() {
+    const d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + KST_OFFSET_MIN) * 60000);
+  }
+  function kstTodayKey() {
+    const d = kstNow();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayLabel() {
+    const d = kstNow();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY[d.getDay()];
+  }
+  function shortDate(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : '';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function $(id) { return document.getElementById(id); }
+  function quizUrl() {
+    return FB + '/routine/days/' + todayKey + '/quizResults/history_ebs.json';
+  }
+
+  /* ---------- 상태 계산 ---------- */
+  function keyOf(no) { return 'l' + no; }
+
+  function parseProgress(raw) {
+    const out = {};
+    const w = raw && typeof raw === 'object' && raw.watched && typeof raw.watched === 'object' ? raw.watched : {};
+    Object.keys(w).forEach((k) => {
+      let no = 0;
+      const m = /^l(\d{1,2})$/.exec(k);
+      if (m) no = Number(m[1]);
+      else if (/^\d{1,2}$/.test(k)) no = Number(k);
+      if (!no || no < 1 || no > TOTAL) return;
+      const v = w[k];
+      if (!v || typeof v !== 'object') return;
+      if (v.done !== true && v.done !== 1) return;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '')) ? String(v.date) : '';
+      out[keyOf(no)] = { done: true, date: date, updatedAt: Number(v.updatedAt) || 0 };
+    });
+    return out;
+  }
+
+  /* 키 순서를 l1..l36으로 고정해 객체 비교를 안정적으로 */
+  function stableWatched(map) {
+    const out = {};
+    for (let no = 1; no <= TOTAL; no++) {
+      const k = keyOf(no);
+      if (map && map[k]) out[k] = { done: true, date: map[k].date || '', updatedAt: Number(map[k].updatedAt) || 0 };
+    }
+    return out;
+  }
+
+  function totalDone() {
+    let n = 0;
+    for (let no = 1; no <= TOTAL; no++) if (watched[keyOf(no)]) n++;
+    return n;
+  }
+  function todayLectures() {
+    const list = [];
+    for (let no = 1; no <= TOTAL; no++) {
+      const w = watched[keyOf(no)];
+      if (w && w.done === true && w.date === todayKey) list.push(no);
+    }
+    return list;
+  }
+  function lecturesLabel(list) {
+    return list.map((n) => n + '강').join(', ');
+  }
+  function normLectureList(v) {
+    const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+    const nums = arr.map((x) => Number(x)).filter((n) => Number.isFinite(n) && n >= 1 && n <= TOTAL);
+    return [...new Set(nums)].sort((a, b) => a - b);
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderStatic() {
+    const list = $('eraList');
+    if (!list) return;
+    list.innerHTML = ERAS.map((era) => `
+      <section class="era" aria-labelledby="eraTitle${era.no}">
+        <div class="era-head">
+          <span class="era-num" aria-hidden="true">${era.no}</span>
+          <h2 id="eraTitle${era.no}">${esc(era.title)}</h2>
+          <span class="era-range">${esc(era.range)}</span>
+        </div>
+        <div class="unit-grid">
+          ${era.units.map((unit) => `
+            <article class="unit-card" data-unit="${unit.no}">
+              <div class="unit-head">
+                <span class="unit-no">${unit.no}단원</span>
+                <h3 class="unit-title">${esc(unit.title)}</h3>
+                <span class="unit-count" data-unit-count="${unit.no}">0/3</span>
+              </div>
+              <div class="lec-list">
+                ${unit.lecs.map((lec) => `
+                  <button type="button" class="lec" data-no="${lec.no}" aria-pressed="false">
+                    <span class="lec-check" aria-hidden="true">✓</span>
+                    <span class="lec-no">${pad2(lec.no)}강</span>
+                    <span class="lec-title">${esc(lec.title)}</span>
+                  </button>`).join('')}
+              </div>
+            </article>`).join('')}
+        </div>
+      </section>`).join('');
+  }
+
+  function render() {
+    const datePill = $('datePill');
+    if (datePill) datePill.textContent = '📅 ' + todayLabel();
+
+    const total = totalDone();
+    const todayList = todayLectures();
+    const count = todayList.length;
+    const pct = Math.round((total / TOTAL) * 100);
+
+    const progressText = $('progressText');
+    if (progressText) progressText.textContent = loaded ? `${total}/${TOTAL}강 완료` : '불러오는 중…';
+    const progressPct = $('progressPct');
+    if (progressPct) progressPct.textContent = loaded ? pct + '%' : '';
+    const bar = $('progressBar');
+    if (bar) bar.setAttribute('aria-valuenow', String(total));
+    const fill = $('barFill');
+    if (fill) fill.style.transform = 'scaleX(' + (loaded ? total / TOTAL : 0) + ')';
+
+    /* 오늘의 2강 배너 */
+    const card = $('todayCard');
+    const ready = count >= GOAL_PER_DAY;
+    if (card) card.classList.toggle('is-ready', ready);
+    const countEl = $('todayCount');
+    const msgEl = $('todayMsg');
+    const dotsEl = $('todayDots');
+    const cta = $('todayCta');
+    if (countEl) countEl.textContent = ready ? `오늘 ${count}/${GOAL_PER_DAY}강 체크 완료!` : `오늘 ${count}/${GOAL_PER_DAY}강 체크`;
+    if (msgEl) {
+      if (!loaded) {
+        msgEl.textContent = '오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요!';
+      } else if (count === 0) {
+        msgEl.textContent = '오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요!';
+      } else if (count === 1) {
+        msgEl.textContent = '한 강만 더 체크하면 루틴 완료 요청이 열려요! 오늘 본 강의 2개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요.';
+      } else {
+        msgEl.textContent = '이제 루틴으로 돌아가 ‘EBS 한국사 2강 보기’에서 승인 요청을 눌러 주세요!';
+      }
+    }
+    if (dotsEl) {
+      let html = '';
+      for (let i = 1; i <= GOAL_PER_DAY; i++) {
+        html += `<span class="dot${count >= i ? ' on' : ''}">${count >= i ? '✓' : i}</span>`;
+      }
+      if (count > GOAL_PER_DAY) html += `<span class="dot extra">+${count - GOAL_PER_DAY}강</span>`;
+      html += `<span class="goal">오늘의 목표 ${GOAL_PER_DAY}강</span>`;
+      dotsEl.innerHTML = html;
+    }
+    if (cta) cta.hidden = !ready;
+
+    /* 단원 카드 · 강의 버튼 */
+    ERAS.forEach((era) => {
+      era.units.forEach((unit) => {
+        const cardEl = document.querySelector(`.unit-card[data-unit="${unit.no}"]`);
+        if (!cardEl) return;
+        let unitDone = 0;
+        unit.lecs.forEach((lec) => {
+          const w = watched[keyOf(lec.no)] || null;
+          const done = !!w;
+          if (done) unitDone++;
+          const btn = cardEl.querySelector(`.lec[data-no="${lec.no}"]`);
+          if (!btn) return;
+          const isToday = done && w.date === todayKey;
+          btn.classList.toggle('done', done);
+          btn.classList.toggle('today', isToday);
+          btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+          btn.setAttribute('aria-label', `${pad2(lec.no)}강 ${lec.title}${done ? ' 체크됨' : ' 체크 안 함'}`);
+          let tag = btn.querySelector('.lec-tag');
+          let tagText = '';
+          let isDate = false;
+          if (isToday) tagText = '오늘';
+          else if (done && w.date) { tagText = shortDate(w.date); isDate = true; }
+          if (tagText) {
+            if (!tag) {
+              tag = document.createElement('span');
+              tag.className = 'lec-tag';
+              btn.appendChild(tag);
+            }
+            tag.textContent = tagText;
+            tag.classList.toggle('date', isDate);
+          } else if (tag) {
+            tag.remove();
+          }
+        });
+        cardEl.classList.toggle('is-done', unitDone === unit.lecs.length);
+        const uc = cardEl.querySelector(`[data-unit-count="${unit.no}"]`);
+        if (uc) uc.textContent = unitDone + '/3';
+      });
+    });
+  }
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = 0;
+  function toast(msg, isErr) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast' + (isErr ? ' err' : ''); }, 2800);
+  }
+
+  /* ---------- Firebase 저장 ---------- */
+  async function writeToggle(no, wasDone, entry) {
+    const url = WATCHED_BASE + '/' + keyOf(no) + '.json';
+    if (wasDone) {
+      const r = await fetch(url, { method: 'DELETE' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } else {
+      const r = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    }
+    await fetch(PROGRESS_URL, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updatedAt: entry.updatedAt })
+    }).catch(() => {});
+  }
+
+  /* 오늘 2강 이상 → quizResults/history_ebs 완료 기록, 2강 미만 → 기록 삭제 */
+  async function reconcile() {
+    const list = todayLectures();
+    const count = list.length;
+    const total = totalDone();
+    const has = !!(quizResult && quizResult.completed === true);
+    const prevList = has ? normLectureList(quizResult.lectures) : [];
+    const sameList = JSON.stringify(prevList) === JSON.stringify(list);
+    const sameTotal = has && Number(quizResult.totalWatched) === total;
+    const sameCount = has && Number(quizResult.count) === count;
+
+    if (count >= GOAL_PER_DAY) {
+      if (has && sameList && sameTotal && sameCount) return;
+      const completedAt = has && Number(quizResult.completedAt) ? Number(quizResult.completedAt) : Date.now();
+      const payload = {
+        completed: true,
+        count: count,
+        lectures: list,
+        totalWatched: total,
+        completedAt: completedAt
+      };
+      const r = await fetch(quizUrl(), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      quizResult = Object.assign({}, quizResult || {}, payload);
+    } else if (has) {
+      const r = await fetch(quizUrl(), { method: 'DELETE' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      quizResult = null;
+    }
+  }
+
+  function enqueue(fn) {
+    const run = opChain.then(fn, fn);
+    opChain = run.catch(() => {});
+    return run;
+  }
+
+  function onLectureTap(no) {
+    const lec = LECTURES.find((l) => l.no === no);
+    if (!lec) return;
+    const key = keyOf(no);
+    const prev = watched[key] ? { done: true, date: watched[key].date, updatedAt: watched[key].updatedAt } : null;
+    const wasDone = !!prev;
+    const now = Date.now();
+    const entry = { done: true, date: todayKey, updatedAt: now };
+    if (wasDone) delete watched[key];
+    else watched[key] = entry;
+    render();
+
+    if (!wasDone) {
+      const c = todayLectures().length;
+      if (c === GOAL_PER_DAY) toast('오늘 2강 체크 완료! 루틴에서 승인 요청을 눌러 주세요 🎀');
+      else if (c > GOAL_PER_DAY) toast(`오늘 ${c}강째 체크! 루틴에서 승인 요청을 눌러 주세요 🎀`);
+    } else if (prev && prev.date === todayKey) {
+      toast('오늘 체크를 풀었어요. 2강 미만이면 완료 요청이 잠겨요.');
+    }
+
+    pendingOps++;
+    enqueue(async () => {
+      let failed = false;
+      try {
+        await writeToggle(no, wasDone, entry);
+      } catch (e) {
+        failed = true;
+        if (wasDone) {
+          if (prev) watched[key] = prev;
+        } else {
+          delete watched[key];
+        }
+        render();
+        toast('저장하지 못했어요. 잠시 후 다시 눌러 주세요.', true);
+      }
+      try {
+        await reconcile();
+      } catch (e2) {
+        if (!failed) toast('완료 기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    }).finally(() => { pendingOps--; });
+  }
+
+  /* ---------- 다른 기기와 맞추기 ---------- */
+  async function pollRemote(force) {
+    if (pendingOps > 0) return;
+    if (!force && document.visibilityState === 'hidden') return;
+    const newKey = kstTodayKey();
+    if (newKey !== todayKey) {
+      todayKey = newKey;
+      render();
+    }
+    try {
+      const r = await fetch(PROGRESS_URL, { cache: 'no-store' });
+      if (!r.ok) return;
+      const remote = parseProgress(await r.json());
+      if (pendingOps > 0) return;
+      if (JSON.stringify(stableWatched(remote)) !== JSON.stringify(stableWatched(watched))) {
+        watched = remote;
+        render();
+      }
+      const q = await fetch(quizUrl(), { cache: 'no-store' });
+      if (q.ok) {
+        const j = await q.json();
+        quizResult = j && typeof j === 'object' && j.completed === true ? j : null;
+      }
+      if (pendingOps > 0) return;
+      await reconcile();
+      render();
+    } catch (e) { /* 연결이 끊긴 동안은 조용히 넘어감 */ }
+  }
+
+  /* ---------- 시작 ---------- */
+  async function init() {
+    todayKey = kstTodayKey();
+    renderStatic();
+    render();
+
+    let pOk = false, qOk = false;
+    try {
+      const r = await fetch(PROGRESS_URL, { cache: 'no-store' });
+      if (r.ok) {
+        watched = parseProgress(await r.json());
+        pOk = true;
+      }
+    } catch (e) {}
+    try {
+      const r = await fetch(quizUrl(), { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        quizResult = j && typeof j === 'object' && j.completed === true ? j : null;
+        qOk = true;
+      }
+    } catch (e) {}
+
+    loaded = true;
+    render();
+    if (!pOk && !qOk) toast('기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.', true);
+    else if (pOk && qOk) {
+      try { await reconcile(); render(); } catch (e) {}
+    }
+
+    $('eraList').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.lec');
+      if (!btn) return;
+      onLectureTap(Number(btn.dataset.no));
+    });
+
+    setInterval(() => pollRemote(false), 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pollRemote(true);
+    });
+    window.addEventListener('focus', () => pollRemote(true));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
