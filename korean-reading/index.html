@@ -371,6 +371,26 @@
     .today-cta { color: #fff; }
   }
 
+  /* ---------- 주말 복습 퀴즈 링크 ---------- */
+  .link-row { margin-top: 12px; }
+  .link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 9px 14px;
+    border-radius: 15px;
+    border: 2px solid var(--cream-line);
+    background: var(--cream);
+    color: var(--cream-text);
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+  }
+  .link-btn:active { opacity: .75; }
+
   /* ---------- 주차 · 회차 목록 ---------- */
   .week { margin-top: 26px; }
   .week-head {
@@ -612,7 +632,7 @@
 </style>
 </head>
 <body>
-<a class="back-home" href="../?v=20261229b"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<a class="back-home" href="../?v=20261229c"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
 <div class="wrap">
   <header class="hero">
     <div class="hero-pills">
@@ -674,8 +694,12 @@
       </div>
     </div>
     <div class="today-dots" id="todayDots" aria-hidden="true"></div>
-    <a class="today-cta" id="todayCta" href="../?v=20261229b" hidden>루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+    <a class="today-cta" id="todayCta" href="../?v=20261229c" hidden>루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
   </section>
+
+  <div class="link-row">
+    <a class="link-btn" href="quiz.html?v=20261229c">🧠 주말 복습 퀴즈 (토·일) 풀러 가기 <span aria-hidden="true">→</span></a>
+  </div>
 
   <main id="weekList" aria-label="뿌리깊은 초등국어 독해력 5단계 목차">
     <p class="loading-note" id="loadingNote">국어 독해 문제집 목차를 불러오는 중…</p>

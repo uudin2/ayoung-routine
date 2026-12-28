@@ -320,6 +320,12 @@ img { max-width: 100%; }
   word-break: keep-all; text-wrap: balance;
 }
 .mission-note.note-done { color: #d6306f; font-weight: 800; }
+.mission-note.note-deadline { color: #b3245a; font-weight: 800; }
+.mission-note.note-closed { color: #a2232f; font-weight: 800; }
+.mission-note.note-quizplan { color: #245a9b; font-weight: 800; }
+.sheet-sub.deadline-open { color: #b3245a; font-weight: 800; }
+.sheet-sub.deadline-closed { color: #a2232f; font-weight: 800; }
+.sheet-sub.kr-plan-note { color: #245a9b; font-weight: 800; }
 
 /* ── 연속 미완료 배지 ───────────────────────────────── */
 .mission-card.streak-warn { border-color: var(--amber-line); box-shadow: 0 5px 0 rgba(242, 209, 130, .45); }

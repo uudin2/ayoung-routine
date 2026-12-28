@@ -10,8 +10,8 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261229b';
-  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac'];
+  const CACHE_V = '20261229c';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
     english_prep_am: 'english_prep',
@@ -35,6 +35,14 @@
       locked: '국어 독해 문제집 목차에서 오늘 푼 회차 1개를 체크한 뒤 루틴에서 승인 요청을 눌러 주세요! ‘📖 국어 독해 문제집 목차 보러 가기’에서 오늘 푼 회차를 1개 이상 체크하면 ‘완료 요청하기’ 버튼이 열려요.',
       ready: '오늘 푼 국어 독해 회차를 체크했어요! 완료를 요청해 볼까요?',
     },
+    korean_quiz_sat: {
+      locked: '국어 독해 복습 퀴즈를 끝까지 풀고 틀린 문제까지 다시 풀어야 ‘완료 요청하기’ 버튼이 생겨요! ‘🧠 국어 독해 복습 퀴즈 풀러 가기’에서 오늘의 복습 문제를 모두 맞히면 ‘완료 요청하기’ 버튼이 열려요.',
+      ready: '오늘의 국어 독해 복습 퀴즈를 다 풀었어요! 완료를 요청해 볼까요?',
+    },
+    korean_quiz_sun: {
+      locked: '국어 독해 복습 퀴즈를 끝까지 풀고 틀린 문제까지 다시 풀어야 ‘완료 요청하기’ 버튼이 생겨요! ‘🧠 국어 독해 복습 퀴즈 풀러 가기’에서 오늘의 복습 문제를 모두 맞히면 ‘완료 요청하기’ 버튼이 열려요.',
+      ready: '오늘의 국어 독해 복습 퀴즈를 다 풀었어요! 완료를 요청해 볼까요?',
+    },
   };
   const READING_MISSIONS = ['reading', 'reading_am'];
   // 주 1회 미션: 월~일 한 주 동안 활성 요일 중 한 번만 완료해도 그 주는 미완료·패널티 없음
@@ -49,6 +57,8 @@
     history_ebs_vac: { href: 'ebs-history/?v=' + CACHE_V, label: '📺 EBS 강의 목차 보러 가기' },
     history_quiz_sun: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
     korean_reading_vac: { href: 'korean-reading/?v=' + CACHE_V, label: '📖 국어 독해 문제집 목차 보러 가기' },
+    korean_quiz_sat: { href: 'korean-reading/quiz.html?mode=sat&v=' + CACHE_V, label: '🧠 국어 독해 복습 퀴즈 풀러 가기' },
+    korean_quiz_sun: { href: 'korean-reading/quiz.html?mode=sun&v=' + CACHE_V, label: '🧠 국어 독해 복습 퀴즈 풀러 가기' },
   };
 
   let raw = {};
@@ -61,6 +71,8 @@
     settings: { ...DEFAULT_SETTINGS },
     ebsHistoryProgress: null,
     historyProgress: null,
+    koreanReadingProgress: null,
+    koreanReadingReview: null,
   };
 
   let todayStr = '';
@@ -209,6 +221,8 @@
       settings: normSettings(d.settings),
       ebsHistoryProgress: d.ebsHistoryProgress && typeof d.ebsHistoryProgress === 'object' ? d.ebsHistoryProgress : null,
       historyProgress: d.historyProgress && typeof d.historyProgress === 'object' ? d.historyProgress : null,
+      koreanReadingProgress: d.koreanReadingProgress && typeof d.koreanReadingProgress === 'object' ? d.koreanReadingProgress : null,
+      koreanReadingReview: d.koreanReadingReview && typeof d.koreanReadingReview === 'object' ? d.koreanReadingReview : null,
     };
   }
 
@@ -323,6 +337,20 @@
     return bits.join(' · ');
   }
 
+  function koreanReviewBadgeText(qr, id) {
+    const dayTxt = id === 'korean_quiz_sat' ? '토요일' : '일요일';
+    const nums = qr.rounds || [];
+    const label = nums.map((n) => String(n).padStart(2, '0') + '회').join('·');
+    const total = qr.total || 0;
+    if (total === 0 && !label) return `국어 독해 ${dayTxt} 복습 · 복습할 회차 없음`;
+    const bits = [`국어 독해 ${dayTxt} 복습`];
+    if (label) bits.push(label);
+    bits.push(`${total}문제 중 첫 시도 ${qr.firstCorrect}개 정답`);
+    if (qr.wrongCount > 0) bits.push(`오답 ${qr.wrongCount}개 복습 끝`);
+    else bits.push('모두 정답!');
+    return bits.join(' · ');
+  }
+
   function quizBadgeHtml(qr, id) {
     if (id === 'history_quiz_sun') {
       const hs = historySunStatus();
@@ -342,6 +370,9 @@
     }
     if (qid === 'korean_reading_vac') {
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📖</span><span>${esc(koreanReadingBadgeText(qr))}</span></div>`;
+    }
+    if (qid === 'korean_quiz_sat' || qid === 'korean_quiz_sun') {
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">🧠</span><span>${esc(koreanReviewBadgeText(qr, qid))}</span></div>`;
     }
     if (qid === 'history_quiz' && (qr.mode === 'review' || qr.unit === 0)) {
       const firstTry = Math.min(qr.total, qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect);
@@ -448,6 +479,86 @@
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
     if (set.size === 2 && set.has(2) && set.has(4)) return '화·목';
     return Array.from(set).map((d) => WEEKDAY[d]).join('·');
+  }
+
+  /* ───────────── 국어 독해 문제집 마감 시간 & 주말 복습 퀴즈 배분 ─────────────
+     - 국어 독해 문제집 1회 풀기(korean_reading_vac) 완료 요청 마감: 월·수·금 16:30, 화·목 15:00 (KST)
+     - 주말 복습 퀴즈: 이번 주(월~일) 체크한 회차 N개를 토=올림(N/2), 일=내림(N/2)로 나눠 출제 */
+  function koreanReadingDeadline(dateKey) {
+    const dow = utcDow(dateKey);
+    if (dow === 2 || dow === 4) return { hour: 15, min: 0, label: '오후 3시' };
+    return { hour: 16, min: 30, label: '오후 4시 30분' };
+  }
+  function koreanReadingClosedNow(dateKey) {
+    const dl = koreanReadingDeadline(dateKey);
+    const n = kstNow();
+    return n.getHours() > dl.hour || (n.getHours() === dl.hour && n.getMinutes() >= dl.min);
+  }
+  function koreanReadingDeadlineText(dateKey) {
+    const dk = dateKey || todayStr || dateStr(kstNow());
+    const dl = koreanReadingDeadline(dk);
+    if (koreanReadingClosedNow(dk)) return `⏰ 마감 시간(${dl.label})이 지나서 완료 요청할 수 없어요`;
+    return `⏰ ${dl.label}까지 완료요청!`;
+  }
+
+  function koreanQuizPlanFor(mode) {
+    const dateKey = todayStr || dateStr(kstNow());
+    const prog = state.koreanReadingProgress;
+    const rev = state.koreanReadingReview;
+    const done = [];
+    if (prog && prog.rounds && typeof prog.rounds === 'object') {
+      Object.keys(prog.rounds).forEach((k) => {
+        const v = prog.rounds[k];
+        const m = /^r(\d{1,2})$/.exec(k) || /^(\d{1,2})$/.exec(k);
+        if (!v || typeof v !== 'object' || !m) return;
+        if (v.done !== true && v.done !== 1) return;
+        const no = Number(m[1]);
+        if (!(no >= 1 && no <= 40)) return;
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '')) ? String(v.date) : '';
+        done.push({ no: no, date: date });
+      });
+    }
+    done.sort((a, b) => a.no - b.no);
+    const reviewed = new Set();
+    if (rev && rev.rounds && typeof rev.rounds === 'object') {
+      Object.keys(rev.rounds).forEach((k) => {
+        const m = /^r(\d{1,2})$/.exec(k) || /^(\d{1,2})$/.exec(k);
+        if (m && rev.rounds[k]) reviewed.add(Number(m[1]));
+      });
+    }
+    const dow = utcDow(dateKey);
+    const weekStart = addDaysStr(dateKey, -((dow + 6) % 7));
+    const weekEnd = addDaysStr(weekStart, 6);
+    const weekItems = done.filter((r) => r.date && r.date >= weekStart && r.date <= weekEnd).sort((a, b) => a.no - b.no);
+    let source = 'week';
+    let items = weekItems;
+    if (!weekItems.length) {
+      source = 'older';
+      items = done.filter((r) => !reviewed.has(r.no)).sort((a, b) => a.no - b.no);
+    }
+    const N = items.length;
+    const satCount = Math.ceil(N / 2);
+    let rounds = [];
+    if (source === 'week') rounds = (mode === 'sat') ? items.slice(0, satCount) : items.slice(satCount);
+    else if (mode === 'sat') rounds = items.slice(0, Math.min(3, satCount));
+    else rounds = items.length <= 2 ? items.slice() : items.slice(-2);
+    return { source, weekCount: N, satCount, sunCount: N - satCount, rounds: rounds.map((r) => r.no), items: items.map((r) => r.no) };
+  }
+
+  function koreanQuizPlanText(mode) {
+    const p = koreanQuizPlanFor(mode);
+    const listLabel = p.rounds.length ? ' (' + p.rounds.map((n) => pad2(n) + '회').join('·') + ')' : '';
+    if (p.source === 'week') {
+      if (p.rounds.length) return `이번 주 ${p.weekCount}회 풀어서 오늘 ${p.rounds.length}일치!${listLabel}`;
+      return mode === 'sun' ? `이번 주 ${p.weekCount}회 풀어서 일요일 복습 분량이 없어요 · 바로 완료 처리!` : '이번 주에 푼 회차가 없어요 · 평일 목차에 먼저 체크!';
+    }
+    if (p.rounds.length) return `아직 복습 안 한 지난 회차 ${p.rounds.length}회 복습하기${listLabel}`;
+    return mode === 'sun' ? '복습할 회차가 없어요 · 바로 완료 처리!' : '이번 주에 푼 회차가 없어요 · 평일 목차에 먼저 체크!';
+  }
+
+  function koreanQuizLockedNote(id) {
+    if (id !== 'korean_quiz_sat' && id !== 'korean_quiz_sun') return '';
+    return `<p class="sheet-sub kr-plan-note">🧠 ${esc(koreanQuizPlanText(id === 'korean_quiz_sat' ? 'sat' : 'sun'))}</p>`;
   }
 
   /* ───────────── 방학 한국사 일요일 미션 (history_quiz_sun) ─────────────
@@ -975,6 +1086,7 @@
     }
   }
 
+  let lastDeadlineClosed = null;
   function tickClock() {
     const n = kstNow();
     const h = n.getHours();
@@ -989,6 +1101,14 @@
     if (ds !== todayStr) {
       todayStr = ds;
       render();
+    }
+    // 국어 독해 마감 시각(화·목 15:00 / 월·수·금 16:30)을 지나는 순간 카드·모달을 다시 그린다
+    const dlSig = koreanReadingClosedNow(ds) ? '1' : '0';
+    if (lastDeadlineClosed === null) lastDeadlineClosed = dlSig;
+    else if (dlSig !== lastDeadlineClosed) {
+      lastDeadlineClosed = dlSig;
+      render();
+      if (sheetMission && !document.getElementById('sheet').hidden) renderSheet();
     }
     renderCountdown(n);
     updateConn();
@@ -1181,6 +1301,13 @@
         badge = '<span class="badge badge-ai-done">💌</span>';
         label = '💌 봄순이 첨삭 도착!';
         noteHtml = '<span class="mission-note note-done">눌러서 봄순이 첨삭을 확인해요!</span>';
+      }
+      if (m.id === 'korean_reading_vac' && st.state === 'todo') {
+        const krClosed = koreanReadingClosedNow(todayStr || dateStr(kstNow()));
+        noteHtml = `<span class="mission-note ${krClosed ? 'note-closed' : 'note-deadline'}">${esc(koreanReadingDeadlineText())}</span>`;
+      }
+      if ((m.id === 'korean_quiz_sat' || m.id === 'korean_quiz_sun') && st.state === 'todo') {
+        noteHtml = `<span class="mission-note note-quizplan">🧠 ${esc(koreanQuizPlanText(m.id === 'korean_quiz_sat' ? 'sat' : 'sun'))}</span>`;
       }
       const s = sk[m.id];
       const weekDoneToday = !!(s && s.weeklyOnce && s.weekGoalMet && st.state === 'todo');
@@ -1633,21 +1760,35 @@
       } else if (isQuiz && !qr) {
         body.innerHTML = `
           ${goHtml}
+          ${koreanQuizLockedNote(m.id)}
           <p class="sheet-lead">${esc(quizText.locked)}</p>`;
       } else if (isQuiz) {
+        const isKrRead = m.id === 'korean_reading_vac';
+        const krClosed = isKrRead && koreanReadingClosedNow(todayStr || dateStr(kstNow()));
         const doneBtnLabel = qid === 'history_ebs'
           ? `오늘 ${qr.count || (qr.lectures ? qr.lectures.length : 0)}강 시청 완료! · 완료 요청하기`
           : qid === 'korean_reading_vac'
           ? `오늘 ${qr.count || (qr.rounds ? qr.rounds.length : 0)}회 풀었어요! · 완료 요청하기`
+          : qid === 'korean_quiz_sat' || qid === 'korean_quiz_sun'
+          ? (Number(qr.total) > 0 ? `오늘 ${qr.total}문제 복습 완료! · 완료 요청하기` : '오늘 복습할 회차 없음 · 완료 요청하기')
           : '다 풀었어요 · 완료 요청하기';
-        body.innerHTML = `
-          ${goHtml}
-          ${quizBadgeHtml(qr, m.id)}
-          <p class="sheet-lead">${esc(quizText.ready)}</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btnDoneRequest">${esc(doneBtnLabel)}</button>
-          </div>`;
-        document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+        if (krClosed) {
+          body.innerHTML = `
+            ${goHtml}
+            ${quizBadgeHtml(qr, m.id)}
+            <p class="sheet-lead deadline-closed">${esc(koreanReadingDeadlineText())}</p>
+            <p class="sheet-sub">⏰ 마감 시간이 지나 오늘은 완료 요청을 할 수 없어요. 이미 요청한 것은 그대로 유지돼요.</p>`;
+        } else {
+          body.innerHTML = `
+            ${goHtml}
+            ${isKrRead ? `<p class="sheet-sub deadline-open">${esc(koreanReadingDeadlineText())}</p>` : ''}
+            ${quizBadgeHtml(qr, m.id)}
+            <p class="sheet-lead">${esc(quizText.ready)}</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btnDoneRequest">${esc(doneBtnLabel)}</button>
+            </div>`;
+          document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+        }
       } else {
         body.innerHTML = `
           ${goHtml}

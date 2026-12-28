@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>아영이 국어 독해 복습 퀴즈</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* =====================================================================
+     아영이 국어 독해 복습 퀴즈 — 토요일/일요일 주말 복습
+     - 이번 주 평일에 체크한 회차를 반으로 나눠 토요일(올림)·일요일(내림)에 출제
+     - 다 풀고 틀린 문제까지 다시 맞히면 days/{오늘}/quizResults/korean_quiz_sat|sun 기록
+     ===================================================================== */
+  :root {
+    --ground: #FFF3F7;
+    --card: #FFFFFF;
+    --ink: #46283A;
+    --quiet: #6E4B5E;
+    --line: #FFD6E6;
+    --line-strong: #F3A9C6;
+    --pink: #C22964;
+    --pink-text: #A11F54;
+    --pink-soft: #FFE4EE;
+    --pink-mist: #FFF7FA;
+    --pink-shadow: rgba(194, 41, 100, .28);
+    --cream: #FFF4DC;
+    --cream-line: #F1DFC2;
+    --cream-text: #6E4E20;
+    --ok: #1F6B4A;
+    --ok-bg: #E4F6EC;
+    --ok-line: #9AD6B8;
+    --bad: #A2232F;
+    --bad-bg: #FFE9EB;
+    --bad-line: #F0B6BD;
+    --bar-bg: #FFE1ED;
+    --toast-bg: #46283A;
+    --toast-text: #FFFFFF;
+    --focus: #C22964;
+    --shadow: 0 8px 22px rgba(194, 74, 122, .10);
+    --hero-a: #FFFFFF;
+    --hero-b: #FFF3F8;
+    --hero-c: #FFF5E1;
+    --hero-glow: #FFDCEC;
+    --hero-dot: #FFD3E4;
+    --m-bg: #FFE1EE;
+    --m-fur: #FFFFFF;
+    --m-line: #F2A8C6;
+    --m-inner: #FFC4DC;
+    --m-eye: #5B3448;
+    --m-bow: #FF8FB8;
+    --m-bow-dark: #F06A9C;
+    --m-star: #FFD37A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #231620;
+      --card: #32222D;
+      --ink: #FCEDF4;
+      --quiet: #D9B6C7;
+      --line: #5B3A4D;
+      --line-strong: #A95E82;
+      --pink: #C22964;
+      --pink-text: #FF9EC2;
+      --pink-soft: #4C2B3D;
+      --pink-mist: #2A1C25;
+      --pink-shadow: rgba(0, 0, 0, .40);
+      --cream: #3F3024;
+      --cream-line: #6E5636;
+      --cream-text: #FFE7BD;
+      --ok: #8ADBB4;
+      --ok-bg: #233A30;
+      --ok-line: #3F6E57;
+      --bad: #FFA6B0;
+      --bad-bg: #40222A;
+      --bad-line: #7A3C47;
+      --bar-bg: #4C2B3D;
+      --toast-bg: #FCEDF4;
+      --toast-text: #46283A;
+      --focus: #FF9EC2;
+      --shadow: 0 8px 22px rgba(0, 0, 0, .35);
+      --hero-a: #3A2633;
+      --hero-b: #34222E;
+      --hero-c: #3A2C22;
+      --hero-glow: #4A2C40;
+      --hero-dot: #5D3A4D;
+      --m-bg: #4A2B3E;
+      --m-fur: #FFF7FB;
+      --m-line: #F2A8C6;
+      --m-inner: #FFC4DC;
+      --m-eye: #5B3448;
+      --m-bow: #FF8FB8;
+      --m-bow-dark: #F06A9C;
+      --m-star: #FFD37A;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--ground);
+    background-image:
+      radial-gradient(circle at 10% -4%, #FFE0EE 0, transparent 40%),
+      radial-gradient(circle at 92% 4%, #FFF0C9 0, transparent 36%),
+      radial-gradient(circle at 50% 100%, #FFE6F1 0, transparent 45%);
+    background-attachment: fixed;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        radial-gradient(circle at 10% -4%, #3B2233 0, transparent 42%),
+        radial-gradient(circle at 92% 4%, #3A2D22 0, transparent 36%),
+        radial-gradient(circle at 50% 100%, #34202E 0, transparent 45%);
+    }
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .wrap {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 4px 14px calc(46px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 700px) {
+    .wrap { padding: 10px 24px calc(56px + env(safe-area-inset-bottom)); }
+  }
+  .back-home {
+    display: flex; align-items: center; gap: 6px;
+    max-width: 940px; width: 100%; margin: 0 auto; padding: 12px 14px 0;
+    min-height: 44px;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+    text-decoration: none;
+  }
+  .back-home:active { opacity: .65; }
+  @media (min-width: 700px) {
+    .back-home { padding: 18px 24px 0; }
+  }
+
+  /* ---------- 히어로 ---------- */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "pills mascot" "main main";
+    column-gap: 10px;
+    overflow: hidden;
+    padding: 16px 16px 16px;
+    border-radius: 28px;
+    border: 2px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--hero-glow) 0%, transparent 58%),
+      linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(var(--hero-dot) 1.5px, transparent 1.7px);
+    background-size: 20px 20px;
+    opacity: .5;
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .hero-pills { grid-area: pills; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 30px; padding: 3px 11px; border-radius: 999px;
+    background: var(--card); border: 1.5px solid var(--line);
+    color: var(--pink-text); font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .hero-side { grid-area: mascot; width: 78px; margin: -10px -6px -8px 0; align-self: start; }
+  .hero-side svg { display: block; width: 100%; height: auto; }
+  .hero-main { grid-area: main; min-width: 0; }
+  .hero-title {
+    margin: 10px 0 0;
+    font-family: Jua, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 400; font-size: clamp(25px, 6.4vw, 34px); line-height: 1.18; color: var(--ink);
+  }
+  .hero-sub { margin: 7px 0 0; font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .progress { margin-top: 14px; }
+  .progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .progress-text { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .progress-pct { font-size: 13.5px; font-weight: 800; color: var(--pink-text); }
+  .bar { margin-top: 7px; height: 10px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #FF8FB8, #C22964);
+    transform-origin: left center; transform: scaleX(0); transition: transform .28s ease-out;
+  }
+  @media (min-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 136px;
+      grid-template-areas: "pills mascot" "main mascot";
+      align-items: center; column-gap: 22px; padding: 24px 28px 22px;
+    }
+    .hero-side { width: 136px; margin: 0 -6px 0 0; align-self: center; }
+  }
+
+  /* ---------- 공통 카드 ---------- */
+  .card {
+    margin-top: 16px; padding: 15px 15px 15px;
+    border-radius: 22px; border: 2px solid var(--line);
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  .plan-card { border-color: var(--line-strong); }
+  .plan-title {
+    margin: 0 0 8px; font-size: 13.5px; font-weight: 800; color: var(--pink-text);
+  }
+  .round-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .round-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--pink-soft); border: 1.5px solid var(--line-strong);
+    color: var(--pink-text); font-size: 13px; font-weight: 800;
+  }
+  .round-chip b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 14px; }
+  .plan-note { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--quiet); }
+
+  /* ---------- 문제 카드 ---------- */
+  .q-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .q-card {
+    padding: 14px 13px 13px; border-radius: 20px;
+    border: 2px solid var(--line); background: var(--card); box-shadow: var(--shadow);
+  }
+  .q-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .q-no {
+    flex: none; width: 28px; height: 28px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--pink); color: #fff;
+    font-family: Jua, Pretendard, sans-serif; font-size: 15px; line-height: 1;
+  }
+  .q-tag {
+    padding: 2px 9px; border-radius: 999px;
+    background: var(--pink-soft); color: var(--pink-text);
+    font-size: 11.8px; font-weight: 800; line-height: 1.5;
+  }
+  .q-tag.appendix { background: var(--cream); color: var(--cream-text); border: 1px solid var(--cream-line); }
+  .q-text { margin: 9px 0 0; font-size: 15.5px; font-weight: 800; line-height: 1.5; color: var(--ink); }
+  .q-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
+  .choice {
+    display: flex; align-items: flex-start; gap: 9px;
+    width: 100%; min-height: 50px; padding: 10px 12px;
+    border-radius: 15px; border: 2px solid var(--line);
+    background: var(--pink-mist); color: var(--ink);
+    text-align: left; font-size: 14.5px; font-weight: 700; line-height: 1.45;
+    cursor: pointer; -webkit-user-select: none; user-select: none;
+    transition: transform .12s ease, background-color .16s ease, border-color .16s ease;
+  }
+  .choice:active { transform: scale(.985); }
+  .choice-no { flex: none; font-weight: 800; color: var(--pink-text); }
+  .choice-text { min-width: 0; flex: 1 1 auto; }
+  .choice.selected { border-color: var(--pink); background: var(--pink-soft); box-shadow: 0 4px 12px var(--pink-shadow); }
+  .choice.selected .choice-no { color: var(--pink); }
+  .choice:disabled { cursor: default; }
+  .choice.correct { border-color: var(--ok-line); background: var(--ok-bg); }
+  .choice.correct .choice-no { color: var(--ok); }
+  .choice.wrong { border-color: var(--bad-line); background: var(--bad-bg); }
+  .choice.wrong .choice-no { color: var(--bad); }
+
+  .review-my, .review-ans { margin: 10px 0 0; font-size: 13.8px; font-weight: 800; line-height: 1.45; }
+  .review-my { color: var(--bad); }
+  .review-ans { color: var(--ok); }
+  .explain {
+    margin-top: 9px; padding: 10px 12px; border-radius: 14px;
+    background: var(--cream); border: 1.5px solid var(--cream-line);
+    color: var(--cream-text); font-size: 13.5px; font-weight: 700; line-height: 1.5;
+  }
+
+  /* ---------- 제출 · 결과 ---------- */
+  .submit-bar { margin-top: 16px; }
+  .submit-hint { margin: 0 0 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .big-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 52px; padding: 12px 16px;
+    border-radius: 18px; border: none;
+    background: var(--pink); color: #fff;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 16px var(--pink-shadow);
+    transition: transform .12s ease, opacity .15s ease;
+  }
+  .big-btn:active { transform: scale(.98); }
+  .big-btn:disabled { opacity: .45; box-shadow: none; cursor: default; }
+  .big-btn.ghost { background: var(--card); color: var(--pink-text); border: 2px solid var(--line-strong); box-shadow: none; }
+
+  .score-card {
+    margin-top: 16px; padding: 20px 16px 18px; text-align: center;
+    border-radius: 24px; border: 2px solid var(--line-strong);
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  .score-card.is-done { border-color: #7BC49D; background: linear-gradient(180deg, var(--ok-bg) 0%, var(--card) 90%); }
+  .score-emoji { font-size: 40px; line-height: 1; }
+  .score-title {
+    margin: 8px 0 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+    font-size: clamp(20px, 5.2vw, 26px); line-height: 1.25; color: var(--ink);
+  }
+  .score-big { margin: 6px 0 0; font-family: Jua, Pretendard, sans-serif; font-size: 34px; color: var(--pink); line-height: 1.1; }
+  .score-card.is-done .score-big { color: var(--ok); }
+  .score-sub { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--quiet); line-height: 1.55; }
+  .score-card .round-chips { justify-content: center; margin-top: 12px; }
+
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 14px; min-height: 50px; padding: 10px 14px;
+    border-radius: 16px; background: var(--pink); color: #fff;
+    font-size: 15.5px; font-weight: 800; text-decoration: none;
+    box-shadow: 0 6px 16px var(--pink-shadow);
+  }
+  .cta:active { transform: scale(.98); opacity: .9; }
+  .cta.soft { background: var(--cream); color: var(--cream-text); border: 2px solid var(--cream-line); box-shadow: none; }
+
+  .foot-links { margin-top: 18px; text-align: center; font-size: 13.5px; font-weight: 800; }
+  .foot-links a { display: inline-block; min-height: 44px; padding: 11px 10px; color: var(--pink-text); text-decoration: none; }
+  .foot { margin: 24px 8px 0; text-align: center; font-size: 13px; color: var(--quiet); line-height: 1.6; }
+  .loading-note { margin: 26px 0 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--quiet); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 70;
+    max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 22px;
+    background: var(--toast-bg); color: var(--toast-text);
+    font-size: 14.5px; font-weight: 700; text-align: center;
+    opacity: 0; transform: translate(-50%, 16px); transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { background: #8E2A3A; color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="back-home" href="../?v=20261229c"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-pills">
+      <span class="pill" id="datePill">오늘</span>
+      <span class="pill" id="modePill">복습 퀴즈</span>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <svg viewBox="0 0 140 140" focusable="false">
+        <circle cx="70" cy="74" r="62" fill="var(--m-bg)"/>
+        <path d="M42 52 L40 30 L58 42 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M98 52 L100 30 L82 42 Z" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4" stroke-linejoin="round"/>
+        <circle cx="70" cy="72" r="38" fill="var(--m-fur)" stroke="var(--m-line)" stroke-width="3.4"/>
+        <ellipse cx="56" cy="66" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <ellipse cx="84" cy="66" rx="4.6" ry="5.8" fill="var(--m-eye)"/>
+        <circle cx="57.7" cy="64" r="1.7" fill="#fff"/>
+        <circle cx="85.7" cy="64" r="1.7" fill="#fff"/>
+        <path d="M66 75 q4 3.4 8 0" fill="none" stroke="var(--m-eye)" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="45" cy="75" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <ellipse cx="95" cy="75" rx="6" ry="3.4" fill="var(--m-bow)" opacity=".55"/>
+        <g transform="translate(104 46) rotate(18)">
+          <path d="M0 0 L-15 -8 Q-20 0 -15 8 Z" fill="var(--m-bow)"/>
+          <path d="M0 0 L15 -8 Q20 0 15 8 Z" fill="var(--m-bow)"/>
+          <circle cx="0" cy="0" r="4.6" fill="var(--m-bow-dark)"/>
+        </g>
+        <g>
+          <rect x="34" y="94" width="72" height="24" rx="7" fill="#FFE7A8" stroke="var(--m-line)" stroke-width="3"/>
+          <path d="M48 100 L58 106 L48 112 M74 100 L84 106 L74 112" fill="none" stroke="var(--pink-text)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <path d="M22 74 l2.4 5.8 5.8 2.4 -5.8 2.4 -2.4 5.8 -2.4 -5.8 -5.8 -2.4 5.8 -2.4z" fill="var(--m-star)"/>
+        <path d="M118 68 l1.8 4.3 4.3 1.8 -4.3 1.8 -1.8 4.3 -1.8 -4.3 -4.3 -1.8 4.3 -1.8z" fill="var(--m-star)" opacity=".9"/>
+      </svg>
+    </div>
+    <div class="hero-main">
+      <h1 class="hero-title">국어 독해 복습 퀴즈</h1>
+      <p class="hero-sub" id="heroSub">이번 주 푼 국어 독해 회차를 복습해요!</p>
+      <div class="progress">
+        <div class="progress-head">
+          <span class="progress-text" id="progressText">불러오는 중…</span>
+          <span class="progress-pct" id="progressPct"></span>
+        </div>
+        <div class="bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="복습 퀴즈 진행률">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="loading-note">복습 퀴즈를 준비하는 중…</p>
+  </main>
+
+  <footer class="foot">평일에 푼 회차를 토요일·일요일로 나눠 복습해요 🎀</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="quiz-bank.js?v=20261229c"></script>
+<script>
+(() => {
+  'use strict';
+
+  const B = window.KOREAN_READING_BANK;
+  const ROUND_TITLES = B.rounds;
+  const WEEKS = B.weeks;
+  const MISSION_SAT = 'korean_quiz_sat';
+  const MISSION_SUN = 'korean_quiz_sun';
+  const WEEKDAY = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  const KST_OFFSET_MIN = 9 * 60;
+
+  /* ---------- URL · 날짜 ---------- */
+  const params = new URLSearchParams(location.search);
+  const modeParam = params.get('mode');
+  let mode = (modeParam === 'sat' || modeParam === 'sun') ? modeParam : '';
+  const missionId = () => (mode === 'sat' ? MISSION_SAT : MISSION_SUN);
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function kstNow() {
+    const d = new Date();
+    return new Date(d.getTime() + (d.getTimezoneOffset() + KST_OFFSET_MIN) * 60000);
+  }
+  function kstTodayKey() {
+    const d = kstNow();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function ymdToUtc(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : null;
+  }
+  function utcYmd(d) {
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function addDaysStr(s, delta) {
+    const d = ymdToUtc(s);
+    if (!d) return '';
+    d.setUTCDate(d.getUTCDate() + delta);
+    return utcYmd(d);
+  }
+  function mondayOf(s) {
+    const d = ymdToUtc(s);
+    if (!d) return '';
+    return addDaysStr(s, -((d.getUTCDay() + 6) % 7));
+  }
+  function todayLabel() {
+    const d = kstNow();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY[d.getDay()];
+  }
+  function shortDate(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : '';
+  }
+  function titleOf(no) { return ROUND_TITLES[String(no)] || ''; }
+  function weekOfRound(no) { return Math.floor((Number(no) - 1) / 5) + 1; }
+  function weekInfo(w) { return WEEKS.find((x) => x.no === w) || null; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- Firebase ---------- */
+  const FB = 'https://ayoung-routine-default-rtdb.firebaseio.com';
+  const PROGRESS_URL = FB + '/routine/koreanReadingProgress.json';
+  const REVIEW_URL = FB + '/routine/koreanReadingReview.json';
+  function quizUrl(today) { return FB + '/routine/days/' + today + '/quizResults/' + missionId() + '.json'; }
+
+  /* ---------- 상태 ---------- */
+  let todayKey = '';
+  let dow = 0;
+  let progress = null;
+  let review = null;
+  let quizResult = null;
+  let plan = null;          // { source, weekCount, satCount, sunCount, rounds:[nos], items:[nos] }
+  let questions = [];       // 준비된 문제(선택지 섞임)
+  let answers = [];         // 1차 풀이: 선택 번호 or null
+  let firstPass = null;     // { total, firstCorrect, wrongCount }
+  let attemptWrong = [];    // 현재 다시 풀 문제의 원래 index 목록
+  let retryAnswers = [];
+  let phase = 'loading';    // loading | quiz | result | retry | done | noquota | empty | error
+
+  /* ---------- 선택지 섞기 ---------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function prepare(raw, seed, tag, kind, roundNo, week) {
+    const idx = [0, 1, 2, 3];
+    const rnd = mulberry32(seed);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return {
+      q: raw.q,
+      c: idx.map((i) => raw.c[i]),
+      a: idx.indexOf(raw.a),
+      ex: raw.ex,
+      tag: tag,
+      kind: kind,
+      roundNo: roundNo,
+      week: week
+    };
+  }
+  function buildQuestions(roundNos) {
+    const out = [];
+    const weekSeen = [];
+    roundNos.forEach((no) => {
+      const qs = (B.bank[String(no)] || []).slice(0, 2);
+      qs.forEach((raw, qi) => {
+        out.push(prepare(raw, hashStr(todayKey + '|r|' + no + '|' + qi + '|' + raw.q), pad2(no) + '회 · ' + titleOf(no), 'round', no, weekOfRound(no)));
+      });
+      const w = weekOfRound(no);
+      if (!weekSeen.includes(w)) weekSeen.push(w);
+    });
+    weekSeen.forEach((w, wi) => {
+      const aqs = B.appendix[String(w)] || [];
+      if (!aqs.length) return;
+      const ai = (mode === 'sun' ? 1 + wi : wi) % aqs.length;
+      const raw = aqs[ai];
+      const wk = weekInfo(w);
+      out.push(prepare(raw, hashStr(todayKey + '|ap|' + w + '|' + ai + '|' + raw.q),
+        w + '주차 부록 · ' + (wk ? wk.appendix.kind : '부록'), 'appendix', null, w));
+    });
+    return out;
+  }
+
+  /* ---------- 주간 배분 계산 (토 ceil / 일 floor) ---------- */
+  function parseProgress(raw) {
+    const out = [];
+    const r = raw && typeof raw === 'object' && raw.rounds && typeof raw.rounds === 'object' ? raw.rounds : {};
+    Object.keys(r).forEach((k) => {
+      const m = /^r(\d{1,2})$/.exec(k) || /^(\d{1,2})$/.exec(k);
+      if (!m) return;
+      const no = Number(m[1]);
+      if (!(no >= 1 && no <= 40)) return;
+      const v = r[k];
+      if (!v || typeof v !== 'object') return;
+      if (v.done !== true && v.done !== 1) return;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '')) ? String(v.date) : '';
+      out.push({ no: no, date: date, updatedAt: Number(v.updatedAt) || 0 });
+    });
+    return out.sort((a, b) => a.no - b.no);
+  }
+  function parseReviewed(raw) {
+    const set = new Set();
+    const r = raw && typeof raw === 'object' && raw.rounds && typeof raw.rounds === 'object' ? raw.rounds : {};
+    Object.keys(r).forEach((k) => {
+      const m = /^r(\d{1,2})$/.exec(k) || /^(\d{1,2})$/.exec(k);
+      if (!m) return;
+      if (r[k]) set.add(Number(m[1]));
+    });
+    return set;
+  }
+
+  function computePlan(doneList, reviewedSet) {
+    const weekStart = mondayOf(todayKey);
+    const weekEnd = addDaysStr(weekStart, 6);
+    const weekItems = doneList.filter((r) => r.date && r.date >= weekStart && r.date <= weekEnd).sort((a, b) => a.no - b.no);
+    let source = 'week';
+    let items = weekItems;
+    if (!weekItems.length) {
+      source = 'older';
+      items = doneList.filter((r) => !reviewedSet.has(r.no)).sort((a, b) => a.no - b.no);
+    }
+    const N = items.length;
+    const satCount = Math.ceil(N / 2);
+    const sunCount = N - satCount;
+    let rounds = [];
+    if (source === 'week') {
+      rounds = (mode === 'sat') ? items.slice(0, satCount) : items.slice(satCount, satCount + sunCount);
+    } else if (mode === 'sat') {
+      rounds = items.slice(0, Math.min(3, satCount));
+    } else {
+      rounds = items.length <= 2 ? items.slice() : items.slice(-2);
+    }
+    return {
+      source: source,
+      weekStart: weekStart,
+      weekEnd: weekEnd,
+      weekCount: N,
+      satCount: satCount,
+      sunCount: sunCount,
+      items: items.map((r) => r.no),
+      rounds: rounds.map((r) => r.no)
+    };
+  }
+
+  /* ---------- 화면 ---------- */
+  let toastTimer = 0;
+  function toast(msg, isErr) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast' + (isErr ? ' err' : ''); }, 2800);
+  }
+
+  function roundChipsHtml(nos) {
+    return '<div class="round-chips">' + nos.map((no) =>
+      `<span class="round-chip"><b>${pad2(no)}회</b> ${esc(titleOf(no))}</span>`).join('') + '</div>';
+  }
+
+  function setHero(sub, text, pct, ratio) {
+    const hs = $('heroSub'); if (hs) hs.textContent = sub;
+    const pt = $('progressText'); if (pt) pt.textContent = text;
+    const pp = $('progressPct'); if (pp) pp.textContent = pct;
+    const bar = $('progressBar'); const fill = $('barFill');
+    if (bar) bar.setAttribute('aria-valuenow', String(Math.round((ratio || 0) * 100)));
+    if (fill) fill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio || 0)) + ')';
+  }
+
+  function planSubText() {
+    if (!plan) return '';
+    if (plan.source === 'week') {
+      if (plan.rounds.length) return `이번 주 ${plan.weekCount}회 풀어서 오늘 ${plan.rounds.length}일치! (${plan.rounds.map((n) => pad2(n) + '회').join('·')})`;
+      return `이번 주 ${plan.weekCount}회 풀어서 일요일 복습 분량이 없어요`;
+    }
+    if (plan.rounds.length) return `아직 복습하지 않은 지난 회차 ${plan.rounds.length}회를 복습해요! (${plan.rounds.map((n) => pad2(n) + '회').join('·')})`;
+    return '이번 주에 푼 국어 독해 회차가 없어요';
+  }
+
+  function renderHero() {
+    const dp = $('datePill');
+    if (dp) dp.textContent = '📅 ' + todayLabel();
+    const mp = $('modePill');
+    if (mp) mp.textContent = (mode === 'sat' ? '🧠 토요일 복습' : '☀️ 일요일 복습');
+  }
+
+  function renderQuizView() {
+    phase = 'quiz';
+    const main = $('main');
+    const qHtml = questions.map((q, i) => {
+      const sel = answers[i];
+      return `<article class="q-card" data-qi="${i}" id="q${i}">
+        <div class="q-head">
+          <span class="q-no">${i + 1}</span>
+          <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
+        </div>
+        <p class="q-text">${esc(q.q)}</p>
+        <div class="q-choices">
+          ${q.c.map((c, ci) => `<button type="button" class="choice${sel === ci ? ' selected' : ''}" data-qi="${i}" data-ci="${ci}" aria-pressed="${sel === ci ? 'true' : 'false'}"><span class="choice-no">${['①', '②', '③', '④'][ci]}</span><span class="choice-text">${esc(c)}</span></button>`).join('')}
+        </div>
+      </article>`;
+    }).join('');
+    main.innerHTML = `
+      <section class="card plan-card">
+        <p class="plan-title">${esc(planSubText())}</p>
+        ${roundChipsHtml(plan.rounds)}
+        <p class="plan-note">문제를 다 풀고 제출한 뒤, 틀린 문제가 있으면 다시 풀어 모두 맞히면 오늘 복습이 끝나요!</p>
+      </section>
+      <div class="q-list" id="qList">${qHtml}</div>
+      <div class="submit-bar">
+        <p class="submit-hint" id="submitHint"></p>
+        <button type="button" class="big-btn" id="btnSubmit" disabled>제출하기</button>
+      </div>
+      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+    updateQuizProgress();
+  }
+
+  function answeredCount() {
+    return answers.filter((a) => a !== null && a !== undefined).length;
+  }
+  function updateQuizProgress() {
+    const total = questions.length;
+    const done = answeredCount();
+    setHero(planSubText(), `${done} / ${total}문제 풀었어요`, Math.round((done / total) * 100) + '%', total ? done / total : 0);
+    const hint = $('submitHint');
+    const btn = $('btnSubmit');
+    if (hint) hint.textContent = done < total ? `아직 ${total - done}문제가 남았어요!` : '모두 골랐어요! 제출해 볼까요?';
+    if (btn) btn.disabled = done < total;
+  }
+
+  function onChoiceTap(qi, ci) {
+    answers[qi] = ci;
+    const card = $('q' + qi);
+    if (!card) return;
+    card.querySelectorAll('.choice').forEach((b) => {
+      const on = Number(b.dataset.ci) === ci;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateQuizProgress();
+  }
+
+  function submitFirstPass() {
+    const total = questions.length;
+    let correct = 0;
+    const wrong = [];
+    questions.forEach((q, i) => {
+      if (answers[i] === q.a) correct++;
+      else wrong.push(i);
+    });
+    firstPass = { total: total, firstCorrect: correct, wrongCount: wrong.length };
+    if (wrong.length === 0) {
+      finalize(lastPayload(null));
+      return;
+    }
+    attemptWrong = wrong;
+    renderResultView(false);
+  }
+
+  function renderResultView(isRetry) {
+    phase = 'result';
+    const total = firstPass.total;
+    const remaining = attemptWrong.length;
+    const rightCount = total - remaining;
+    setHero(planSubText(), '틀린 문제를 다시 풀어 볼까요?', remaining + '문제 남음', rightCount / total);
+    const main = $('main');
+    const items = attemptWrong.map((qi) => {
+      const q = questions[qi];
+      const picked = isRetry ? retryAnswers[attemptWrong.indexOf(qi)] : answers[qi];
+      const right = q.a;
+      return `<article class="q-card">
+        <div class="q-head">
+          <span class="q-no">${qi + 1}</span>
+          <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
+        </div>
+        <p class="q-text">${esc(q.q)}</p>
+        <p class="review-my">✗ 내가 고른 답: ${esc(q.c[picked])}</p>
+        <p class="review-ans">✓ 정답: ${esc(q.c[right])}</p>
+        <div class="explain">💡 ${esc(q.ex)}</div>
+      </article>`;
+    }).join('');
+    const title = !isRetry
+      ? `아쉬워요! ${firstPass.firstCorrect} / ${total}문제 맞혔어요`
+      : `아직 ${remaining}문제가 남았어요!`;
+    main.innerHTML = `
+      <section class="score-card">
+        <div class="score-emoji">${!isRetry ? '😅' : '💪'}</div>
+        <h2 class="score-title">${esc(title)}</h2>
+        <p class="score-sub">틀린 문제 ${remaining}개의 정답과 해설을 확인한 뒤, 다시 풀어 모두 맞히면 오늘 복습이 끝나요!</p>
+      </section>
+      <div class="q-list">${items}</div>
+      <div class="submit-bar">
+        <button type="button" class="big-btn" id="btnRetry">틀린 문제 다시 풀기 · ${remaining}문제</button>
+      </div>
+      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
+    const rb = $('btnRetry');
+    if (rb) rb.addEventListener('click', () => startRetry());
+  }
+
+  function startRetry() {
+    phase = 'retry';
+    retryAnswers = attemptWrong.map(() => null);
+    renderRetryView();
+  }
+
+  function renderRetryView() {
+    setHero(planSubText(), '틀린 문제 다시 풀기', `${retryAnswers.filter((a) => a !== null).length} / ${attemptWrong.length}문제`, 0);
+    const main = $('main');
+    const cards = attemptWrong.map((qi, ri) => {
+      const q = questions[qi];
+      const sel = retryAnswers[ri];
+      return `<article class="q-card" id="rq${ri}">
+        <div class="q-head">
+          <span class="q-no">${qi + 1}</span>
+          <span class="q-tag${q.kind === 'appendix' ? ' appendix' : ''}">${esc(q.tag)}</span>
+        </div>
+        <p class="q-text">${esc(q.q)}</p>
+        <div class="q-choices">
+          ${q.c.map((c, ci) => `<button type="button" class="choice${sel === ci ? ' selected' : ''}" data-ri="${ri}" data-ci="${ci}" aria-pressed="${sel === ci ? 'true' : 'false'}"><span class="choice-no">${['①', '②', '③', '④'][ci]}</span><span class="choice-text">${esc(c)}</span></button>`).join('')}
+        </div>
+      </article>`;
+    }).join('');
+    main.innerHTML = `
+      <section class="card plan-card">
+        <p class="plan-title">틀린 문제 다시 풀기</p>
+        <p class="plan-note">이번에는 모두 맞혀야 오늘 복습이 끝나요!</p>
+      </section>
+      <div class="q-list" id="rqList">${cards}</div>
+      <div class="submit-bar">
+        <p class="submit-hint" id="retryHint"></p>
+        <button type="button" class="big-btn" id="btnRetrySubmit" disabled>다시 제출하기</button>
+      </div>
+      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
+    updateRetryProgress();
+  }
+
+  function updateRetryProgress() {
+    const total = attemptWrong.length;
+    const done = retryAnswers.filter((a) => a !== null).length;
+    setHero(planSubText(), `${done} / ${total}문제 다시 풀었어요`, Math.round((done / total) * 100) + '%', total ? done / total : 0);
+    const hint = $('retryHint');
+    const btn = $('btnRetrySubmit');
+    if (hint) hint.textContent = done < total ? `아직 ${total - done}문제가 남았어요!` : '모두 골랐어요! 다시 제출해 볼까요?';
+    if (btn) btn.disabled = done < total;
+  }
+
+  function onRetryChoiceTap(ri, ci) {
+    retryAnswers[ri] = ci;
+    const card = $('rq' + ri);
+    if (card) {
+      card.querySelectorAll('.choice').forEach((b) => {
+        const on = Number(b.dataset.ci) === ci;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    updateRetryProgress();
+  }
+
+  function submitRetry() {
+    const stillWrong = [];
+    attemptWrong.forEach((qi, ri) => {
+      if (retryAnswers[ri] !== questions[qi].a) stillWrong.push(qi);
+    });
+    if (stillWrong.length === 0) {
+      finalize(lastPayload(null));
+      return;
+    }
+    attemptWrong = stillWrong;
+    renderResultView(true);
+  }
+
+  function lastPayload(override) {
+    const base = firstPass || { total: questions.length, firstCorrect: 0, wrongCount: 0 };
+    const roundNos = questionsRoundNos();
+    const payload = {
+      completed: true,
+      total: base.total,
+      firstCorrect: base.firstCorrect,
+      wrongCount: base.wrongCount,
+      retryCleared: true,
+      completedAt: Date.now(),
+      label: '국어 독해 ' + (mode === 'sat' ? '토요일' : '일요일') + ' 복습 · ' + roundNos.map((n) => pad2(n) + '회').join('·'),
+      mode: mode,
+      rounds: roundNos,
+      roundTitles: roundNos.map(titleOf),
+      source: plan ? plan.source : 'week'
+    };
+    return Object.assign(payload, override || {});
+  }
+  function questionsRoundNos() {
+    return plan && plan.rounds ? plan.rounds.slice() : [];
+  }
+
+  async function fbPatch(url, body) {
+    const r = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json().catch(() => null);
+  }
+  async function fbPut(url, body) {
+    const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json().catch(() => null);
+  }
+
+  async function finalize(payload) {
+    const btnIds = ['btnSubmit', 'btnRetrySubmit', 'btnNoQuota', 'btnRetake'];
+    btnIds.forEach((id) => { const b = $(id); if (b) b.disabled = true; });
+    try {
+      await fbPatch(quizUrl(todayKey), payload);
+      const now = Date.now();
+      const rounds = Array.isArray(payload.rounds) ? payload.rounds : [];
+      for (const no of rounds) {
+        await fbPut(FB + '/routine/koreanReadingReview/rounds/r' + no + '.json', {
+          reviewedAt: now, date: todayKey, quiz: missionId()
+        });
+      }
+      await fbPatch(REVIEW_URL, {
+        updatedAt: now,
+        last: {
+          quiz: missionId(), date: todayKey, rounds: rounds,
+          roundTitles: rounds.map(titleOf),
+          total: payload.total || 0, firstCorrect: payload.firstCorrect || 0, wrongCount: payload.wrongCount || 0,
+          completedAt: payload.completedAt || now
+        }
+      }).catch(() => {});
+      quizResult = payload;
+      renderDoneView(true);
+      toast(payload.total > 0 ? '오늘의 국어 독해 복습 완료! 루틴에서 승인 요청을 눌러 주세요 🎀' : '오늘 복습 완료 처리했어요! 루틴에서 승인 요청을 눌러 주세요 🎀');
+    } catch (e) {
+      btnIds.forEach((id) => { const b = $(id); if (b) b.disabled = false; });
+      toast('복습 결과를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+    }
+  }
+
+  function renderDoneView(fresh) {
+    phase = 'done';
+    const qr = quizResult || {};
+    const rounds = Array.isArray(qr.rounds) ? qr.rounds.map(Number).filter((n) => n >= 1 && n <= 40) : [];
+    const total = Number(qr.total) || 0;
+    const firstCorrect = Number(qr.firstCorrect) || 0;
+    const wrongCount = Number(qr.wrongCount) || 0;
+    const noQuota = total === 0 && rounds.length === 0;
+    if (noQuota) {
+      setHero(mode === 'sat' ? '이번 주에 푼 회차가 없어요' : '일요일 복습 분량이 없어요', '오늘 복습 완료!', '100%', 1);
+    } else {
+      setHero(planSubText(), `첫 도전 ${firstCorrect} / ${total}`, Math.round((firstCorrect / total) * 100) + '%', firstCorrect / total);
+    }
+    const main = $('main');
+    const scoreHtml = noQuota
+      ? `<div class="score-emoji">🎉</div>
+         <h2 class="score-title">${fresh ? '오늘 복습 완료 처리했어요!' : '오늘은 이미 복습을 마쳤어요!'}</h2>
+         <p class="score-sub">이번 주에 복습할 회차가 없어서 바로 완료로 처리했어요. 루틴에서 승인 요청을 눌러 주세요!</p>`
+      : `<div class="score-emoji">🎉</div>
+         <h2 class="score-title">${fresh ? '오늘의 국어 독해 복습 완료!' : '오늘 이미 복습을 마쳤어요!'}</h2>
+         <p class="score-big">${firstCorrect} / ${total}</p>
+         <p class="score-sub">${wrongCount > 0
+            ? `첫 도전에 ${firstCorrect}문제를 맞혔고, 틀린 ${wrongCount}문제도 다시 풀어 모두 맞혔어요!`
+            : '첫 도전에 모든 문제를 맞혔어요! 정말 대단해요!'}</p>
+         ${rounds.length ? roundChipsHtml(rounds) : ''}`;
+    main.innerHTML = `
+      <section class="score-card is-done">${scoreHtml}</section>
+      <a class="cta" href="../?v=20261229c">루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+      ${noQuota ? '' : `<div class="submit-bar"><button type="button" class="big-btn ghost" id="btnRetake">다시 풀기</button></div>`}
+      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+    const rt = $('btnRetake');
+    if (rt) rt.addEventListener('click', () => {
+      const rnos = (Array.isArray(qr.rounds) && qr.rounds.length) ? qr.rounds.map(Number) : (plan ? plan.rounds : []);
+      if (!rnos.length) return;
+      startQuiz(rnos);
+    });
+  }
+
+  function renderNoQuotaView() {
+    phase = 'noquota';
+    setHero(planSubText(), '일요일 복습 분량 없음', '0 / 0', 0);
+    const n = plan ? plan.weekCount : 0;
+    const why = n === 1
+      ? '이번 주에 국어 독해를 1회 풀어서, 토요일 복습에서 이미 다 복습했어요. (일요일 몫: 0회)'
+      : '이번 주에 푼 국어 독해 회차가 없어서 일요일 복습 몫이 없어요. (0회)';
+    $('main').innerHTML = `
+      <section class="score-card">
+        <div class="score-emoji">🌤️</div>
+        <h2 class="score-title">이번 주 일요일 복습 분량이 없어요</h2>
+        <p class="score-sub">${esc(why)}<br>오늘은 문제를 풀지 않아도 바로 완료 처리하면 돼요!</p>
+      </section>
+      <div class="submit-bar">
+        <button type="button" class="big-btn" id="btnNoQuota">오늘은 복습할 회차 없음 · 완료 처리하기</button>
+      </div>
+      <div class="foot-links"><a href="./?v=20261229c">📖 국어 독해 목차 보기</a></div>`;
+    const b = $('btnNoQuota');
+    if (b) b.addEventListener('click', () => finalizeNoQuota());
+  }
+
+  function finalizeNoQuota() {
+    finalize({
+      completed: true, total: 0, firstCorrect: 0, wrongCount: 0, retryCleared: true,
+      completedAt: Date.now(), label: '복습할 회차 없음', mode: mode, rounds: [], roundTitles: [], source: plan ? plan.source : 'week'
+    });
+  }
+
+  function renderEmptyView() {
+    phase = 'empty';
+    setHero(planSubText(), '복습할 회차 없음', '', 0);
+    const noDone = !progress || parseProgress(progress).length === 0;
+    const msg = noDone
+      ? '이번 주에 아직 체크한 국어 독해 회차가 없어요. 평일 목차에서 오늘 푼 회차를 먼저 체크해 주세요!'
+      : '이번 주에 체크한 회차가 없어 오늘 복습할 회차가 없어요. 평일 목차에서 푼 회차를 먼저 체크해 주세요!';
+    $('main').innerHTML = `
+      <section class="score-card">
+        <div class="score-emoji">📖</div>
+        <h2 class="score-title">평일 목차에서 먼저 체크해 주세요</h2>
+        <p class="score-sub">${esc(msg)}</p>
+      </section>
+      <a class="cta" href="./?v=20261229c">📖 평일 목차로 가기 <span aria-hidden="true">→</span></a>
+      <div class="foot-links"><a href="../?v=20261229c">← 루틴으로 돌아가기</a></div>`;
+  }
+
+  function renderErrorView() {
+    phase = 'error';
+    setHero('기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.', '불러오기 실패', '', 0);
+    $('main').innerHTML = `
+      <section class="score-card">
+        <div class="score-emoji">😢</div>
+        <h2 class="score-title">기록을 불러오지 못했어요</h2>
+        <p class="score-sub">인터넷 연결을 확인하고 다시 열어 주세요.</p>
+      </section>
+      <a class="cta" href="../?v=20261229c">← 루틴으로 돌아가기</a>`;
+  }
+
+  function startQuiz(roundNos) {
+    plan = Object.assign({}, plan, { rounds: roundNos.slice() });
+    questions = buildQuestions(roundNos);
+    answers = questions.map(() => null);
+    firstPass = null;
+    attemptWrong = [];
+    retryAnswers = [];
+    renderQuizView();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function bindMain() {
+    $('main').addEventListener('click', (ev) => {
+      const ch = ev.target.closest('.choice');
+      if (ch) {
+        if (phase === 'quiz') onChoiceTap(Number(ch.dataset.qi), Number(ch.dataset.ci));
+        else if (phase === 'retry') onRetryChoiceTap(Number(ch.dataset.ri), Number(ch.dataset.ci));
+        return;
+      }
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'btnSubmit') submitFirstPass();
+      else if (btn.id === 'btnRetrySubmit') submitRetry();
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  async function init() {
+    todayKey = kstTodayKey();
+    dow = ymdToUtc(todayKey).getUTCDay();
+    if (!mode) mode = (dow === 0) ? 'sun' : (dow === 6 ? 'sat' : 'sat');
+    renderHero();
+    bindMain();
+
+    let ok = false;
+    try {
+      const [pr, rv, qz] = await Promise.all([
+        fetch(PROGRESS_URL, { cache: 'no-store' }),
+        fetch(REVIEW_URL, { cache: 'no-store' }),
+        fetch(quizUrl(todayKey), { cache: 'no-store' })
+      ]);
+      if (pr.ok) progress = await pr.json();
+      if (rv.ok) review = await rv.json();
+      if (qz.ok) {
+        const j = await qz.json();
+        quizResult = j && typeof j === 'object' && j.completed === true ? j : null;
+      }
+      ok = true;
+    } catch (e) { ok = false; }
+
+    if (!ok) { renderErrorView(); return; }
+
+    const doneList = parseProgress(progress);
+    const reviewedSet = parseReviewed(review);
+    plan = computePlan(doneList, reviewedSet);
+
+    if (quizResult) {
+      // 오늘 이미 완료한 경우: 그날 푼 회차를 기준으로 결과를 보여 준다
+      if (plan.rounds.length === 0 && Array.isArray(quizResult.rounds) && quizResult.rounds.length) {
+        plan.rounds = quizResult.rounds.map(Number);
+      }
+      renderDoneView(false);
+      return;
+    }
+    if (plan.rounds.length === 0) {
+      if (mode === 'sun') renderNoQuotaView();
+      else renderEmptyView();
+      return;
+    }
+    startQuiz(plan.rounds);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
