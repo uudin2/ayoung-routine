@@ -180,7 +180,7 @@
     const st = day && day.statuses && day.statuses[id];
     if (!st || typeof st !== 'object') return { state: 'todo', updatedAt: 0 };
     return {
-      state: ['todo', 'pending', 'approved', 'ai_reviewing', 'ai_reviewed'].includes(st.state) ? st.state : 'todo',
+      state: ['todo', 'pending', 'approved', 'checked', 'ai_reviewing', 'ai_reviewed'].includes(st.state) ? st.state : 'todo',
       updatedAt: Number(st.updatedAt) || 0,
     };
   }
@@ -380,11 +380,16 @@
     return utcYmd(d);
   }
 
+  /* 완료로 인정하는 상태: 승인(스티커 +1)과 확인(스티커 없음, checked). */
+  function isDoneState(s) {
+    return s === 'approved' || s === 'checked';
+  }
+
   function missionStateOn(dateStrKey, mid) {
     const node = state.days[dateStrKey];
     const st = node && node.statuses && node.statuses[mid];
     if (st && typeof st === 'object') {
-      if (st.state === 'approved') return 'approved';
+      if (st.state === 'approved' || st.state === 'checked') return st.state;
       if (st.state === 'pending') return 'pending';
     }
     return 'todo';
@@ -414,7 +419,7 @@
       let cur = addDaysStr(today, -1);
       while (cur && cur >= earliest) {
         if (isActive(cur)) {
-          if (missionStateOn(cur, m.id) === 'approved') break;
+          if (isDoneState(missionStateOn(cur, m.id))) break;
           confirmed += 1;
           streakStart = cur;
         }
@@ -423,7 +428,7 @@
       const activeToday = isActive(today);
       const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
       let display = 0;
-      if (activeToday && todayState !== 'approved') {
+      if (activeToday && !isDoneState(todayState)) {
         display = confirmed + 1;
         if (confirmed === 0) streakStart = today;
       } else {
@@ -461,7 +466,7 @@
      - early(기준 3일일 때): 2일째 미완료 → 아직 차감 대상 아님
      - displayStreak === 1 (오늘만 미완료)은 경고 없음 */
   function streakLevel(s, threshold) {
-    if (!s || !s.activeToday || s.todayState === 'approved') return '';
+    if (!s || !s.activeToday || isDoneState(s.todayState)) return '';
     const T = Number(threshold) || penaltyThreshold();
     const c = Number(s.confirmedStreak) || 0;
     const d = Number(s.displayStreak) || 0;
@@ -801,15 +806,17 @@
     const all = [...tm.morning, ...tm.evening, ...tm.weekendToday];
     const sts = all.map((m) => statusOf(m.id));
     const approved = sts.filter((s) => s.state === 'approved').length;
+    const checked = sts.filter((s) => s.state === 'checked').length;
 
     const sub = document.getElementById('stampSub');
-    if (sub) sub.innerHTML = `승인 <b>${approved} / ${all.length}</b> · 엄마가 확인해 주시면 스탬프가 쌓여요!`;
+    if (sub) sub.innerHTML = `승인 <b>${approved} / ${all.length}</b>${checked ? ` · 확인(스티커 없음) <b>${checked}</b>` : ''} · 엄마가 확인해 주시면 스탬프가 쌓여요!`;
 
     const row = document.getElementById('stampRow');
     if (row) {
       row.innerHTML = all.map((m, i) => {
         const s = sts[i];
         if (s.state === 'approved') return `<span class="stamp-dot ok" title="${esc(m.title)} 승인 완료"><img src="${IMG_BASE}${m.img}${IMG_VER}" alt=""></span>`;
+        if (s.state === 'checked') return `<span class="stamp-dot ok-soft" title="${esc(m.title)} 확인 완료 (스티커 없음)">✓</span>`;
         if (s.state === 'pending') return `<span class="stamp-dot wait" title="${esc(m.title)} 확인 중">⏳</span>`;
         if (s.state === 'ai_reviewing') return `<span class="stamp-dot wait" title="${esc(m.title)} 봄순이 첨삭 중">📝</span>`;
         if (s.state === 'ai_reviewed') return `<span class="stamp-dot ai-done" title="${esc(m.title)} 봄순이 첨삭 도착">💌</span>`;
@@ -891,6 +898,9 @@
       if (st.state === 'approved') {
         badge = '<span class="badge badge-ok">✓</span>';
         label = '✓ 승인 완료!';
+      } else if (st.state === 'checked') {
+        badge = '<span class="badge badge-check">✓</span>';
+        label = '✓ 엄마 확인 완료 · 스티커 없음';
       } else if (st.state === 'pending') {
         label = '⏳ 엄마 확인 중';
       } else if (st.state === 'ai_reviewing') {
@@ -1190,6 +1200,7 @@
     if (title) title.textContent = m.title;
     if (tag) {
       const tagInfo = st.state === 'approved' ? ['✓ 승인 완료!', ' tag-approved']
+        : st.state === 'checked' ? ['✓ 확인 완료 · 스티커 없음', ' tag-checked']
         : st.state === 'pending' ? ['⏳ 엄마 확인 중', ' tag-pending']
         : st.state === 'ai_reviewing' ? ['📝 봄순이 첨삭 중', ' tag-ai']
         : st.state === 'ai_reviewed' ? ['💌 봄순이 첨삭 도착!', ' tag-ai-done']
@@ -1243,6 +1254,16 @@
           <button type="button" class="btn btn-danger-ghost" id="btnCancelReq">요청 취소하기</button>
         </div>`;
       document.getElementById('btnCancelReq').addEventListener('click', () => cancelRequest(m));
+    } else if (st.state === 'checked') {
+      body.innerHTML = `
+        ${goHtml}
+        ${readingLogHtml(m.id)}
+        ${isQuiz ? quizBadgeHtml(qr) : ''}
+        <p class="sheet-lead checked-lead">✓ 엄마가 오늘은 확인만 하고 넘어갔어요. 스티커는 쌓이지 않아요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnSheetOk">확인</button>
+        </div>`;
+      document.getElementById('btnSheetOk').addEventListener('click', closeSheet);
     } else if (st.state === 'approved') {
       body.innerHTML = `
         ${goHtml}

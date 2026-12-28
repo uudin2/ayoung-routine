@@ -293,6 +293,11 @@ img { max-width: 100%; }
 .state-pending .status-pill { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .state-approved { background: #e9f7ef; border-color: var(--green-line); box-shadow: 0 5px 0 rgba(143, 211, 171, .5); }
 .state-approved .status-pill { background: #4aa774; color: #fff; }
+/* 엄마 확인(스티커 없음, checked): 완료로 인정하되 차분한 파란 계열 */
+.state-checked { background: #f3f8ff; border-color: #a9c6f2; box-shadow: 0 5px 0 rgba(169, 198, 242, .5); }
+.state-checked .status-pill { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; white-space: normal; }
+.badge-check { background: #e4efff; border-color: #a9c6f2; color: #245a9b; }
+.stamp-dot.ok-soft { border: 2px dashed #a9c6f2; background: #f3f8ff; color: #245a9b; font-size: 18px; font-weight: 800; }
 
 /* ── 독후감: 봄순이 첨삭 중 · 첨삭 도착 ─────────────────── */
 .state-ai_reviewing { background: #f4f8ff; border-color: #a9c6f2; box-shadow: 0 5px 0 rgba(169, 198, 242, .5); }
@@ -348,6 +353,7 @@ img { max-width: 100%; }
 .sheet-eyebrow { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #eef4fd; color: #3f5d88; margin-bottom: 4px; }
 .sheet-eyebrow.tag-pending { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 .sheet-eyebrow.tag-approved { background: var(--green-bg); color: var(--green-deep); border: 1px solid var(--green-line); }
+.sheet-eyebrow.tag-checked { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; }
 .sheet-eyebrow.tag-ai { background: #e4efff; color: #245a9b; border: 1px solid #a9c6f2; }
 .sheet-eyebrow.tag-ai-done { background: #ff5c97; color: #fff; border: 1px solid #f04683; }
 .sheet-head h3 { font-size: 20px; line-height: 1.25; color: var(--text); }
@@ -357,6 +363,7 @@ img { max-width: 100%; }
 .sheet-body { padding-top: 10px; }
 .sheet-lead { font-size: 15px; font-weight: 700; color: var(--text); margin: 4px 0 12px; }
 .sheet-lead.approved-lead { color: var(--green-deep); }
+.sheet-lead.checked-lead { color: #245a9b; }
 .sheet-sub { font-size: 13px; font-weight: 600; color: var(--quiet); margin: -6px 0 12px; line-height: 1.5; }
 
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
