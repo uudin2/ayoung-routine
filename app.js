@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228c';
+  const CACHE_V = '20261228d';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'english_prep'];
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",

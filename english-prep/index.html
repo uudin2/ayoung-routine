@@ -1156,6 +1156,7 @@
   const keyReps = (id) => STORE_PREFIX + 'expr' + id + ':reps';
   const keyQuiz = (id) => STORE_PREFIX + 'quiz' + id;
   const keyDone = STORE_PREFIX + 'done';
+  const keyUpdatedAt = STORE_PREFIX + 'updatedAt';
   const REPS_GOAL = 3;
   const REP_GLYPHS = ['①', '②', '③'];
 
@@ -1228,6 +1229,150 @@
       fetch(PREP_RESULT_URL, { method: 'DELETE' })
         .catch(() => { /* 무시 */ });
     } catch (e) {}
+  }
+
+  /* ---------- 진행 상황 실시간 연동: englishPrepProgress (웹 ↔ 미니앱) ----------
+     표현 따라 읽기·퀴즈·완료를 바꿀 때마다 Firebase에 PATCH로 올리고,
+     페이지를 열 때와 화면이 보일 때마다 Firebase에서 읽어 localStorage와 합쳐요. */
+  const PREP_PROGRESS_URL = FB + '/routine/days/' + TODAY_LESSON.date + '/englishPrepProgress.json';
+  let lastKnownRemoteAt = 0; // 마지막으로 Firebase에 올리거나 Firebase에서 받아들인 updatedAt
+  let pushBusy = false;
+  let pushQueued = false;
+  let syncBusy = false;
+
+  function serializeProgress(updatedAt) {
+    const reps = {};
+    TODAY_LESSON.expressions.forEach((e) => { reps[String(e.id)] = state.reps.get(e.id) || 0; });
+    const quiz = {};
+    TODAY_LESSON.quiz.forEach((q) => { quiz[String(q.id)] = state.quiz.has(q.id); });
+    return { reps: reps, quiz: quiz, done: !!state.done, updatedAt: updatedAt };
+  }
+
+  function parseRemoteProgress(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const reps = {};
+    TODAY_LESSON.expressions.forEach((e) => {
+      const v = parseReps(raw.reps ? raw.reps[String(e.id)] : null);
+      reps[e.id] = v === null ? 0 : v;
+    });
+    const quiz = {};
+    TODAY_LESSON.quiz.forEach((q) => {
+      const v = raw.quiz ? raw.quiz[String(q.id)] : false;
+      quiz[q.id] = (v === true || v === 1);
+    });
+    return {
+      reps: reps,
+      quiz: quiz,
+      done: (raw.done === true || raw.done === 1),
+      updatedAt: Number(raw.updatedAt) || 0
+    };
+  }
+
+  function progressEquals(a, b) {
+    if (!a || !b) return false;
+    if (!!a.done !== !!b.done) return false;
+    for (let i = 0; i < TODAY_LESSON.expressions.length; i++) {
+      const e = TODAY_LESSON.expressions[i];
+      if ((a.reps[e.id] || 0) !== (b.reps[e.id] || 0)) return false;
+    }
+    for (let i = 0; i < TODAY_LESSON.quiz.length; i++) {
+      const q = TODAY_LESSON.quiz[i];
+      if (!!a.quiz[q.id] !== !!b.quiz[q.id]) return false;
+    }
+    return true;
+  }
+
+  function hasLocalProgress() {
+    if (state.done || state.quiz.size > 0) return true;
+    for (const v of state.reps.values()) { if (v > 0) return true; }
+    return false;
+  }
+
+  /* Firebase에서 받은 진행 상태를 이 기기의 localStorage에 그대로 적어요 */
+  function writeProgressToStorage(p) {
+    TODAY_LESSON.expressions.forEach((e) => {
+      const v = Math.max(0, Math.min(REPS_GOAL, Math.round(Number(p.reps[e.id]) || 0)));
+      sSet(keyReps(e.id), String(v));
+      if (v >= REPS_GOAL) sSet(keyExpr(e.id), '1'); else sDel(keyExpr(e.id));
+    });
+    TODAY_LESSON.quiz.forEach((q) => {
+      if (p.quiz[q.id]) sSet(keyQuiz(q.id), '1'); else sDel(keyQuiz(q.id));
+    });
+    if (p.done) sSet(keyDone, '1'); else sDel(keyDone);
+    if (p.updatedAt) sSet(keyUpdatedAt, String(p.updatedAt));
+  }
+
+  function redrawFromState() {
+    loadState();
+    TODAY_LESSON.expressions.forEach(updateExprCard);
+    TODAY_LESSON.quiz.forEach(updateQuizCard);
+    updateAll();
+    if (state.done) savePrepResult();
+  }
+
+  function pushProgress() {
+    if (pushBusy) { pushQueued = true; return; }
+    const at = Date.now();
+    sSet(keyUpdatedAt, String(at));
+    lastKnownRemoteAt = at;
+    pushBusy = true;
+    fetch(PREP_PROGRESS_URL, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(serializeProgress(at))
+    })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(() => { /* 저장에 실패해도 학습 화면은 그대로 동작 */ })
+      .then(() => {
+        pushBusy = false;
+        if (pushQueued) { pushQueued = false; pushProgress(); }
+      });
+  }
+
+  function syncFromRemote() {
+    if (syncBusy) return;
+    syncBusy = true;
+    fetch(PREP_PROGRESS_URL, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => {
+        const remote = parseRemoteProgress(raw);
+        if (!remote) {
+          // Firebase에 아직 기록이 없어요 → 이 기기에 진행이 있으면 올려서 미니앱과 맞춰요
+          if (!pushBusy && hasLocalProgress()) pushProgress();
+          return;
+        }
+        if (remote.updatedAt && remote.updatedAt === lastKnownRemoteAt) return;
+        const local = serializeProgress(Number(sGet(keyUpdatedAt)) || 0);
+
+        /* 미니앱에서 더 최근에 바꾼 상태(체크 해제 포함)는 그대로 받아들여요 */
+        if (local.updatedAt > 0 && remote.updatedAt > local.updatedAt) {
+          lastKnownRemoteAt = remote.updatedAt;
+          writeProgressToStorage(remote);
+          redrawFromState();
+          return;
+        }
+
+        /* 그 밖에는 더 많이 진행된 쪽(합집합)으로 합쳐요 */
+        const merged = {
+          reps: {}, quiz: {},
+          done: local.done || remote.done,
+          updatedAt: Math.max(local.updatedAt, remote.updatedAt)
+        };
+        TODAY_LESSON.expressions.forEach((e) => {
+          merged.reps[e.id] = Math.max(local.reps[e.id] || 0, remote.reps[e.id] || 0);
+        });
+        TODAY_LESSON.quiz.forEach((q) => {
+          merged.quiz[q.id] = !!(local.quiz[q.id] || remote.quiz[q.id]);
+        });
+        lastKnownRemoteAt = remote.updatedAt;
+        if (!progressEquals(merged, local)) {
+          writeProgressToStorage(merged);
+          redrawFromState();
+        }
+        if (!progressEquals(merged, remote)) pushProgress();
+      })
+      .catch(() => { /* 연결이 안 되면 다음에 다시 */ })
+      .then(() => { syncBusy = false; });
   }
 
   /* ---------- 상태 ---------- */
@@ -1628,6 +1773,7 @@
     }
     updateExprCard(exp);
     updateAll();
+    pushProgress();
     if (nowDone && !wasDone) celebrate(card, 9);
     afterProgressChange();
   }
@@ -1862,6 +2008,7 @@
     sSet(keyQuiz(q.id), '1');
     updateQuizCard(q);
     updateAll();
+    pushProgress();
   }
 
   /* ---------- 오늘 예습 완료 체크 ---------- */
@@ -1871,6 +2018,7 @@
       state.done = false;
       sDel(keyDone);
       clearPrepResult();
+      pushProgress();
       updateAll();
       toast('완료 체크를 풀었어요. 준비되면 다시 눌러요!');
       return;
@@ -1890,6 +2038,7 @@
     state.done = true;
     sSet(keyDone, '1');
     savePrepResult();
+    pushProgress();
     updateAll();
     celebrate(btn, 36);
     toast('오늘 예습 완료! 밤 9시 통화 준비 끝 🎉');
@@ -1927,6 +2076,13 @@
     TODAY_LESSON.quiz.forEach(buildQuizCard);
 
     updateAll();
+
+    // Firebase의 englishPrepProgress와 합치고, 화면이 보이면 다시 맞춰요 (미니앱 ↔ 웹 실시간)
+    syncFromRemote();
+    setInterval(() => { if (document.visibilityState !== 'hidden') syncFromRemote(); }, 8000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'hidden') syncFromRemote();
+    });
 
     $('missionExpr').addEventListener('click', () => {
       $('sec-expressions').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
