@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261229e';
+  const CACHE_V = '20261229f';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
@@ -463,6 +463,32 @@
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
     if (set.size === 2 && set.has(2) && set.has(4)) return '화·목';
     return Array.from(set).map((d) => WEEKDAY[d]).join('·');
+  }
+
+  /* ───────────── 영어회화 예습 통화 시간 안내 ─────────────
+     - 2026-12-31까지(학기 중): 평일(공휴일 제외) 밤 9시 · 주말·공휴일 저녁 8시
+     - 2027-01-01부터(방학): 매일 저녁 8시 30분 */
+  function englishCallInfo(id) {
+    if (id !== 'english_prep' && id !== 'english_prep_am') return null;
+    const dateKey = todayStr || dateStr(kstNow());
+    if (id === 'english_prep_am' || dateKey >= '2027-01-01') {
+      return { main: '📞 매일 저녁 8시 30분 통화', rule: '' };
+    }
+    const dow = utcDow(dateKey);
+    const off = dow === 0 || dow === 6 || KR_HOLIDAYS.has(dateKey);
+    return { main: off ? '📞 오늘 저녁 8시 통화' : '📞 오늘 밤 9시 통화', rule: '평일 9시 · 주말 8시' };
+  }
+
+  function englishCallCardHtml(id) {
+    const c = englishCallInfo(id);
+    if (!c) return '';
+    return `<span class="mission-note note-call"><span class="call-main">${esc(c.main)}</span>${c.rule ? `<span class="call-rule">${esc(c.rule)}</span>` : ''}</span>`;
+  }
+
+  function englishCallSheetHtml(id) {
+    const c = englishCallInfo(id);
+    if (!c) return '';
+    return `<p class="sheet-call"><span class="call-main">${esc(c.main)}</span>${c.rule ? `<span class="call-rule">${esc(c.rule)}</span>` : ''}</p>`;
   }
 
   /* ───────────── 국어 독해 문제집 마감 시간 & 주말 복습 퀴즈 배분 ─────────────
@@ -1277,6 +1303,9 @@
       if ((m.id === 'korean_quiz_sat' || m.id === 'korean_quiz_sun') && st.state === 'todo') {
         noteHtml = `<span class="mission-note note-quizplan">🧠 ${esc(koreanQuizPlanText(m.id === 'korean_quiz_sat' ? 'sat' : 'sun'))}</span>`;
       }
+      if (m.id === 'english_prep' || m.id === 'english_prep_am') {
+        noteHtml = englishCallCardHtml(m.id) + noteHtml;
+      }
       const s = sk[m.id];
       const weekDoneToday = !!(s && s.weeklyOnce && s.weekGoalMet && st.state === 'todo');
       if (weekDoneToday) {
@@ -1554,6 +1583,7 @@
     const isQuiz = QUIZ_MISSIONS.includes(m.id);
     const isReading = READING_MISSIONS.includes(m.id);
     const rl = isReading ? readingLogOf(m.id) : null;
+    const callHtml = englishCallSheetHtml(m.id);
 
     if (st.state === 'ai_reviewing') {
       body.innerHTML = `
@@ -1586,6 +1616,7 @@
     } else if (st.state === 'pending') {
       body.innerHTML = `
         ${goHtml}
+        ${callHtml}
         ${readingLogHtml(m.id)}
         ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead">엄마가 확인하고 있어요! 조금만 기다려 주세요 ⏳</p>
@@ -1596,6 +1627,7 @@
     } else if (st.state === 'checked') {
       body.innerHTML = `
         ${goHtml}
+        ${callHtml}
         ${readingLogHtml(m.id)}
         ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead checked-lead">✓ 엄마가 오늘은 확인만 하고 넘어갔어요. 스티커는 쌓이지 않아요.</p>
@@ -1606,6 +1638,7 @@
     } else if (st.state === 'approved') {
       body.innerHTML = `
         ${goHtml}
+        ${callHtml}
         ${readingLogHtml(m.id)}
         ${isQuiz ? quizBadgeHtml(qr, m.id) : ''}
         <p class="sheet-lead approved-lead">🎉 엄마가 확인해 주셨어요! 칭찬 스탬프 +1</p>
@@ -1684,6 +1717,7 @@
       } else if (isQuiz && !qr) {
         body.innerHTML = `
           ${goHtml}
+          ${callHtml}
           ${koreanQuizLockedNote(m.id)}
           <p class="sheet-lead">${esc(quizText.locked)}</p>`;
       } else if (isQuiz) {
@@ -1705,6 +1739,7 @@
         } else {
           body.innerHTML = `
             ${goHtml}
+            ${callHtml}
             ${isKrRead ? `<p class="sheet-sub deadline-open">${esc(koreanReadingDeadlineText())}</p>` : ''}
             ${quizBadgeHtml(qr, m.id)}
             <p class="sheet-lead">${esc(quizText.ready)}</p>
