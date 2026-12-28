@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228f';
+  const CACHE_V = '20261228g';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep'];
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
@@ -786,6 +786,8 @@
   }
 
   function renderCountdown(now) {
+    // 남은 시간 카드가 화면에 없으면 아무것도 하지 않는다.
+    if (!document.getElementById('cdText')) return;
     const n = now || kstNow();
     const mins = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
     const s = state.settings;
