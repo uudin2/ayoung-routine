@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228g';
+  const CACHE_V = '20261228h';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep'];
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
@@ -877,6 +877,10 @@
     }
 
     const { total, goal, rewardsClaimed } = state.stamps;
+    // 50개 보너스는 첫 회차(rewardsClaimed === 0)까지만 안내·지급한다. 새 회차부터는 숨김.
+    const bonusRound = rewardsClaimed === 0;
+    const ruleBonus = document.querySelector('.penalty-rule-bonus');
+    if (ruleBonus) ruleBonus.hidden = !bonusRound;
     const toward = Math.max(0, total - goal * rewardsClaimed);
     const remaining = Math.max(0, goal - toward);
     const ready = toward >= goal;
@@ -904,7 +908,12 @@
     }
 
     const bonusEl = document.getElementById('rewardBonus');
-    if (bonusEl) {
+    if (bonusEl && !bonusRound) {
+      bonusEl.hidden = true;
+      bonusEl.textContent = '';
+      bonusEl.classList.remove('done');
+    } else if (bonusEl) {
+      bonusEl.hidden = false;
       const has50 = !!(state.bonuses && state.bonuses.milestone_50);
       if (has50) {
         bonusEl.textContent = '🎁 스티커 50개 달성 보너스 +2개 지급 완료!';
