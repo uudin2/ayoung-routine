@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261229d">
+<link rel="stylesheet" href="style.css?v=20261229e">
 </head>
 <body>
 <div class="app">
@@ -21,10 +21,6 @@
       <div class="clock"><span class="ampm" id="clockAmPm">오전</span> <span id="clockTime">0:00</span><span class="sec" id="clockSec">00</span></div>
       <div id="connBadge" class="conn conn-wait" role="status" aria-live="polite"><i class="dot"></i><span id="connText">연결 중…</span></div>
     </div>
-    <nav class="tabs" aria-label="화면 전환">
-      <button type="button" class="tab active" id="tabTasks" aria-pressed="true">📋 할 일</button>
-      <button type="button" class="tab" id="tabChat" aria-pressed="false">💬 채팅</button>
-    </nav>
   </header>
 
   <main>
@@ -62,21 +58,6 @@
 
       <section class="grid" id="missionGrid" aria-label="오늘의 미션"></section>
     </section>
-
-    <!-- 채팅 탭 -->
-    <section id="panelChat" class="panel" hidden>
-      <section class="card chat-card">
-        <div class="chat-head">
-          <span class="chat-bubble-ico" aria-hidden="true">💬</span>
-          <h2>엄마 · 아영 한마디</h2>
-        </div>
-        <div class="chat-list" id="chatList" aria-live="polite"></div>
-        <form class="chat-form" id="chatForm" autocomplete="off">
-          <input id="chatInput" type="text" maxlength="300" placeholder="엄마에게 한마디 남기기…" aria-label="엄마에게 한마디" enterkeyhint="send">
-          <button type="submit" class="send-btn" id="chatSend">보내기</button>
-        </form>
-      </section>
-    </section>
   </main>
 
   <footer class="foot">매일 조금씩, 아영이의 반짝반짝 루틴 ✨</footer>
@@ -99,6 +80,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=20261229d"></script>
+<script src="app.js?v=20261229e"></script>
 </body>
 </html>

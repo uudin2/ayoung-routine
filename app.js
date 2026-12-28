@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261229d';
+  const CACHE_V = '20261229e';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
@@ -67,7 +67,6 @@
     days: {},
     stamps: { total: 0, goal: 100, rewardsClaimed: 0 },
     bonuses: {},
-    chat: [],
     settings: { ...DEFAULT_SETTINGS },
     ebsHistoryProgress: null,
     historyProgress: null,
@@ -76,7 +75,6 @@
   };
 
   let todayStr = '';
-  let activeTab = 'tasks';
   let activeSection = 'morning';
 
   let es = null;
@@ -84,7 +82,6 @@
   let lastSync = 0;
   let fullBusy = false;
   let renderQueued = false;
-  let lastChatCount = -1;
 
   let sheetMission = null;
   let sheetSig = '';
@@ -198,18 +195,6 @@
     };
   }
 
-  function normChat(c) {
-    return asArray(c)
-      .filter((x) => x && typeof x === 'object' && String(x.text == null ? '' : x.text).trim() !== '')
-      .map((x) => ({
-        id: String(x.id || ''),
-        sender: x.sender === 'mom' ? 'mom' : 'ayoung',
-        text: String(x.text),
-        time: Number(x.time) || 0,
-      }))
-      .sort((a, b) => a.time - b.time);
-  }
-
   function normalizeAll(d) {
     d = d && typeof d === 'object' ? d : {};
     state = {
@@ -217,7 +202,6 @@
       days: d.days && typeof d.days === 'object' ? d.days : {},
       stamps: normStamps(d.stamps),
       bonuses: d.bonuses && typeof d.bonuses === 'object' ? d.bonuses : {},
-      chat: normChat(d.chat),
       settings: normSettings(d.settings),
       ebsHistoryProgress: d.ebsHistoryProgress && typeof d.ebsHistoryProgress === 'object' ? d.ebsHistoryProgress : null,
       historyProgress: d.historyProgress && typeof d.historyProgress === 'object' ? d.historyProgress : null,
@@ -970,21 +954,6 @@
     schedRender();
   }
 
-  async function pollChat() {
-    try {
-      const r = await fetch(`${FB}/routine/chat.json`, { cache: 'no-store' });
-      if (!r.ok) return;
-      const j = await r.json();
-      markSync();
-      const chat = normChat(j);
-      if (JSON.stringify(chat) !== JSON.stringify(state.chat)) {
-        raw.chat = j;
-        state.chat = chat;
-        renderChat(false);
-      }
-    } catch (e) { /* 연결이 끊긴 동안은 조용히 넘어감 */ }
-  }
-
   function setDayField(field, value) {
     if (!todayStr) return;
     if (!raw.days || typeof raw.days !== 'object') raw.days = {};
@@ -1080,7 +1049,6 @@
     renderPenaltyWatch(streaks);
     renderGrid(streaks);
     renderCountdown();
-    renderChat(false);
     if (sheetMission && !document.getElementById('sheet').hidden) {
       if (sheetSigOf(sheetMission.id) !== sheetSig) renderSheet();
     }
@@ -1344,51 +1312,7 @@
     }).join('');
   }
 
-  function fmtChatTime(ms) {
-    const d = kstFromTs(ms || Date.now());
-    return `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-  }
-
-  function renderChat(forceScroll) {
-    const list = document.getElementById('chatList');
-    if (!list) return;
-    const msgs = state.chat;
-    const prevCount = lastChatCount;
-    if (!msgs.length) {
-      list.innerHTML = '<div class="chat-empty">엄마에게 하고 싶은 말을 남겨 봐요! 💌</div>';
-    } else {
-      list.innerHTML = msgs.map((msg) => {
-        const mine = msg.sender !== 'mom';
-        return `<div class="msg ${mine ? 'msg-me' : 'msg-mom'}">
-          <div class="msg-meta">${mine ? '🎀 아영' : '👩 엄마'} · ${fmtChatTime(msg.time)}</div>
-          <div class="msg-bubble">${esc(msg.text)}</div>
-        </div>`;
-      }).join('');
-    }
-    const grew = prevCount >= 0 && msgs.length > prevCount;
-    if (forceScroll || prevCount < 0 || grew) list.scrollTop = list.scrollHeight;
-    lastChatCount = msgs.length;
-  }
-
-  /* ───────────── 탭/섹션 전환 ───────────── */
-  function setTab(tab) {
-    activeTab = tab;
-    const t1 = document.getElementById('tabTasks');
-    const t2 = document.getElementById('tabChat');
-    const p1 = document.getElementById('panelTasks');
-    const p2 = document.getElementById('panelChat');
-    if (t1) { t1.classList.toggle('active', tab === 'tasks'); t1.setAttribute('aria-pressed', String(tab === 'tasks')); }
-    if (t2) { t2.classList.toggle('active', tab === 'chat'); t2.setAttribute('aria-pressed', String(tab === 'chat')); }
-    if (p1) p1.hidden = tab !== 'tasks';
-    if (p2) p2.hidden = tab !== 'chat';
-    if (tab === 'chat') {
-      renderChat(true);
-      pollChat();
-      const inp = document.getElementById('chatInput');
-      if (inp) inp.blur();
-    }
-  }
-
+  /* ───────────── 섹션 전환 ───────────── */
   function setSection(sec) {
     if (sec !== 'morning' && sec !== 'evening') return;
     activeSection = sec;
@@ -1907,41 +1831,6 @@
     }
   }
 
-  /* ───────────── 채팅 전송 ───────────── */
-  async function sendChat(e) {
-    e.preventDefault();
-    const input = document.getElementById('chatInput');
-    const btn = document.getElementById('chatSend');
-    const text = input ? input.value.trim() : '';
-    if (!text) return;
-    if (btn) btn.disabled = true;
-    try {
-      let cur = state.chat;
-      try {
-        const r = await fetch(`${FB}/routine/chat.json`, { cache: 'no-store' });
-        if (r.ok) cur = await r.json();
-      } catch (_) {}
-      const arr = normChat(cur);
-      const msg = {
-        id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        sender: 'ayoung',
-        text,
-        time: Date.now(),
-      };
-      const next = [...arr, msg].slice(-80);
-      await fbPut('/routine/chat', next);
-      raw.chat = next;
-      state.chat = next;
-      if (input) input.value = '';
-      renderChat(true);
-      markSync();
-    } catch (err) {
-      showToast('메시지를 보내지 못했어요. 다시 시도해 주세요.', true);
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
   /* ───────────── 토스트 ───────────── */
   let toastTimer = null;
   function showToast(msg, isErr) {
@@ -1956,9 +1845,6 @@
 
   /* ───────────── 초기화 ───────────── */
   function bindUI() {
-    document.getElementById('tabTasks').addEventListener('click', () => setTab('tasks'));
-    document.getElementById('tabChat').addEventListener('click', () => setTab('chat'));
-
     document.getElementById('chipMorning').addEventListener('click', () => setSection('morning'));
     document.getElementById('chipEvening').addEventListener('click', () => setSection('evening'));
 
@@ -1970,15 +1856,12 @@
     document.getElementById('sheetClose').addEventListener('click', closeSheet);
     document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
 
-    document.getElementById('chatForm').addEventListener('submit', sendChat);
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && sheetMission) closeSheet();
     });
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
-      pollChat();
       pollDayExtras();
       if (Date.now() - lastSync > 5000) watchdog();
       updateConn();
@@ -1995,7 +1878,6 @@
     pollDayExtras();
     connectSSE();
     setInterval(tickClock, 500);
-    setInterval(pollChat, 3000);
     setInterval(pollDayExtras, 3000);
     setInterval(watchdog, 3000);
     setInterval(updateConn, 1000);

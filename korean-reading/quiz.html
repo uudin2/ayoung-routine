@@ -358,7 +358,7 @@
 </style>
 </head>
 <body>
-<a class="back-home" href="../?v=20261229d"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<a class="back-home" href="../?v=20261229e"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
 <div class="wrap">
   <header class="hero">
     <div class="hero-pills">
@@ -414,7 +414,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="quiz-bank.js?v=20261229d"></script>
+<script src="quiz-bank.js?v=20261229e"></script>
 <script>
 (() => {
   'use strict';
@@ -686,7 +686,7 @@
         <p class="submit-hint" id="submitHint"></p>
         <button type="button" class="big-btn" id="btnSubmit" disabled>제출하기</button>
       </div>
-      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229e">📖 국어 독해 목차 보기</a></div>`;
     updateQuizProgress();
   }
 
@@ -779,7 +779,7 @@
         <p class="submit-hint" id="retryHint"></p>
         <button type="button" class="big-btn" id="btnRetrySubmit" disabled>다시 제출하기</button>
       </div>
-      <div class="foot-links"><a href="../?v=20261229d">← 루틴으로 돌아가기</a></div>`;
+      <div class="foot-links"><a href="../?v=20261229e">← 루틴으로 돌아가기</a></div>`;
     updateRetryProgress();
     window.scrollTo(0, 0);
   }
@@ -942,9 +942,9 @@
     main.innerHTML = `
       <section class="score-card is-done">${scoreHtml}</section>
       ${noQuota ? '' : doneReviewHtml(qr)}
-      <a class="cta" href="../?v=20261229d">루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
+      <a class="cta" href="../?v=20261229e">루틴으로 돌아가 승인 요청하기 <span aria-hidden="true">→</span></a>
       ${noQuota ? '' : `<div class="submit-bar"><button type="button" class="big-btn ghost" id="btnRetake">다시 풀기</button></div>`}
-      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229e">📖 국어 독해 목차 보기</a></div>`;
     const rt = $('btnRetake');
     if (rt) rt.addEventListener('click', () => {
       const rnos = (Array.isArray(qr.rounds) && qr.rounds.length) ? qr.rounds.map(Number) : (plan ? plan.rounds : []);
@@ -969,7 +969,7 @@
       <div class="submit-bar">
         <button type="button" class="big-btn" id="btnNoQuota">오늘은 복습할 회차 없음 · 완료 처리하기</button>
       </div>
-      <div class="foot-links"><a href="./?v=20261229d">📖 국어 독해 목차 보기</a></div>`;
+      <div class="foot-links"><a href="./?v=20261229e">📖 국어 독해 목차 보기</a></div>`;
     const b = $('btnNoQuota');
     if (b) b.addEventListener('click', () => finalizeNoQuota());
   }
@@ -994,8 +994,8 @@
         <h2 class="score-title">평일 목차에서 먼저 체크해 주세요</h2>
         <p class="score-sub">${esc(msg)}</p>
       </section>
-      <a class="cta" href="./?v=20261229d">📖 평일 목차로 가기 <span aria-hidden="true">→</span></a>
-      <div class="foot-links"><a href="../?v=20261229d">← 루틴으로 돌아가기</a></div>`;
+      <a class="cta" href="./?v=20261229e">📖 평일 목차로 가기 <span aria-hidden="true">→</span></a>
+      <div class="foot-links"><a href="../?v=20261229e">← 루틴으로 돌아가기</a></div>`;
   }
 
   function renderErrorView() {
@@ -1007,7 +1007,7 @@
         <h2 class="score-title">기록을 불러오지 못했어요</h2>
         <p class="score-sub">인터넷 연결을 확인하고 다시 열어 주세요.</p>
       </section>
-      <a class="cta" href="../?v=20261229d">← 루틴으로 돌아가기</a>`;
+      <a class="cta" href="../?v=20261229e">← 루틴으로 돌아가기</a>`;
   }
 
   function startQuiz(roundNos) {
