@@ -10,8 +10,14 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261228h';
-  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep'];
+  const CACHE_V = '20261228i';
+  const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun'];
+  // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
+  const QUIZ_SOURCE = {
+    english_prep_am: 'english_prep',
+    history_ebs_vac: 'history_ebs',
+  };
+  function quizKeyOf(id) { return QUIZ_SOURCE[id] || id; }
   const QUIZ_SHEET_DEFAULT = {
     locked: "오늘 문제를 끝까지 풀고 틀린 문제까지 다시 풀어야 '완료 요청하기' 버튼이 생겨요!",
     ready: '문제를 모두 풀고 오답 복습까지 마쳤어요! 완료를 요청해 볼까요?',
@@ -26,13 +32,16 @@
       ready: '오늘 본 EBS 한국사 강의를 2강 이상 체크했어요! 완료를 요청해 볼까요?',
     },
   };
-  const READING_MISSIONS = ['reading'];
+  const READING_MISSIONS = ['reading', 'reading_am'];
   const GO_LINKS = {
     hanja: { href: 'hanja/?v=' + CACHE_V, label: '🀄 한자·사자성어 풀러 가기' },
     history_quiz: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
     history_ebs: { href: 'ebs-history/?v=' + CACHE_V, label: '📺 EBS 강의 목차 보러 가기' },
     history: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
     english_prep: { href: 'english-prep/?v=' + CACHE_V, label: '💬 영어회화 예습하러 가기' },
+    english_prep_am: { href: 'english-prep/?v=' + CACHE_V, label: '💬 영어회화 예습하러 가기' },
+    history_ebs_vac: { href: 'ebs-history/?v=' + CACHE_V, label: '📺 EBS 강의 목차 보러 가기' },
+    history_quiz_sun: { href: 'history/?v=' + CACHE_V, label: '📚 스토리 한국사 1 풀러 가기' },
   };
 
   let raw = {};
@@ -43,6 +52,8 @@
     bonuses: {},
     chat: [],
     settings: { ...DEFAULT_SETTINGS },
+    ebsHistoryProgress: null,
+    historyProgress: null,
   };
 
   let todayStr = '';
@@ -132,6 +143,8 @@
           delete out.startDate;
           delete out.endDate;
         }
+        if (m.schoolEveOnly === true) out.schoolEveOnly = true;
+        if (Number(m.penaltyAfterDays) === 1) out.penaltyAfterDays = 1;
         return out;
       });
     const m = rawM && typeof rawM === 'object' ? rawM : {};
@@ -187,6 +200,8 @@
       bonuses: d.bonuses && typeof d.bonuses === 'object' ? d.bonuses : {},
       chat: normChat(d.chat),
       settings: normSettings(d.settings),
+      ebsHistoryProgress: d.ebsHistoryProgress && typeof d.ebsHistoryProgress === 'object' ? d.ebsHistoryProgress : null,
+      historyProgress: d.historyProgress && typeof d.historyProgress === 'object' ? d.historyProgress : null,
     };
   }
 
@@ -208,7 +223,7 @@
 
   function quizResultOf(id) {
     const day = state.days[todayStr];
-    const qr = day && day.quizResults && day.quizResults[id];
+    const qr = day && day.quizResults && day.quizResults[quizKeyOf(id)];
     if (!qr || typeof qr !== 'object' || qr.completed !== true) return null;
     return {
       completed: true,
@@ -240,9 +255,20 @@
     return `${Number(m[2])}월 ${Number(m[3])}일`;
   }
 
+  function readingKeyOf(id) {
+    if (!READING_MISSIONS.includes(id)) return id;
+    const day = state.days[todayStr];
+    const logs = day && day.readingLogs && typeof day.readingLogs === 'object' ? day.readingLogs : {};
+    if (logs[id]) return id;
+    // 엄마 미니앱·옛 기록과 호환: readingLogs/reading 또는 readingLogs/{missionId} 어느 쪽에 있어도 찾는다
+    if (id === 'reading_am' && logs.reading) return 'reading';
+    if (id === 'reading' && logs.reading_am) return 'reading_am';
+    return id;
+  }
+
   function readingLogOf(id) {
     const day = state.days[todayStr];
-    const rl = day && day.readingLogs && day.readingLogs[id];
+    const rl = day && day.readingLogs && day.readingLogs[readingKeyOf(id)];
     if (!rl || typeof rl !== 'object') return null;
     const bookTitle = String(rl.bookTitle == null ? '' : rl.bookTitle).trim();
     const review = String(rl.review == null ? '' : rl.review).trim();
@@ -272,15 +298,23 @@
   }
 
   function quizBadgeHtml(qr, id) {
+    if (id === 'history_quiz_sun') {
+      const hs = historySunStatus();
+      const txt = hs.mode === 'review'
+        ? (hs.reviewDone ? '배운 단원 랜덤 복습 완료!' : '배운 단원 랜덤 복습 10문제를 풀면 열려요')
+        : (hs.ready ? `열린 ${hs.unlocked.length}단원 모두 완료!` : `열린 단원 중 아직 안 푼 ${hs.remaining.length}단원(${hs.remaining.join('·')}단원)`);
+      return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📚</span><span>${esc(txt)}</span></div>`;
+    }
     if (!qr) return '';
-    if (id === 'english_prep') {
+    const qid = quizKeyOf(id);
+    if (qid === 'english_prep') {
       const prepDetail = qr.label ? `영어회화 예습 완료 · ${qr.label}` : '영어회화 예습 완료!';
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">💬</span><span>${esc(prepDetail)}</span></div>`;
     }
-    if (id === 'history_ebs') {
+    if (qid === 'history_ebs') {
       return `<div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📺</span><span>${esc(historyEbsBadgeText(qr))}</span></div>`;
     }
-    if (id === 'history_quiz' && (qr.mode === 'review' || qr.unit === 0)) {
+    if (qid === 'history_quiz' && (qr.mode === 'review' || qr.unit === 0)) {
       const firstTry = Math.min(qr.total, qr.firstTryCorrect != null ? qr.firstTryCorrect : qr.firstCorrect);
       const reviewTxt = qr.wrongCount > 0
         ? `배운 단원 랜덤 복습 완료 · 첫 시도 ${firstTry}/${qr.total} · 오답 ${qr.wrongCount}개 복습 끝`
@@ -355,7 +389,7 @@
   function missionAppliesOn(m, dateKey) {
     if (!inDateRange(m, dateKey)) return false;
     if (!dayApplies(m, utcDow(dateKey))) return false;
-    if (m.id === 'desk' && !isSchoolDay(nextDateKey(dateKey))) return false;
+    if ((m.id === 'desk' || m.schoolEveOnly) && !isSchoolDay(nextDateKey(dateKey))) return false;
     if (m.id === 'lotion' && !isSchoolDay(dateKey)) return false;
     return true;
   }
@@ -373,13 +407,81 @@
     return '';
   }
 
-  function daysLabel(days) {
+  function daysLabel(days, m) {
     const set = new Set(days || []);
+    if (m && m.schoolEveOnly) return '학원 전날';
     if (set.size === 5 && [0, 1, 2, 3, 4].every((d) => set.has(d))) return '학교 전날';
     if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return '학교 가는 날';
     if (set.size === 4 && [1, 2, 3, 4].every((d) => set.has(d))) return '월~목';
+    if (set.size === 6 && [1, 2, 3, 4, 5, 6].every((d) => set.has(d))) return '월~토';
     if (set.size === 3 && [5, 6, 0].every((d) => set.has(d))) return '금~일';
+    if (set.size === 2 && set.has(2) && set.has(4)) return '화·목';
     return Array.from(set).map((d) => WEEKDAY[d]).join('·');
+  }
+
+  /* ───────────── 방학 한국사 일요일 미션 (history_quiz_sun) ─────────────
+     - EBS 3강을 모두 본 단원(해금 단원)이 전부 historyProgress에서 done이어야 완료 요청 가능
+     - 해금된 단원이 하나도 없으면 배운 단원 랜덤 복습(10문제) 완료가 조건 (fallback)
+     - 열린 단원을 다 안 풀면 1일 만에 바로 스탬프 -1 패널티 대상 */
+  const HISTORY_UNITS = 12;
+  const HISTORY_LECTURES_PER_UNIT = 3;
+
+  function ebsWatchedLectureSet() {
+    const out = new Set();
+    const root = state.ebsHistoryProgress;
+    const watched = root && typeof root === 'object' && root.watched && typeof root.watched === 'object' ? root.watched : null;
+    if (!watched) return out;
+    Object.keys(watched).forEach((k) => {
+      const mt = /^l(\d{1,2})$/.exec(k) || /^(\d{1,2})$/.exec(k);
+      if (!mt) return;
+      const no = Number(mt[1]);
+      if (!(no >= 1 && no <= HISTORY_UNITS * HISTORY_LECTURES_PER_UNIT)) return;
+      const v = watched[k];
+      if (!v || typeof v !== 'object') return;
+      if (v.done === true || v.done === 1) out.add(no);
+    });
+    return out;
+  }
+
+  function historyUnlockedUnits() {
+    const w = ebsWatchedLectureSet();
+    const out = [];
+    for (let n = 1; n <= HISTORY_UNITS; n++) {
+      const base = (n - 1) * HISTORY_LECTURES_PER_UNIT;
+      if (w.has(base + 1) && w.has(base + 2) && w.has(base + 3)) out.push(n);
+    }
+    return out;
+  }
+
+  function historyDoneUnitSet() {
+    const done = new Set();
+    const hp = state.historyProgress && typeof state.historyProgress === 'object' ? state.historyProgress : null;
+    if (!hp) return done;
+    for (let n = 1; n <= HISTORY_UNITS; n++) {
+      const u = hp['u' + n];
+      const c = u && typeof u === 'object' ? u.c : null;
+      if (c && typeof c === 'object' && c.done === true) done.add(n);
+    }
+    return done;
+  }
+
+  function historyReviewDoneToday() {
+    const day = state.days[todayStr];
+    const qr = day && day.quizResults && day.quizResults.history_quiz;
+    if (!qr || typeof qr !== 'object') return false;
+    return qr.mode === 'review' || qr.reviewCompleted === true || qr.todayReview === true;
+  }
+
+  function historySunStatus() {
+    const unlocked = historyUnlockedUnits();
+    const reviewDone = historyReviewDoneToday();
+    if (!unlocked.length) {
+      return { mode: 'review', unlocked: [], doneUnits: [], remaining: [], reviewDone, ready: reviewDone };
+    }
+    const done = historyDoneUnitSet();
+    const doneUnits = unlocked.filter((n) => done.has(n));
+    const remaining = unlocked.filter((n) => !done.has(n));
+    return { mode: 'units', unlocked, doneUnits, remaining, reviewDone, ready: remaining.length === 0 };
   }
 
   function todayMissions() {
@@ -478,11 +580,12 @@
       }
       const activeToday = isActive(today);
       const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
+      const penaltyAfterDays = (m.id === 'history_quiz_sun' || Number(m.penaltyAfterDays) === 1) ? 1 : 0;
       let display = 0;
       if (activeToday && !isDoneState(todayState)) {
         display = confirmed + 1;
         if (confirmed === 0) streakStart = today;
-      } else {
+      } else if (!(penaltyAfterDays === 1 && confirmed > 0)) {
         streakStart = '';
       }
       out[m.id] = {
@@ -494,6 +597,7 @@
         confirmedStreak: confirmed,
         displayStreak: display,
         streakStart,
+        penaltyAfterDays,
       };
     }
     return out;
@@ -516,9 +620,23 @@
      - warn: 어제까지 기준일-1일 확정 + 오늘 포함 기준일째 → 오늘 안 하면 내일 -1
      - early(기준 3일일 때): 2일째 미완료 → 아직 차감 대상 아님
      - displayStreak === 1 (오늘만 미완료)은 경고 없음 */
+  function effectivePenaltyDays(s, threshold) {
+    if (s && Number(s.penaltyAfterDays) >= 1) return Number(s.penaltyAfterDays);
+    return Number(threshold) || penaltyThreshold();
+  }
+
   function streakLevel(s, threshold) {
-    if (!s || !s.activeToday || isDoneState(s.todayState)) return '';
-    const T = Number(threshold) || penaltyThreshold();
+    if (!s) return '';
+    const T = effectivePenaltyDays(s, threshold);
+    if (T <= 1) {
+      // 하루만 미완료여도 바로 -1 (예: history_quiz_sun — 일요일을 넘기면 월요일에 바로 차감)
+      if (isDoneState(s.todayState)) return '';
+      const c = Number(s.confirmedStreak) || 0;
+      if (c >= 1) return 'danger';
+      if (s.activeToday && Number(s.displayStreak) >= 1) return 'warn';
+      return '';
+    }
+    if (!s.activeToday || isDoneState(s.todayState)) return '';
     const c = Number(s.confirmedStreak) || 0;
     const d = Number(s.displayStreak) || 0;
     if (c >= T) return 'danger';
@@ -533,21 +651,27 @@
     const T = penaltyThreshold();
     const order = [...state.missions.morning, ...state.missions.evening, ...state.missions.weekend];
     const seen = new Set();
-    const danger = [];
-    const warn = [];
-    const early = [];
+    const danger = new Map();
+    const warn = new Map();
+    const early = new Map();
+    const add = (map, t, title) => {
+      if (!map.has(t)) map.set(t, []);
+      map.get(t).push(title);
+    };
     for (const m of order) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
-      const level = streakLevel(streaks[m.id], T);
-      if (level === 'danger') danger.push(m.title);
-      else if (level === 'warn') warn.push(m.title);
-      else if (level === 'early') early.push(m.title);
+      const sk = streaks[m.id];
+      const mt = effectivePenaltyDays(sk, T);
+      const level = streakLevel(sk, T);
+      if (level === 'danger') add(danger, mt, m.title);
+      else if (level === 'warn') add(warn, mt, m.title);
+      else if (level === 'early') add(early, mt, m.title);
     }
     const lines = [];
-    if (danger.length) lines.push(`🚨 ${T}일+ 미완료 (-1): ${danger.join(', ')}`);
-    if (warn.length) lines.push(`⚠️ ${T}일째 미완료 (오늘 안 하면 -1): ${warn.join(', ')}`);
-    if (early.length) lines.push(`⚠️ 2일째 미완료 (아직 차감 대상 아님): ${early.join(', ')}`);
+    for (const [t, titles] of danger) lines.push(`🚨 ${t === 1 ? '1일 미완료' : `${t}일+ 미완료`} (-1): ${titles.join(', ')}`);
+    for (const [t, titles] of warn) lines.push(`⚠️ ${t === 1 ? '오늘 안 하면 -1' : `${t}일째 미완료 (오늘 안 하면 -1)`}: ${titles.join(', ')}`);
+    for (const [t, titles] of early) lines.push(`⚠️ 2일째 미완료 (아직 차감 대상 아님): ${titles.join(', ')}`);
     if (!lines.length) {
       el.hidden = true;
       el.innerHTML = '';
@@ -936,7 +1060,7 @@
     const withTag = (m, fallbackTag) => {
       if (m.days && m.days.length) {
         const rl = rangeLabel(m);
-        return { m, tag: rl ? `${daysLabel(m.days)} · ${rl}` : daysLabel(m.days) };
+        return { m, tag: rl ? `${daysLabel(m.days, m)} · ${rl}` : daysLabel(m.days, m) };
       }
       const rl = rangeLabel(m);
       if (rl) return { m, tag: rl };
@@ -974,16 +1098,18 @@
         noteHtml = '<span class="mission-note note-done">눌러서 봄순이 첨삭을 확인해요!</span>';
       }
       const s = sk[m.id];
-      const T = penaltyThreshold();
+      const T = effectivePenaltyDays(s, penaltyThreshold());
       const level = streakLevel(s, T);
       let streakCls = '';
       let streakHtml = '';
       if (level === 'danger') {
         streakCls = ' streak-danger';
-        streakHtml = `<span class="streak-badge streak-danger">🚨 ${T}일+ 미완료 (-1)</span>`;
+        const txt = T === 1 ? '🚨 1일 미완료 (-1)' : `🚨 ${T}일+ 미완료 (-1)`;
+        streakHtml = `<span class="streak-badge streak-danger">${esc(txt)}</span>`;
       } else if (level === 'warn') {
         streakCls = ' streak-warn';
-        streakHtml = `<span class="streak-badge streak-warn">⚠️ ${T}일째 미완료 (오늘 안 하면 -1)</span>`;
+        const txt = T === 1 ? '⚠️ 오늘 안 하면 -1' : `⚠️ ${T}일째 미완료 (오늘 안 하면 -1)`;
+        streakHtml = `<span class="streak-badge streak-warn">${esc(txt)}</span>`;
       } else if (level === 'early') {
         streakCls = ' streak-warn';
         streakHtml = '<span class="streak-badge streak-warn">⚠️ 2일째 미완료</span>';
@@ -1102,7 +1228,7 @@
   }
 
   function sheetSigOf(id) {
-    return JSON.stringify([id, statusOf(id), quizResultOf(id), readingLogOf(id)]);
+    return JSON.stringify([id, statusOf(id), quizResultOf(id), readingLogOf(id), id === 'history_quiz_sun' ? historySunStatus() : null]);
   }
 
   function resizeReadingPhoto(file) {
@@ -1362,13 +1488,39 @@
         </form>`;
       bindReadingForm();
     } else if (go) {
-      const quizText = QUIZ_SHEET_TEXT[m.id] || QUIZ_SHEET_DEFAULT;
-      if (isQuiz && !qr) {
+      const qid = quizKeyOf(m.id);
+      const quizText = QUIZ_SHEET_TEXT[qid] || QUIZ_SHEET_DEFAULT;
+      if (m.id === 'history_quiz_sun') {
+        const hs = historySunStatus();
+        const penaltyNote = '<p class="sheet-sub">열린 단원을 다 풀면 스티커 +1! 열린 단원을 다 안 풀면 바로 -1이에요.</p>';
+        if (!hs.ready) {
+          const lead = hs.mode === 'review'
+            ? '지금은 EBS 강의로 열린 단원이 없어요. 한국사 앱에서 배운 단원 랜덤 복습 10문제를 다 풀면 완료 요청할 수 있어요!'
+            : `지금 EBS 강의로 열린 단원 중 아직 안 푼 ${hs.remaining.length}단원(${hs.remaining.join('·')}단원)을 모두 풀면 완료 요청할 수 있어요!`;
+          body.innerHTML = `
+            ${goHtml}
+            <p class="sheet-lead">${esc(lead)}</p>
+            ${penaltyNote}`;
+        } else {
+          const badgeTxt = hs.mode === 'review' ? '배운 단원 랜덤 복습 10문제 완료!' : `열린 ${hs.unlocked.length}단원 모두 완료!`;
+          const lead = hs.mode === 'review' ? '배운 단원 랜덤 복습을 끝까지 마쳤어요! 완료를 요청해 볼까요?' : '지금 EBS 강의로 열린 단원을 모두 풀었어요! 완료를 요청해 볼까요?';
+          const btnLabel = hs.mode === 'review' ? '오늘 랜덤 복습 완료! · 완료 요청하기' : '열린 단원 모두 완료! · 완료 요청하기';
+          body.innerHTML = `
+            ${goHtml}
+            <div class="quiz-badge"><span class="quiz-badge-ico" aria-hidden="true">📚</span><span>${esc(badgeTxt)}</span></div>
+            <p class="sheet-lead">${esc(lead)}</p>
+            ${penaltyNote}
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btnDoneRequest">${esc(btnLabel)}</button>
+            </div>`;
+          document.getElementById('btnDoneRequest').addEventListener('click', () => requestDone(m));
+        }
+      } else if (isQuiz && !qr) {
         body.innerHTML = `
           ${goHtml}
           <p class="sheet-lead">${esc(quizText.locked)}</p>`;
       } else if (isQuiz) {
-        const doneBtnLabel = m.id === 'history_ebs'
+        const doneBtnLabel = qid === 'history_ebs'
           ? `오늘 ${qr.count || (qr.lectures ? qr.lectures.length : 0)}강 시청 완료! · 완료 요청하기`
           : '다 풀었어요 · 완료 요청하기';
         body.innerHTML = `
