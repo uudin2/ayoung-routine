@@ -905,7 +905,7 @@
 </style>
 </head>
 <body>
-<a class="back-home" href="../?v=20261229g"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
+<a class="back-home" href="../?v=20261229h"><span aria-hidden="true">←</span> 루틴으로 돌아가기</a>
 <div class="wrap">
   <header class="hero">
     <div class="hero-pills">
@@ -1032,8 +1032,9 @@
            example(예문, 선택), speak(읽어 줄 문장, 선택 — 없으면 en),
            audio(발음 mp3 경로, 선택 — 예: 'audio/expr1.mp3', 없으면 speechSynthesis로 읽어요)
        quiz        : 한국어 → 영어 문장 만들기 5문제
-           id, ko(한국어 문장), words(정답 순서 단어들, 중복 없이),
-           bank(화면에 흩어 보여 줄 순서 — words와 같은 단어들), hint(힌트),
+           id, ko(한국어 문장), words(정답 순서 단어들 — 같은 단어가 두 번 나와도 돼요),
+           bank(화면에 흩어 보여 줄 순서 — words와 같은 단어들이면 돼요;
+                같은 단어 칩도 각각 다른 칩으로 따로 골라요), hint(힌트),
            audio(정답 문장 발음 mp3 경로, 선택 — 예: 'audio/quiz1.mp3')
      ===================================================================== */
   const TODAY_LESSON = {
@@ -1889,14 +1890,17 @@
       hint.textContent = '단어를 눌러 문장을 만들어 보세요';
       slot.appendChild(hint);
     } else {
+      // placed에는 ‘단어 카드(bank)의 번호’가 들어 있어요. 같은 단어가 두 번 나와도
+      // 카드마다 번호가 달라서 한 장만 골라지고, 한 장만 되돌아와요.
       rt.placed.forEach((idx) => {
+        const w = q.bank[idx];
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip in-answer';
         b.dataset.idx = String(idx);
         b.lang = 'en';
-        b.textContent = q.words[idx];
-        b.setAttribute('aria-label', q.words[idx] + ' — 빼기');
+        b.textContent = w;
+        b.setAttribute('aria-label', w + ' — 빼기');
         slot.appendChild(b);
       });
       const dot = document.createElement('span');
@@ -1907,9 +1911,8 @@
     }
 
     bank.replaceChildren();
-    q.bank.forEach((w) => {
-      const idx = q.words.indexOf(w);
-      if (idx < 0 || rt.placed.indexOf(idx) !== -1) return;
+    q.bank.forEach((w, idx) => {
+      if (rt.placed.indexOf(idx) !== -1) return;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip';
@@ -1983,7 +1986,7 @@
   function checkAnswer(q) {
     const rt = runtime[q.id];
     const card = quizCards[q.id];
-    const correct = rt.placed.length === q.words.length && rt.placed.every((v, i) => v === i);
+    const correct = rt.placed.length === q.words.length && rt.placed.every((v, i) => q.bank[v] === q.words[i]);
     if (correct) {
       rt.feedback = null;
       markQuizDone(q);
@@ -2046,7 +2049,7 @@
     TODAY_LESSON.quiz.forEach((q) => {
       const a = q.words.slice().sort().join('|');
       const b = q.bank.slice().sort().join('|');
-      if (a !== b || new Set(q.words).size !== q.words.length) {
+      if (a !== b) {
         console.warn('퀴즈 ' + q.id + '번의 words와 bank를 확인해 주세요.');
       }
     });
