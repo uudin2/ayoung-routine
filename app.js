@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20261229f';
+  const CACHE_V = '20261229g';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
@@ -454,7 +454,7 @@
   function daysLabel(days, m) {
     const set = new Set(days || []);
     if (m && m.schoolEveOnly) return '학원 전날';
-    if (m && m.id === 'library') return '화·목 (주 1회)';
+    if (m && m.id === 'library') return '화·목·토 (주 1회)';
     if (set.size === 7) return '매일';
     if (set.size === 5 && [0, 1, 2, 3, 4].every((d) => set.has(d))) return '학교 전날';
     if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return (m && m.id === 'lotion') ? '학교 가는 날' : '월~금';
@@ -723,8 +723,8 @@
       const todayState = activeToday ? missionStateOn(today, m.id) : 'off';
       const penaltyAfterDays = (m.id === 'history_quiz_sun' || Number(m.penaltyAfterDays) === 1) ? 1 : 0;
 
-      /* 주 1회 미션(library): 월~일 한 주 기준으로 화·목 중 한 번이라도 완료하면 그 주는 목표 달성.
-         한 번도 안 했으면 화·목 미완료가 쌓여, 목요일이 지난 뒤(금요일부터) 그 주 실패로 본다. */
+      /* 주 1회 미션(library): 월~일 한 주 기준으로 활성 요일(화·목·토) 중 한 번이라도 완료하면 그 주는 목표 달성.
+         한 번도 안 했으면 마지막 활성일(토요일)이 지난 뒤(일요일부터) 그 주 실패로 본다. */
       if (WEEKLY_ONCE_MISSIONS.includes(m.id)) {
         const dow = utcDow(today);
         const weekStart = addDaysStr(today, -((dow + 6) % 7)); // 이번 주 월요일
@@ -740,7 +740,8 @@
         let confirmed = 0;
         let display = 0;
         let streakStart = '';
-        const weekFailed = !weekGoalMet && activeDays.length > 0 && activeDays[activeDays.length - 1] < today;
+        // 그 주에 활성일이 2번 이상 있고 그중 2번 이상을 건너뛰어야(부분 주 제외) 패널티 대상으로 본다.
+        const weekFailed = !weekGoalMet && missedPast.length >= 2 && activeDays.length > 0 && activeDays[activeDays.length - 1] < today;
         if (!weekGoalMet) {
           confirmed = missedPast.length;
           if (activeToday && !isDoneState(todayState)) {
@@ -765,6 +766,8 @@
           weekEnd,
           weekGoalMet,
           weekDoneDate: doneDays.length ? doneDays[0] : '',
+          weekLastDate: activeDays.length ? activeDays[activeDays.length - 1] : '',
+          weekActiveCount: activeDays.length,
           weekFailed,
         };
         continue;
@@ -828,9 +831,14 @@
   function streakLevel(s, threshold) {
     if (!s) return '';
     if (s.weeklyOnce) {
-      // 주 1회 미션: 이번 주에 한 번이라도 했으면 경고 없음, 화·목 둘 다 지나도록 안 했으면 -1 대상
+      // 주 1회 미션: 이번 주(월~일)에 활성 요일(화·목·토) 중 한 번이라도 했으면 경고 없음.
+      // 한 번도 안 했으면 마지막 활성일(토요일) 다음 날부터 weekFailed=true → -1 대상.
+      // 마지막 활성일 당일에만 '오늘 안 하면 -1' 경고를 띄운다(앞선 화·목을 건너뛰어도 아직 기회가 있으므로 경고 없음).
       if (s.weekGoalMet) return '';
       if (s.weekFailed) return 'danger';
+      const tkey = todayStr || dateStr(kstNow());
+      if (s.activeToday && !isDoneState(s.todayState) && s.weekLastDate && tkey === s.weekLastDate && Number(s.weekActiveCount) >= 2) return 'warn';
+      return '';
     }
     const T = effectivePenaltyDays(s, threshold);
     if (T <= 1) {
@@ -859,6 +867,8 @@
     const danger = new Map();
     const warn = new Map();
     const early = new Map();
+    const weeklyDanger = [];
+    const weeklyWarn = [];
     const add = (map, t, title) => {
       if (!map.has(t)) map.set(t, []);
       map.get(t).push(title);
@@ -869,12 +879,18 @@
       const sk = streaks[m.id];
       const mt = effectivePenaltyDays(sk, T);
       const level = streakLevel(sk, T);
-      const title = (sk && sk.weeklyOnce && level === 'danger') ? m.title + ' (이번 주 1회 미완료)' : m.title;
-      if (level === 'danger') add(danger, mt, title);
-      else if (level === 'warn') add(warn, mt, title);
-      else if (level === 'early') add(early, mt, title);
+      if (sk && sk.weeklyOnce) {
+        if (level === 'danger') weeklyDanger.push(m.title);
+        else if (level === 'warn') weeklyWarn.push(m.title);
+        continue;
+      }
+      if (level === 'danger') add(danger, mt, m.title);
+      else if (level === 'warn') add(warn, mt, m.title);
+      else if (level === 'early') add(early, mt, m.title);
     }
     const lines = [];
+    if (weeklyDanger.length) lines.push(`🚨 이번 주 1회 미완료 (-1): ${weeklyDanger.join(', ')}`);
+    if (weeklyWarn.length) lines.push(`⚠️ 오늘 안 하면 -1 (이번 주 1회 미완료): ${weeklyWarn.join(', ')}`);
     for (const [t, titles] of danger) lines.push(`🚨 ${t === 1 ? '1일 미완료' : `${t}일+ 미완료`} (-1): ${titles.join(', ')}`);
     for (const [t, titles] of warn) lines.push(`⚠️ ${t === 1 ? '오늘 안 하면 -1' : `${t}일째 미완료 (오늘 안 하면 -1)`}: ${titles.join(', ')}`);
     for (const [t, titles] of early) lines.push(`⚠️ 2일째 미완료 (아직 차감 대상 아님): ${titles.join(', ')}`);
@@ -1320,11 +1336,11 @@
       let streakHtml = '';
       if (level === 'danger') {
         streakCls = ' streak-danger';
-        const txt = T === 1 ? '🚨 1일 미완료 (-1)' : `🚨 ${T}일+ 미완료 (-1)`;
+        const txt = s && s.weeklyOnce ? '🚨 이번 주 1회 미완료 (-1)' : (T === 1 ? '🚨 1일 미완료 (-1)' : `🚨 ${T}일+ 미완료 (-1)`);
         streakHtml = `<span class="streak-badge streak-danger">${esc(txt)}</span>`;
       } else if (level === 'warn') {
         streakCls = ' streak-warn';
-        const txt = T === 1 ? '⚠️ 오늘 안 하면 -1' : `⚠️ ${T}일째 미완료 (오늘 안 하면 -1)`;
+        const txt = s && s.weeklyOnce ? '⚠️ 오늘 안 가면 -1' : (T === 1 ? '⚠️ 오늘 안 하면 -1' : `⚠️ ${T}일째 미완료 (오늘 안 하면 -1)`);
         streakHtml = `<span class="streak-badge streak-warn">${esc(txt)}</span>`;
       } else if (level === 'early') {
         streakCls = ' streak-warn';
