@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20270101b';
+  const CACHE_V = '20270101c';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
@@ -161,6 +161,7 @@
         }
         if (m.schoolEveOnly === true) out.schoolEveOnly = true;
         if (Number(m.penaltyAfterDays) === 1) out.penaltyAfterDays = 1;
+        if (m.checkOnly === true) out.checkOnly = true;
         return out;
       });
     const m = rawM && typeof rawM === 'object' ? rawM : {};
@@ -1291,6 +1292,9 @@
       }
       if (m.id === 'english_prep' || m.id === 'english_prep_am') {
         noteHtml = englishCallCardHtml(m.id) + noteHtml;
+      }
+      if (m.checkOnly) {
+        noteHtml += '<span class="mission-note">확인만 하는 미션이에요 (스티커 없음)</span>';
       }
       const s = sk[m.id];
       const weekDoneToday = !!(s && s.weeklyOnce && s.weekGoalMet && st.state === 'todo');
