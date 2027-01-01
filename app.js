@@ -10,7 +10,7 @@
 
   const DEFAULT_SETTINGS = { bedtime: '21:00', wakeTime: '07:30', schoolTime: '08:30', rewardTitle: '원하는 소원 or 선물' };
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
-  const CACHE_V = '20270101c';
+  const CACHE_V = '20270102a';
   const QUIZ_MISSIONS = ['hanja', 'history_quiz', 'history_ebs', 'english_prep', 'english_prep_am', 'history_ebs_vac', 'history_quiz_sun', 'korean_reading_vac', 'korean_quiz_sat', 'korean_quiz_sun'];
   // 방학 미션 중 기존 퀴즈 결과 키(Firebase quizResults/{키})를 함께 쓰는 미션
   const QUIZ_SOURCE = {
